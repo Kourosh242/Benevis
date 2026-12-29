@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple microphone glyph for the launcher icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28c-5.5,0 -10,4.5 -10,10v12c0,5.5 4.5,10 10,10s10,-4.5 10,-10V38c0,-5.5 -4.5,-10 -10,-10zM30,50h-4c0,15.4 11.6,28 26,29.9V88h-8v4h20v-4h-8v-8.1c14.4,-1.9 26,-14.5 26,-29.9h-4c0,13.2 -10.8,24 -24,24s-24,-10.8 -24,-24z" />
+</vector>

@@ -1,0 +1,24 @@
+# Gradle
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Android
+*.apk
+*.aab
+*.keystore
+*.jks
+signing.properties
+
+# Native build outputs (built in CI from sherpa-onnx source)
+app/src/main/jniLibs/
+app/src/main/assets/models/
+
+# Model files (downloaded in CI, never committed)
+*.onnx
+*.tar.bz2
+tokens.txt
