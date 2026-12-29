@@ -23,6 +23,11 @@ class DiagnosticsActivity : AppCompatActivity() {
     private lateinit var logView: EditText
     private lateinit var micLevelBar: ProgressBar
 
+    override fun onResume() {
+        super.onResume()
+        showModelTimes()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_diagnostics)
@@ -84,13 +89,18 @@ class DiagnosticsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.ramInfo).text =
             getString(R.string.diagnostics_ram) + ": " + totalMb + " MB"
 
-        // Model timings are filled in by the engine once it has been loaded.
+        showModelTimes()
+    }
+
+    private fun showModelTimes() {
+        val load = Recognition.lastLoadMs
+        val decode = Recognition.lastDecodeMs
         findViewById<TextView>(R.id.modelLoadInfo).text =
             getString(R.string.diagnostics_model_load) + ": " +
-                getString(R.string.diagnostics_not_loaded)
+                (if (load < 0) getString(R.string.diagnostics_not_loaded) else getString(R.string.diagnostics_ms, load))
         findViewById<TextView>(R.id.decodeInfo).text =
             getString(R.string.diagnostics_decode) + ": " +
-                getString(R.string.diagnostics_not_loaded)
+                (if (decode < 0) getString(R.string.diagnostics_not_loaded) else getString(R.string.diagnostics_ms, decode))
     }
 
     private fun startMicLevelTest(pathB: Boolean) {

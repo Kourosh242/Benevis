@@ -92,4 +92,14 @@
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="retry">Retry</string>
+    <!-- Stage 3 -->
+    <string name="bubble_loading">Preparing the model…</string>
+    <string name="bubble_error_path_b">Path B is not running. Select path B in Settings first.</string>
+    <string name="bubble_error_password">Recording is not allowed in password fields.</string>
+    <string name="bubble_error_recognition">Recognition failed; nothing was inserted.</string>
+    <string name="insert_focus_moved">The text field changed; the text was copied to the clipboard.</string>
+    <string name="onboarding_step3_button">Open app settings</string>
+    <string name="onboarding_step4_button">Open battery settings</string>
+    <string name="settings_path_b_permission">Path B needs microphone and notification permission. After granting it, select path B again.</string>
+    <string name="diagnostics_ms">%1$d ms</string>
 </resources>

@@ -92,4 +92,14 @@
     <string name="ok">تأیید</string>
     <string name="cancel">لغو</string>
     <string name="retry">تلاش دوباره</string>
+    <!-- Stage 3 -->
+    <string name="bubble_loading">در حال آماده‌سازی مدل…</string>
+    <string name="bubble_error_path_b">مسیر ب روشن نیست. ابتدا در تنظیمات مسیر ب را انتخاب کنید.</string>
+    <string name="bubble_error_password">در فیلد رمز نمی‌توان ضبط کرد.</string>
+    <string name="bubble_error_recognition">تشخیص گفتار ناموفق بود؛ چیزی درج نشد.</string>
+    <string name="insert_focus_moved">فیلد متنی تغییر کرد؛ متن در حافظه کپی شد.</string>
+    <string name="onboarding_step3_button">باز کردن تنظیمات برنامه</string>
+    <string name="onboarding_step4_button">باز کردن تنظیمات باتری</string>
+    <string name="settings_path_b_permission">برای مسیر ب اجازهٔ میکروفون و اعلان لازم است. پس از اعطا، مسیر ب را دوباره انتخاب کنید.</string>
+    <string name="diagnostics_ms">%1$d میلی‌ثانیه</string>
 </resources>

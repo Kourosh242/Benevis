@@ -88,6 +88,13 @@
             android:text="@string/onboarding_step3_body"
             android:textAppearance="?attr/textAppearanceBodyMedium" />
 
+        <Button
+            android:id="@+id/step3Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/onboarding_step3_button" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -101,6 +108,13 @@
             android:layout_marginTop="4dp"
             android:text="@string/onboarding_step4_body"
             android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <Button
+            android:id="@+id/step4Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/onboarding_step4_button" />
 
         <Button
             android:id="@+id/doneButton"

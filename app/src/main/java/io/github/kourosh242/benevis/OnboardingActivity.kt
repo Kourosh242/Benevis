@@ -3,6 +3,7 @@ package io.github.kourosh242.benevis
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
@@ -26,6 +27,21 @@ class OnboardingActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.step2Button).setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        findViewById<Button>(R.id.step3Button).setOnClickListener {
+            // Restricted settings are only reachable from the app's own details page.
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            )
+        }
+        findViewById<Button>(R.id.step4Button).setOnClickListener {
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (e: Exception) {
+                startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                )
+            }
         }
         findViewById<Button>(R.id.doneButton).setOnClickListener { finish() }
 

@@ -1,6 +1,7 @@
 package io.github.kourosh242.benevis
 
 import android.accessibilityservice.AccessibilityService
+import android.content.res.Configuration
 import android.content.ComponentName
 import android.content.Context
 import android.provider.Settings
@@ -20,8 +21,24 @@ class BenevisAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        Recognition.init(this)
         bubble = BubbleController(this)
         EventLog.add("service: connected")
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        bubble?.onScreenChanged()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        Recognition.releaseIfIdle()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) Recognition.releaseIfIdle()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -39,6 +56,7 @@ class BenevisAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         bubble?.destroy()
         bubble = null
+        Recognition.releaseIfIdle()
         if (instance === this) instance = null
         EventLog.add("service: destroyed")
         super.onDestroy()
