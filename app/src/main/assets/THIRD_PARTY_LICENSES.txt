@@ -9,14 +9,15 @@ A. SPEECH MODELS (shipped as assets)
 A1. sherpa-onnx-nemo-ctc-fa-shenava-rizeh-v1.0-non-streaming-int8-2026-06-26
     Files used: model.int8.onnx, tokens.txt (other archive files are not used)
     Author: Reza2kn. SHA-256 of the archive: 649184fb68e12cfba7146d3ce98d14225771bcbaa54c25df20b23f22c93b3391
-    License: CONFLICT. Treated as CC BY-NC 4.0 (non-commercial). See NOTICE section 1.
+    License: Apache-2.0 per the project owner. CONFLICT with a third-party report of
+    CC BY-NC 4.0. Still open; see NOTICE section 1.
     Source: https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
-    Use: APK (assets/models, not yet implemented)
+    Use: APK (app/src/main/assets/models/rizeh/, copied from the archive by scripts/fetch-models.sh)
 
 A2. silero_vad.onnx
     SHA-256: 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6 (643,854 bytes)
     Author: Silero Team. License: MIT (checked, LICENSE in the repo). Source: https://github.com/snakers4/silero-vad
-    Use: APK (assets/models, not yet implemented)
+    Use: APK (app/src/main/assets/models/silero_vad.onnx, copied by scripts/fetch-models.sh)
 
 A3. Base model of A1: nvidia/stt_fa_fastconformer_hybrid_large
     License: CC-BY-4.0 (NVIDIA). Source: https://huggingface.co/nvidia/stt_fa_fastconformer_hybrid_large
@@ -28,13 +29,14 @@ B1. sherpa-onnx v2.0.4 (commit 4d40f91e0ddedf4bc7937aee5a2ca5862785a745)
     License: Apache-2.0. Source: https://github.com/k2-fsa/sherpa-onnx
     Use: APK (Kotlin API copied into app/src/main/java/com/k2fsa/sherpa/onnx/, native build in CI)
     Build flags: SHERPA_ONNX_ENABLE_TTS=OFF (TTS would link GPL-3.0 espeak-ng), JNI=ON.
+    Build script: scripts/build-native.sh (upstream build-android-*.sh from the same tag).
 
 B2. ONNX Runtime 1.28.2 (onnxruntime-android-1.28.2.zip, downloaded from csukuangfj/onnxruntime-libs)
     License: MIT (Microsoft). Source: https://github.com/microsoft/onnxruntime
     Full notices: licenses/onnxruntime/ThirdPartyNotices.txt (includes the notices of
     its dependencies; some components listed there, such as Intel MKL, are for
     other builds and may not be in the Android library. Confirm during the native build).
-    Use: APK (libonnxruntime.so)
+    Use: APK (libonnxruntime.so, both ABIs). SHA-256 of the zip is pinned in native/versions.env.
 
 B3. Libraries that sherpa-onnx's CMake fetches (confirm which are linked in stage 2):
     | Library | Version/tag | License (checked) | Source |
@@ -50,11 +52,12 @@ B3. Libraries that sherpa-onnx's CMake fetches (confirm which are linked in stag
     | kissfft | pinned commit febd4ca | BSD-3-Clause | github.com/mborgerding/kissfft |
     | hclust-cpp | 2026-02-25 | BSD-style (fastcluster, Müllner and Dalitz) | github.com/csukuangfj/hclust-cpp |
     | nlohmann/json | v3.12.0 | MIT | github.com/nlohmann/json |
-    | asio | asio-1-24-0 | Boost Software License 1.0 (checked) | Only for sherpa's websocket server; expected unused in the JNI library. Confirm in stage 2. |
-    | websocketpp | (version not checked) | expected BSD-3-Clause, NOT checked | same as asio. Confirm in stage 2. |
+    | asio | asio-1-24-0 | Boost Software License 1.0 (checked) | Only for sherpa's websocket server; expected unused in the JNI library. Confirm from the CI build (linked libraries). |
+    | websocketpp | (version not checked) | expected BSD-3-Clause, NOT checked | same as asio. Confirm from the CI build. |
 
 B4. Android NDK libc++ (only if the native libraries link libc++_shared.so)
-    Expected license: Apache-2.0 with LLVM exception (NOT checked in this session). Confirm during the native build; if it is shipped, keep this entry.
+    Expected license: Apache-2.0 with LLVM exception (NOT checked in this session). The CI log lists the
+    .so files in the APK; if libc++_shared.so is there, this entry must be verified before release.
 
 C. ANDROID LIBRARIES (Gradle, compiled into the APK)
 ----------------------------------------------------

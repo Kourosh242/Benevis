@@ -5,35 +5,38 @@ This product includes software developed by the parties listed below.
 Benevis itself (the source code in this repository) is licensed under the
 Apache License, Version 2.0; see the file LICENSE.
 
-IMPORTANT: The Apache-2.0 license covers the Benevis source code only.
-The speech model files are NOT covered by Apache-2.0. Each model keeps its own
-license, listed below. Third-party components keep their own licenses, listed in
+IMPORTANT: The Apache-2.0 license covers the Benevis source code. Speech model
+files are not Benevis code: each keeps the license of its author, listed below.
+Section 1 describes an unresolved license conflict for the main speech model.
+Third-party components keep their own licenses, listed in
 THIRD_PARTY_LICENSES.
 
 ────────────────────────────────────────────────────────────
-1. SPEECH MODEL LICENSE CONFLICT (not resolved)
+1. SPEECH MODEL: LICENSE CONFLICT (OPEN)
 ────────────────────────────────────────────────────────────
 Model: sherpa-onnx-nemo-ctc-fa-shenava-rizeh-v1.0-non-streaming-int8-2026-06-26
+(files used: model.int8.onnx and tokens.txt)
 Author: Reza2kn (Shenava-Rizeh v1.0). Packaged for sherpa-onnx in the
 k2-fsa/sherpa-onnx "asr-models" release.
 
 Sources disagree about its license:
-  - The sherpa-onnx archive README states CC BY-NC 4.0 (non-commercial).
-  - A Hugging Face repository "Reza2kn/Shenava-Rizeh-v1.0-sherpa-onnx" states
-    Apache License 2.0.
-  - A third-party project (www1saeed/ava-negar) reports the sherpa-onnx exports
-    of the Shenava models as cc-by-nc-4.0.
+  - The project owner states the model is licensed under Apache License 2.0.
+  - A Hugging Face repository, Reza2kn/Shenava-Rizeh-v1.0-sherpa-onnx, shows
+    Apache License 2.0 in a search result snippet.
+  - A third-party project (www1saeed/ava-negar, issue #8) reports the sherpa-onnx
+    exports of the Shenava models as cc-by-nc-4.0 (non-commercial).
 
-Benevis treats this model as CC BY-NC 4.0 (non-commercial use only) until the
-author confirms otherwise. Anyone redistributing the APK must respect this
-restriction. Do not use the APK commercially while this conflict is open.
-The project owner must resolve this before a public release.
+Benevis uses the model under the owner's statement (Apache-2.0). This conflict
+is NOT resolved by a checked primary source. The author has not been asked, by
+decision of the owner. Anyone who redistributes the APK or uses it commercially
+should first check the author's current license statement. If the CC BY-NC 4.0
+reading is correct, the model cannot be used commercially.
 
-────────────────────────────────────────────────────────────
 2. BASE MODEL ATTRIBUTION
 ────────────────────────────────────────────────────────────
 Shenava-Rizeh is fine-tuned from nvidia/stt_fa_fastconformer_hybrid_large
-(NVIDIA), licensed CC-BY-4.0. Attribution: NVIDIA Corporation, the
+(NVIDIA), licensed CC-BY-4.0. The base-model license requires attribution, which
+this notice gives. Attribution: NVIDIA Corporation, the
 "stt_fa_fastconformer_hybrid_large" model. Training data: Mozilla Common Voice
 Persian 15.0, which Mozilla makes available under CC0 (Common Voice Legal Terms, section 2).
 
