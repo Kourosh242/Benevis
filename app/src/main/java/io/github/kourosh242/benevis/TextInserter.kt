@@ -7,7 +7,6 @@ import android.content.Context
 import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputConnection
 
 /**
  * Inserts recognized text into the focused field.
@@ -34,9 +33,7 @@ object TextInserter {
 
         // 1) API 33+ input-method path.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val conn = inputConnection(service)
-            if (conn != null) {
-                conn.commitText(text, 1)
+            if (commitViaInputMethod(service, text)) {
                 EventLog.add("insert: commitText (API33+)")
                 return Result.INSERTED
             }
@@ -78,15 +75,20 @@ object TextInserter {
         return Result.COPIED_TO_CLIPBOARD
     }
 
+    /**
+     * API 33+: commits through the input method's accessibility connection.
+     * commitText returns void, so a true result here means the text was sent;
+     * the caller must not fall back to another method afterwards.
+     */
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun inputConnection(service: AccessibilityService): InputConnection? {
+    private fun commitViaInputMethod(service: AccessibilityService, text: String): Boolean {
         return try {
-            val inputMethod = service.getInputMethod() ?: return null
-            // flagInputMethodEditor is required before the input connection
-            // is usable for commitText on API 33+.
-            inputMethod.getCurrentInputConnection()
+            val inputMethod = service.getInputMethod() ?: return false
+            val connection = inputMethod.currentInputConnection ?: return false
+            connection.commitText(text, 1, null)
+            true
         } catch (e: Exception) {
-            null
+            false
         }
     }
 
