@@ -12,12 +12,15 @@ Every item is open unless marked otherwise. Nothing has been run on a phone.
 - **Gradle wrapper jar** was taken from the gradle/gradle v9.6.0 tag. `gradle-wrapper.jar` must match the official distribution; `gradle/actions/setup-gradle` validates it in CI.
 - **NDK / Build Tools** are installed by `sdkmanager` on every CI run (no cache yet).
 
-## Speech and engine (stage 2, written, not CI-verified)
-- The native build (`scripts/build-native.sh`), the model fetch (`scripts/fetch-models.sh`) and the recognizer and VAD code are written. None has run yet. The first CI run will show whether the sherpa build works for both ABIs. Expect fixes.
-- The sherpa build takes long on a GitHub runner (both ABIs in parallel). Caches help only after one successful run.
+## Speech and engine (stage 2)
+- **CI-verified:** sherpa-onnx builds for both ABIs from the pinned commit; ONNX Runtime zip passes its SHA-256; no espeak symbols; 16 KB alignment on arm64; both models pass SHA-256 and are in the APK (run 52570976287).
+- **NOT verified:** the recognizer has never decoded any audio. Neither has the VAD. Nothing has run on a phone. Model load time and decode time are unknown. Recognition accuracy is not measured. The Rizeh card reports gold WER 12.11% and FLEURS-fa WER 14.45% (model author's numbers, not ours).
+- **Dependency list (THIRD_PARTY_LICENSES B3)** is not confirmed: the shipped libraries are stripped, and the symbol scan found none of the Kaldi, OpenFst, websocket or asio names.
+- The sherpa native build takes about 10 minutes per ABI on a runner. The cache skips it when the tag, NDK, ABI, flags and the build script are unchanged.
 - Segment padding is 0.3 s of silence on each side (our code, not a sherpa option). Its effect on accuracy is unmeasured.
 - The decode queue is not bounded. If decoding is slower than real time, queued segments stay in memory. Unmeasured on the phone.
-- The `arm64-v8a` alignment check uses `readelf` from binutils on the runner. The `armeabi-v7a` libraries are not checked for 16 KB alignment (the requirement is for arm64 only).
+- The 16 KB check uses `readelf` from binutils on the runner. It applies to arm64-v8a only, as the requirement says.
+- The universal APK is 93,085,017 bytes, under the 100 MB target with little margin. Any new library or model will likely break the target.
 - **Model license conflict (Shenava Rizeh)**: the owner states Apache-2.0. A third-party report (ava-negar issue #8) says cc-by-nc-4.0. The sherpa archive and Hugging Face sources were not conclusive. The owner decided not to contact the author. **The conflict is open.** Redistribution or commercial use needs a checked author statement first.
 
 ## Accessibility and bubble

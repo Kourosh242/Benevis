@@ -38,7 +38,10 @@ B2. ONNX Runtime 1.28.2 (onnxruntime-android-1.28.2.zip, downloaded from csukuan
     other builds and may not be in the Android library. Confirm during the native build).
     Use: APK (libonnxruntime.so, both ABIs). SHA-256 of the zip is pinned in native/versions.env.
 
-B3. Libraries that sherpa-onnx's CMake fetches (confirm which are linked in stage 2):
+B3. Libraries that sherpa-onnx's CMake fetches. Which of them are linked into the shipped
+    libsherpa-onnx-jni.so is NOT determined: the shipped libraries are stripped, and a symbol scan
+    (CI run 52570976287) found none of their names. Treat every row as "possibly linked" until a
+    non-stripped build confirms otherwise:
     | Library | Version/tag | License (checked) | Source |
     |---|---|---|---|
     | kaldi-native-fbank | v1.23.3 | Apache-2.0 | github.com/csukuangfj/kaldi-native-fbank |
@@ -55,9 +58,11 @@ B3. Libraries that sherpa-onnx's CMake fetches (confirm which are linked in stag
     | asio | asio-1-24-0 | Boost Software License 1.0 (checked) | Only for sherpa's websocket server; expected unused in the JNI library. Confirm from the CI build (linked libraries). |
     | websocketpp | (version not checked) | expected BSD-3-Clause, NOT checked | same as asio. Confirm from the CI build. |
 
-B4. Android NDK libc++ (only if the native libraries link libc++_shared.so)
-    Expected license: Apache-2.0 with LLVM exception (NOT checked in this session). The CI log lists the
-    .so files in the APK; if libc++_shared.so is there, this entry must be verified before release.
+B4. Android NDK libc++ (not shipped as a separate file)
+    CI run 52570976287 listed the APK contents: only libonnxruntime.so and libsherpa-onnx-jni.so
+    for each ABI. No libc++_shared.so is shipped. Static linkage of the C++ runtime into those libraries
+    is NOT ruled out (the shipped libraries are stripped). If it is confirmed, the NDK libc++ notice
+    (Apache-2.0 with LLVM exception) must be added here.
 
 C. ANDROID LIBRARIES (Gradle, compiled into the APK)
 ----------------------------------------------------

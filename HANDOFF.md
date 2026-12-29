@@ -62,20 +62,20 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | # | Requirement | Status |
 |---|---|---|
 | 1 | Private repo; no secrets/keystores/models/native binaries committed | WNV (`.gitignore` covers them) |
-| 2 | Universal APK with armeabi-v7a + arm64-v8a | WNV (ABI filters set; no native libs yet → ND for native part) |
+| 2 | Universal APK with armeabi-v7a + arm64-v8a | DV — both ABIs' libraries are in the APK (run 52570976287, PR comment report) |
 | 3 | minSdk 29 / targetSdk 36 / compileSdk 36 | DV — debug APK built with minSdk 29 / target 36 / compile 36 (CI run 52553050216) |
 | 4 | AGP 9.4.0, Gradle 9.6.0, JDK 17, Build Tools 36.0.0, NDK 28.2.13676358 | DV — toolchain resolved and used by CI run 52553050216 |
 | 5 | Kotlin, Android Views, no Compose | DV — Kotlin via AGP built-in, Views only; compiles in CI run 52553050216 |
 | 6 | Persian default + English strings | WNV |
-| 7 | sherpa-onnx v2.0.4 built from source in CI (armv7 + arm64) | WNV — `native` job written; not run yet |
-| 8 | `SHERPA_ONNX_ENABLE_TTS=OFF` + espeak symbol check | WNV — TTS set OFF in `build-native.sh`; espeak grep in `check-native.sh` (runs on native outputs and on the APK libs) |
-| 9 | ONNX Runtime 1.28.2 with pinned SHA-256 | WNV — SHA pinned in `native/versions.env`, checked by `sha256sum -c` in `build-native.sh`; not yet downloaded in CI |
+| 7 | sherpa-onnx v2.0.4 built from source in CI (armv7 + arm64) | DV — both ABIs built in CI (run 52570976287); commit checked against the pin |
+| 8 | `SHERPA_ONNX_ENABLE_TTS=OFF` + espeak symbol check | DV — no espeak symbols in either ABI's libraries, nor in the APK libraries (run 52570976287). The check reads symbol tables, not text (an early text check hit a plain string and was replaced) |
+| 9 | ONNX Runtime 1.28.2 with pinned SHA-256 | DV — zip downloaded and `sha256sum -c` passed in CI (run 52570976287) |
 | 10 | Copy only needed Kotlin API files, package kept | DV — copied files compile in CI run 52553050216 (behaviour not run) |
-| 11 | 16 KB LOAD alignment check (readelf) on arm64 | WNV — `check-native.sh` (native outputs and APK libs) |
-| 12 | Native build cache keyed by tag/NDK/ABI/flags | WNV — `actions/cache` key includes tag, NDK, ABI, TTS flag, and hash of the build script and versions file |
-| 13 | Model download + SHA-256 verify (CI) | WNV — `scripts/fetch-models.sh`; archive and VAD SHA-256 taken from the GitHub API asset digests |
-| 14 | Offline recognizer `OfflineNemoEncDecCtcModelConfig`, no per-feature normalization | WNV — `SherpaRizehEngine` (compiles only if CI passes; not run) |
-| 15 | Engine behind interface (for Koochik later) | WNV — `SpeechEngine` interface |
+| 11 | 16 KB LOAD alignment check (readelf) on arm64 | DV — check passed for every arm64 library, native outputs and inside the APK (run 52570976287) |
+| 12 | Native build cache keyed by tag/NDK/ABI/flags | DV — cache keyed as specified; a later run restored it and skipped the sherpa build (run 52569506327) |
+| 13 | Model download + SHA-256 verify (CI) | DV — archive and VAD checksums verified; `model.int8.onnx`, `tokens.txt`, `silero_vad.onnx` present in the APK (run 52570976287) |
+| 14 | Offline recognizer `OfflineNemoEncDecCtcModelConfig`, no per-feature normalization | Compiles in CI (run 52570976287); recognition NOT run (no decode executed anywhere) |
+| 15 | Engine behind interface (for Koochik later) | Compiles in CI; the interface has one implementation |
 | 16 | AccessibilityService as main component | WNV |
 | 17 | Bubble as `TYPE_ACCESSIBILITY_OVERLAY`, no SYSTEM_ALERT_WINDOW | WNV |
 | 18 | Keyboard detection; bubble only while keyboard open | WNV (unverified on phone) |
@@ -86,18 +86,18 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 23 | Silent capture → error | WNV (detector only; no UI error path yet) |
 | 24 | Path A (service recording) | WNV (unverified) |
 | 25 | Path B (foreground mic service), selectable in settings | WNV (service exists; settings selection not yet used by recording) |
-| 26 | Silero VAD, ~12 s max segments, padding, never drop speech | WNV — maxSpeechDuration 12 s, 0.3 s silence padding per segment; not run on audio |
+| 26 | Silero VAD, ~12 s max segments, padding, never drop speech | WNV — maxSpeechDuration 12 s and 0.3 s padding in code; VAD not run on audio |
 | 27 | Background recognition while recording; ordered join; flush on tick | WNV — `DictationSession` (JVM-tested for ordering); not wired to the recorder (stage 3) |
 | 28 | No overall limit; bounded memory | ND (stage 3) |
 | 29 | Cancel discards everything | WNV — `DictationSession.cancel` (JVM-tested); not wired to the bubble (stage 3) |
-| 30 | Lazy model load; release on idle/memory pressure; thread count (default 2) | WNV — `EngineHolder` written; not yet used by the bubble (stage 3) |
+| 30 | Lazy model load; release on idle/memory pressure; thread count (default 2) | WNV — `EngineHolder` written and compiles; not yet used by the bubble (stage 3) |
 | 31 | Insert via commitText on API 33+ | WNV (unverified) |
 | 32 | API 29–32 ACTION_SET_TEXT preserving text, replacing selection, restoring cursor | WNV (unverified) |
 | 33 | Clipboard fallback with Persian message | WNV |
 | 34 | Target-field tracking; focus-moved → clipboard + notify | ND (stage 3) |
 | 35 | Hide/disable bubble on password fields | WNV (unverified) |
 | 36 | Permissions: RECORD_AUDIO; FGS/FGS_MICROPHONE/POST_NOTIFICATIONS | WNV |
-| 37 | No INTERNET; CI check on merged manifest | DV — merged-manifest INTERNET check passed in CI run 52553050216 |
+| 37 | No INTERNET; CI check on merged manifest | DV — merged-manifest INTERNET check passed in CI runs 52553050216 and 52570976287 |
 | 38 | Onboarding: mic, accessibility, restricted settings, Samsung battery | WNV |
 | 39 | Settings: path, threads, idle timeout | WNV (idle timeout / threads not yet used by engine) |
 | 40 | Diagnostics works without model: bubble test, mic level A/B, fixed sentence insert, device/ABI/RAM, load/decode times, event log with copy | WNV (load/decode times show "not loaded" — no engine yet) |
@@ -105,12 +105,12 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 42 | CI on push main + dispatch, concurrency cancel | WNV |
 | 43 | Release signing from secrets; never print | WNV |
 | 44 | Missing secrets → clearly labelled debug APK | DV — debug-signed fallback path ran in CI run 52553050216 (release signing path NOT run: no secrets) |
-| 45 | Private-plan economy: caching, 3-day artifact retention | Partly — retention 3 days set; native cache not yet (stage 2) |
+| 45 | Private-plan economy: caching, 3-day artifact retention | DV — retention 3 days; native and model caches in use (runs 52569506327, 52570976287) |
 | 46 | Unit tests + lint in CI | DV — unit tests (EventLogTest) and lint passed in CI run 52553050216 |
 | 47 | APK + SHA-256 uploaded | DV — APK + SHA-256 uploaded as artifact benevis-apk-debug (3-day retention) in CI run 52553050216 |
-| 48 | APK size reported (<100 MB target) | Partly — artifact 5,144,726 bytes (zipped) in CI run 52553050216; raw APK size not reported yet |
+| 48 | APK size reported (<100 MB target) | DV — universal debug APK 93,085,017 bytes (run 52570976287; target <100 MB met, with little margin). Reported in the PR comment |
 | 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV — NOTICE and THIRD_PARTY_LICENSES rewritten with every file and origin; CI diff-checks the asset copies; ONNX Runtime full notices shipped in assets |
 | 50 | Shenava license conflict stated in NOTICE | WNV — stated with the three conflicting sources. Owner states Apache-2.0; conflict still open; author not contacted (owner instruction) |
-| 51 | Unit tests: text splicing, state machine, segment joining, cancel | ND (stage 4) |
+| 51 | Unit tests: text splicing, state machine, segment joining, cancel | Partly — segment ordering, flush-once, decode failure, cancel discards late results, padding, joining: DV (run 52570976287 unit tests passed). State machine and text splicing: ND (stage 3/4) |
 | 52 | README Persian + English (Play Protect, restricted settings, Auto Blocker) | WNV |
 | 53 | Phone acceptance (bubble, mic, insert in apps, 10-min speech, 3 s target, airplane mode/lock/call/rotation) | ND — owner verifies on phone (not verified) |
