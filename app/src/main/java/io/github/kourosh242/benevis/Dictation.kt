@@ -33,13 +33,10 @@ class DictationController(
         fun onLevel(level: Float)
     }
 
-    private enum class Phase { IDLE, LOADING, RECORDING, PROCESSING }
-
     private val main = Handler(Looper.getMainLooper())
     private val settings = Settings(service)
 
-    private var phase = Phase.IDLE
-    private var generation = 0
+    private val sm = DictationStateMachine()
     private var target: FieldId? = null
     private var holder: EngineHolder? = null
     private var holderHeld = false
@@ -50,11 +47,11 @@ class DictationController(
     private var sink: AudioSink? = null
 
     val busy: Boolean
-        get() = phase != Phase.IDLE
+        get() = sm.busy
 
     /** Starts a dictation into [focused]. The model loads first if needed. */
     fun start(focused: AccessibilityNodeInfo?) {
-        if (phase != Phase.IDLE) return
+        if (sm.busy) return
         if (TextInserter.isPassword(focused)) {
             listener.onState(BubbleController.State.ERROR, service.getString(R.string.bubble_error_password))
             return
@@ -66,9 +63,8 @@ class DictationController(
             return
         }
         val h = Recognition.init(service)
-        val gen = ++generation
+        val gen = sm.beginLoading() ?: return
         target = FieldId.of(focused)
-        phase = Phase.LOADING
         holder = h
         listener.onState(BubbleController.State.PROCESSING, service.getString(R.string.bubble_loading))
         EventLog.add("dictation: start (path ${if (usingPathB) "B" else "A"})")
@@ -91,7 +87,7 @@ class DictationController(
     private class Prepared(val engine: SpeechEngine?, val segmenter: SegmentDetector?, val error: Throwable?)
 
     private fun onPrepared(gen: Int, p: Prepared) {
-        if (gen != generation || phase != Phase.LOADING) {
+        if (!sm.isLoadingCurrent(gen)) {
             // Cancelled while loading: give back what was acquired.
             p.segmenter?.release()
             if (p.engine != null) holder?.giveBack()
@@ -121,11 +117,11 @@ class DictationController(
                 }
 
                 override fun onLevel(level: Float) {
-                    main.post { if (gen == generation) listener.onLevel(level) }
+                    main.post { if (gen == sm.generation) listener.onLevel(level) }
                 }
 
                 override fun onBlocked() {
-                    main.post { if (gen == generation) abort(R.string.bubble_error_mic) }
+                    main.post { if (gen == sm.generation) abort(R.string.bubble_error_mic) }
                 }
             }
             sink = s
@@ -134,8 +130,8 @@ class DictationController(
         } else {
             val rec = AudioRecorder()
             rec.onSamples = { samples -> sess.feed(samples) }
-            rec.onLevel = { level -> main.post { if (gen == generation) listener.onLevel(level) } }
-            rec.onAllZero = { main.post { if (gen == generation) abort(R.string.bubble_error_mic) } }
+            rec.onLevel = { level -> main.post { if (gen == sm.generation) listener.onLevel(level) } }
+            rec.onAllZero = { main.post { if (gen == sm.generation) abort(R.string.bubble_error_mic) } }
             try {
                 rec.start()
                 recorder = rec
@@ -149,7 +145,7 @@ class DictationController(
             abort(R.string.bubble_error_mic)
             return
         }
-        phase = Phase.RECORDING
+        sm.recordingStarted(gen)
         listener.onState(BubbleController.State.RECORDING, service.getString(R.string.bubble_recording))
         EventLog.add("dictation: recording")
     }
@@ -163,8 +159,7 @@ class DictationController(
 
     /** Mic tapped again, or tick pressed: stop capture and insert once everything is decoded. */
     fun tick() {
-        if (phase != Phase.RECORDING) return
-        phase = Phase.PROCESSING
+        if (!sm.tick()) return
         stopCapture()
         listener.onState(BubbleController.State.PROCESSING, service.getString(R.string.bubble_processing))
         EventLog.add("dictation: tick")
@@ -173,7 +168,7 @@ class DictationController(
 
     /** Cancel from the user, or the field disappeared. Discards everything, including late results. */
     fun cancel() {
-        if (phase == Phase.IDLE) return
+        if (!sm.busy) return
         EventLog.add("dictation: cancel")
         teardown()
         listener.onState(BubbleController.State.IDLE, service.getString(R.string.bubble_cancelled))
@@ -188,14 +183,13 @@ class DictationController(
 
     /** Password field got focus: never record there. */
     fun onPasswordFocus() {
-        if (busy) abort(R.string.bubble_error_password)
+        if (sm.busy) abort(R.string.bubble_error_password)
     }
 
     private fun onDone(gen: Int, result: DictationResult) {
-        if (gen != generation) return
+        if (!sm.finished(gen)) return
         val sess = session
         releaseResources(sess)
-        phase = Phase.IDLE
         when (result) {
             is DictationResult.Failed -> {
                 EventLog.add("dictation: decode failed; nothing inserted")
@@ -243,12 +237,11 @@ class DictationController(
 
     /** Stops capture and discards the session. Phase is set to IDLE by the caller. */
     private fun teardown() {
-        generation++
+        sm.reset()
         stopCapture()
         val sess = session
         session = null
         sess?.cancel()
-        phase = Phase.IDLE
         // A decode may still be running; the engine is released only after it stops.
         val seg = segmenter
         segmenter = null

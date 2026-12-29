@@ -128,4 +128,89 @@ class DictationSessionTest {
         assertEquals(0.25f, out[4], 0f)
         assertEquals(0f, out[7], 0f)
     }
+
+    @Test
+    fun manySegmentsStayInOrderUnderRandomDecodeDelays() {
+        val done = CountDownLatch(1)
+        var result: DictationResult? = null
+        val n = 200
+        val session = DictationSession(
+            segmenter = FakeSegmenter(),
+            decoder = { s ->
+                // Odd segments are slow, so completion order is scrambled.
+                if (s[0].toInt() % 2 == 1) Thread.sleep(1)
+                "w${s[0].toInt()}"
+            },
+            onDone = { result = it; done.countDown() },
+        )
+        for (i in 0 until n) session.feed(chunk(i))
+        session.finish()
+        assertTrue(done.await(20, TimeUnit.SECONDS))
+        val expected = (0 until n).joinToString(" ") { "w$it" }
+        assertEquals(DictationResult.Text(expected), result)
+    }
+
+    @Test
+    fun feedAfterFinishIsIgnored() {
+        val done = CountDownLatch(1)
+        var result: DictationResult? = null
+        val session = DictationSession(
+            segmenter = FakeSegmenter(),
+            decoder = { "x" },
+            onDone = { result = it; done.countDown() },
+        )
+        session.feed(chunk(0))
+        session.finish()
+        session.feed(chunk(1))
+        assertTrue(done.await(5, TimeUnit.SECONDS))
+        Thread.sleep(50)
+        assertEquals(DictationResult.Text("x"), result)
+    }
+
+    @Test
+    fun cancelBeforeFinishProducesNoCallbackEvenIfSegmentsWereQueued() {
+        val gate = CountDownLatch(1)
+        var calls = 0
+        val session = DictationSession(
+            segmenter = FakeSegmenter(),
+            decoder = { gate.await(5, TimeUnit.SECONDS); "a" },
+            onDone = { calls++ },
+        )
+        for (i in 0 until 5) session.feed(chunk(i))
+        session.cancel()
+        gate.countDown()
+        session.finish()
+        assertTrue(session.awaitStopped(5_000))
+        assertEquals(0, calls)
+    }
+
+    @Test
+    fun failureInTheMiddleFailsWholeDictation() {
+        val done = CountDownLatch(1)
+        var result: DictationResult? = null
+        val session = DictationSession(
+            segmenter = FakeSegmenter(),
+            decoder = { s -> if (s[0] == 3f) throw RuntimeException("x") else "ok" },
+            onDone = { result = it; done.countDown() },
+        )
+        for (i in 0 until 6) session.feed(chunk(i))
+        session.finish()
+        assertTrue(done.await(5, TimeUnit.SECONDS))
+        assertEquals(DictationResult.Failed, result)
+    }
+
+    @Test
+    fun joinSkipsBlankPartsAndKeepsOrder() {
+        assertEquals("a b c", joinSegmentTexts(listOf("a", "", null, "  b  ", "\t", "c")))
+        assertEquals("", joinSegmentTexts(emptyList()))
+        assertEquals("", joinSegmentTexts(listOf(null, "   ")))
+    }
+
+    @Test
+    fun padKeepsSamplesInTheMiddleAndPadsDefaultThreeTenths() {
+        val out = padWithSilence(floatArrayOf(1f))
+        assertEquals(1 + 2 * 4800, out.size)
+        assertEquals(1f, out[4800], 0f)
+        assertEquals(0f, out[0], 0f)
+    }
 }
