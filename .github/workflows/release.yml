@@ -1,0 +1,92 @@
+name: Preview release
+
+# Builds the debug APKs (universal, armeabi-v7a, arm64-v8a) with the shared build workflow
+# and publishes them as a GitHub PRE-RELEASE named preview-<short sha>. Pre-releases are not
+# signed for Play and are for testing only. The newest preview is listed first.
+#
+# Triggers: push to main, and manual dispatch on any branch.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: preview-release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build:
+    # Same build and checks as CI. No signing secrets are passed, so the APKs are debug-signed.
+    uses: ./.github/workflows/android.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download the debug APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: benevis-apk-debug
+          path: dist
+
+      - name: Publish the preview pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SHORT="${GITHUB_SHA:0:7}"
+          TAG="preview-$SHORT"
+          RUN_URL="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          {
+            echo "Debug-signed test build of Benevis, commit \`$SHORT\`."
+            echo ""
+            echo "- Built by workflow run: $RUN_URL"
+            echo "- Branch: \`$GITHUB_REF_NAME\`"
+            echo ""
+            echo "**Which file to install**"
+            echo ""
+            echo "- \`benevis-DEBUG-universal.apk\`: works on every supported phone. Use this if unsure."
+            echo "- \`benevis-DEBUG-arm64-v8a.apk\`: 64-bit phones only (smaller)."
+            echo "- \`benevis-DEBUG-armeabi-v7a.apk\`: 32-bit ARM only (smaller). The Galaxy A13 test phone (32-bit userspace) can use this one or the universal file."
+            echo ""
+            echo "**Checksums** (compare with \`sha256sum\`):"
+            echo ""
+            echo '```'
+            for f in dist/*.sha256; do cat "$f"; done
+            echo '```'
+            echo ""
+            echo "Not tested on a device by CI. The debug signature means Play Protect may warn; see the README."
+          } > notes.md
+          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$REPO" --notes-file notes.md
+            gh release upload "$TAG" dist/* --repo "$REPO" --clobber
+            echo "Updated existing $TAG"
+          else
+            gh release create "$TAG" dist/* --repo "$REPO" --target "$GITHUB_SHA" \
+              --prerelease --title "Benevis preview $SHORT (debug)" --notes-file notes.md
+            echo "Created $TAG"
+          fi
+
+      - name: Keep the five newest previews
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # gh lists releases newest first; delete preview releases after the first five.
+          gh release list --repo "$REPO" --limit 100 --json tagName \
+            --jq '.[] | select(.tagName | startswith("preview-")) | .tagName' \
+            | tail -n +6 \
+            | while read -r old; do
+                echo "Deleting old preview $old"
+                gh release delete "$old" --repo "$REPO" --yes --cleanup-tag
+              done

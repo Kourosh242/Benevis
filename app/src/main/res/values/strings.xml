@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">بنویس</string>
+    <string name="accessibility_service_label">بنویس</string>
+    <string name="accessibility_service_description">بنویس یک حباب شناور کنار صفحه‌کلید نشان می‌دهد تا بتوانید با صدا به فارسی تایپ کنید. تمام پردازش روی خود گوشی انجام می‌شود و هیچ صدا یا متنی از گوشی خارج نمی‌شود.</string>
+
+    <!-- Main screen -->
+    <string name="main_title">بنویس</string>
+    <string name="main_subtitle">تایپ صوتی فارسی، کاملاً آفلاین</string>
+    <string name="main_onboarding">شروع راه‌اندازی</string>
+    <string name="main_settings">تنظیمات</string>
+    <string name="main_diagnostics">عیب‌یابی</string>
+    <string name="main_about">درباره</string>
+    <string name="main_status_off">سرویس دسترسی خاموش است. برای فعال‌سازی، راه‌اندازی را انجام دهید.</string>
+    <string name="main_status_on">سرویس دسترسی فعال است.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">راه‌اندازی بنویس</string>
+    <string name="onboarding_step1_title">۱. اجازهٔ میکروفون</string>
+    <string name="onboarding_step1_body">بنویس برای شنیدن صدای شما به میکروفون نیاز دارد. صدا فقط روی گوشی پردازش می‌شود و هرگز ذخیره یا ارسال نمی‌شود.</string>
+    <string name="onboarding_step1_button">درخواست اجازهٔ میکروفون</string>
+    <string name="onboarding_step2_title">۲. فعال‌سازی سرویس دسترسی</string>
+    <string name="onboarding_step2_body">برای نمایش حباب شناور کنار صفحه‌کلید، سرویس دسترسی بنویس را فعال کنید. این سرویس فقط برای نمایش حباب و درج متن استفاده می‌شود.</string>
+    <string name="onboarding_step2_button">باز کردن تنظیمات دسترسی</string>
+    <string name="onboarding_step3_title">۳. اجازهٔ تنظیمات محدود (اندروید ۱۳ به بعد)</string>
+    <string name="onboarding_step3_body">در اندروید ۱۳ به بعد، برای فعال‌سازی سرویس دسترسی از خارج فروشگاه پلی باید گزینهٔ «اجازهٔ تنظیمات محدود» را برای بنویس فعال کنید: تنظیمات ← برنامه‌ها ← بنویس ← منوی سه‌نقطه ← اجازهٔ تنظیمات محدود.</string>
+    <string name="onboarding_step4_title">۴. تنظیمات باتری سامسونگ</string>
+    <string name="onboarding_step4_body">برای اینکه سامسونگ بنویس را در پس‌زمینه نبندد: تنظیمات ← باتری ← محدودیت‌های مصرف پس‌زمینه ← برنامه‌های همیشه فعال ← بنویس را اضافه کنید.</string>
+    <string name="onboarding_done">تمام شد</string>
+    <string name="onboarding_granted">انجام شد</string>
+    <string name="onboarding_pending">هنوز انجام نشده</string>
+
+    <!-- Settings -->
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_recording_path">مسیر ضبط صدا</string>
+    <string name="settings_recording_path_a">مسیر الف: ضبط مستقیم از سرویس دسترسی</string>
+    <string name="settings_recording_path_b">مسیر ب: سرویس پیش‌زمینهٔ میکروفون</string>
+    <string name="settings_threads">تعداد رشته‌های پردازش</string>
+    <string name="settings_idle_timeout">مهلت آزاد شدن مدل (ثانیه)</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_language_fa">فارسی</string>
+    <string name="settings_language_en">English</string>
+
+    <!-- Diagnostics -->
+    <string name="diagnostics_title">عیب‌یابی</string>
+    <string name="diagnostics_device">دستگاه</string>
+    <string name="diagnostics_abi">معماری (ABI)</string>
+    <string name="diagnostics_ram">حافظهٔ RAM</string>
+    <string name="diagnostics_model_load">زمان بارگذاری مدل</string>
+    <string name="diagnostics_decode">زمان رمزگشایی</string>
+    <string name="diagnostics_test_bubble">آزمایش حباب</string>
+    <string name="diagnostics_mic_level">سطح میکروفون</string>
+    <string name="diagnostics_path_a">مسیر الف</string>
+    <string name="diagnostics_path_b">مسیر ب</string>
+    <string name="diagnostics_insert_test">درج جملهٔ آزمایشی با تیک</string>
+    <string name="diagnostics_log">گزارش رویدادها</string>
+    <string name="diagnostics_copy_log">کپی گزارش</string>
+    <string name="diagnostics_log_copied">گزارش کپی شد</string>
+    <string name="diagnostics_not_loaded">بارگذاری نشده</string>
+    <string name="diagnostics_test_sentence">این یک جملهٔ آزمایشی از بنویس است.</string>
+
+    <!-- About -->
+    <string name="about_title">دربارهٔ بنویس</string>
+    <string name="about_version">نسخه</string>
+    <string name="about_licenses">مجوزها</string>
+    <string name="about_third_party">مجوزهای شخص ثالث</string>
+    <string name="about_notice">اطلاعیه</string>
+
+    <!-- Bubble -->
+    <string name="bubble_tap_to_speak">برای صحبت کردن لمس کنید</string>
+    <string name="bubble_recording">در حال ضبط… برای درج، تیک را بزنید</string>
+    <string name="bubble_processing">در حال پردازش…</string>
+    <string name="bubble_error_silent">صدایی شنیده نشد. دوباره تلاش کنید.</string>
+    <string name="bubble_error_mic">میکروفون در دسترس نیست.</string>
+    <string name="bubble_error_model">مدل گفتار بارگذاری نشد.</string>
+    <string name="bubble_inserted">متن درج شد</string>
+    <string name="bubble_copied">متن در حافظه کپی شد</string>
+    <string name="bubble_cancelled">لغو شد</string>
+    <string name="bubble_content_desc">حباب بنویس</string>
+    <string name="bubble_tick">درج</string>
+    <string name="bubble_cancel">لغو</string>
+
+    <!-- Insertion -->
+    <string name="insert_clipboard_message">متن تشخیص‌داده‌شده در حافظه کپی شد. آن را در محل مورد نظر بچسبانید.</string>
+    <string name="insert_failed">درج متن ممکن نشد.</string>
+
+    <!-- Foreground service notification -->
+    <string name="mic_service_channel">ضبط صدا</string>
+    <string name="mic_service_notification">بنویس در حال ضبط صداست…</string>
+
+    <!-- Misc -->
+    <string name="ok">تأیید</string>
+    <string name="cancel">لغو</string>
+    <string name="retry">تلاش دوباره</string>
+    <!-- Stage 3 -->
+    <string name="bubble_loading">در حال آماده‌سازی مدل…</string>
+    <string name="bubble_error_path_b">مسیر ب روشن نیست. ابتدا در تنظیمات مسیر ب را انتخاب کنید.</string>
+    <string name="bubble_error_password">در فیلد رمز نمی‌توان ضبط کرد.</string>
+    <string name="bubble_error_recognition">تشخیص گفتار ناموفق بود؛ چیزی درج نشد.</string>
+    <string name="insert_focus_moved">فیلد متنی تغییر کرد؛ متن در حافظه کپی شد.</string>
+    <string name="onboarding_step3_button">باز کردن تنظیمات برنامه</string>
+    <string name="onboarding_step4_button">باز کردن تنظیمات باتری</string>
+    <string name="settings_path_b_permission">برای مسیر ب اجازهٔ میکروفون و اعلان لازم است. پس از اعطا، مسیر ب را دوباره انتخاب کنید.</string>
+    <string name="diagnostics_ms">%1$d میلی‌ثانیه</string>
+</resources>
