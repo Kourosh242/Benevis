@@ -210,6 +210,31 @@ jobs:
             ls -l "apk-libs/lib/$abi"
             scripts/check-native.sh "apk-libs/lib/$abi" "$abi"
           done
+          # Both model files must be inside the APK.
+          unzip -l "dist/$NAME" > apk-listing.txt
+          for entry in assets/models/rizeh/model.int8.onnx assets/models/rizeh/tokens.txt assets/models/silero_vad.onnx; do
+            if ! grep -q "$entry" apk-listing.txt; then echo "::error::$entry missing from the APK"; exit 1; fi
+          done
+          echo "OK: model files present in the APK"
+          {
+            echo "Benevis APK build report"
+            echo "- File: $NAME"
+            echo "- Size: $(stat -c %s "dist/$NAME") bytes"
+            echo "- SHA-256: $(cut -d' ' -f1 "dist/$NAME.sha256")"
+            echo "- Mode: ${{ steps.signing.outputs.mode }} (debug mode = not release-signed)"
+            echo "- Native libraries in APK:"
+            awk '$4 ~ "^lib/" {print "  - " $4 " (" $1 " bytes)"}' apk-listing.txt
+            echo "- Model files in APK:"
+            awk '$4 ~ "^assets/models/" {print "  - " $4 " (" $1 " bytes)"}' apk-listing.txt
+          } | tee apk-report.md
+          cat apk-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post APK report to the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR_NUMBER" --body-file apk-report.md || true
 
       - uses: actions/upload-artifact@v4
         with:
