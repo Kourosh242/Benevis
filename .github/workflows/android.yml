@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # Used by the preview release workflow (release.yml) so the build is not duplicated.
+  workflow_call:
 
 concurrency:
   group: android-${{ github.ref }}
@@ -185,59 +187,102 @@ jobs:
           if [ "$found" -eq 0 ]; then echo "::error::No merged manifest found"; exit 1; fi
           echo "OK: no INTERNET permission in merged manifests"
 
-      - name: Collect APK, SHA-256, and check native libraries inside the APK
+      - name: Collect APKs, SHA-256, and check each APK's contents
         id: apk
         run: |
-          set -e
+          set -euo pipefail
           if [ "${{ steps.signing.outputs.mode }}" = "release" ]; then
-            APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n1)
-            NAME="benevis-release.apk"
+            VARIANT=release; TAG=release
           else
-            APK=$(find app/build/outputs/apk/debug -name '*.apk' | head -n1)
-            NAME="benevis-DEBUG-UNSIGNED-for-release.apk"
+            VARIANT=debug; TAG=DEBUG
           fi
-          mkdir -p dist
-          cp "$APK" "dist/$NAME"
-          (cd dist && sha256sum "$NAME" > "$NAME.sha256")
-          echo "apk=dist/$NAME" >> "$GITHUB_OUTPUT"
-          echo "APK size: $(stat -c %s "dist/$NAME") bytes"
-          cat "dist/$NAME.sha256"
-          # Check the libraries as packaged in the APK, for both ABIs.
-          rm -rf apk-libs && mkdir apk-libs
-          unzip -q "dist/$NAME" 'lib/*' -d apk-libs
-          for abi in armeabi-v7a arm64-v8a; do
-            echo "== $abi"
-            ls -l "apk-libs/lib/$abi"
-            scripts/check-native.sh "apk-libs/lib/$abi" "$abi"
+          mkdir -p dist apk-check
+          count=0
+          for apk in app/build/outputs/apk/$VARIANT/*.apk; do
+            base="$(basename "$apk")"
+            case "$base" in
+              *-universal-*)   label=universal ;;
+              *-armeabi-v7a-*) label=armeabi-v7a ;;
+              *-arm64-v8a-*)   label=arm64-v8a ;;
+              *) echo "::error::unexpected APK name $base"; exit 1 ;;
+            esac
+            name="benevis-$TAG-$label.apk"
+            cp "$apk" "dist/$name"
+            (cd dist && sha256sum "$name" > "$name.sha256")
+            count=$((count + 1))
+
+            # Inspect the APK as packaged.
+            rm -rf "apk-check/$label" && mkdir -p "apk-check/$label"
+            unzip -q "dist/$name" 'lib/*' -d "apk-check/$label" || true
+            unzip -l "dist/$name" > "apk-check/$label.listing"
+            for entry in assets/models/rizeh/model.int8.onnx assets/models/rizeh/tokens.txt assets/models/silero_vad.onnx; do
+              if ! grep -q "$entry" "apk-check/$label.listing"; then
+                echo "::error::$entry missing from $name"; exit 1
+              fi
+            done
+            if [ "$label" = "universal" ]; then
+              expected="armeabi-v7a arm64-v8a"
+            else
+              expected="$label"
+            fi
+            for abi in $expected; do
+              if [ ! -d "apk-check/$label/lib/$abi" ]; then
+                echo "::error::$name has no lib/$abi"; exit 1
+              fi
+              scripts/check-native.sh "apk-check/$label/lib/$abi" "$abi"
+            done
+            # Per-ABI APKs must not carry the other ABI.
+            for d in apk-check/$label/lib/*; do
+              abi_dir="$(basename "$d")"
+              case " $expected " in
+                *" $abi_dir "*) ;;
+                *) echo "::error::$name carries unexpected lib/$abi_dir"; exit 1 ;;
+              esac
+            done
+            echo "OK: $name checked"
           done
-          # Both model files must be inside the APK.
-          unzip -l "dist/$NAME" > apk-listing.txt
-          for entry in assets/models/rizeh/model.int8.onnx assets/models/rizeh/tokens.txt assets/models/silero_vad.onnx; do
-            if ! grep -q "$entry" apk-listing.txt; then echo "::error::$entry missing from the APK"; exit 1; fi
-          done
-          echo "OK: model files present in the APK"
+          if [ "$count" -lt 3 ]; then
+            echo "::error::expected 3 APKs (universal, armeabi-v7a, arm64-v8a), found $count"; exit 1
+          fi
+          echo "$count APKs in dist/"
+          echo "mode=$VARIANT" >> "$GITHUB_OUTPUT"
+
+      - name: Build the APK report
+        run: |
+          set -euo pipefail
           {
-            echo "Benevis APK build report"
-            echo "- File: $NAME"
-            echo "- Size: $(stat -c %s "dist/$NAME") bytes"
-            echo "- SHA-256: $(cut -d' ' -f1 "dist/$NAME.sha256")"
-            echo "- Mode: ${{ steps.signing.outputs.mode }} (debug mode = not release-signed)"
-            echo "- Native libraries in APK:"
-            awk '$4 ~ "^lib/" {print "  - " $4 " (" $1 " bytes)"}' apk-listing.txt
-            echo "- Dependency families found in symbol tables (arm64-v8a, then armeabi-v7a):"
+            echo "## Benevis APK build report"
+            echo ""
+            echo "Mode: ${{ steps.signing.outputs.mode }} (debug = debug-signed, not for Play)"
+            echo ""
+            echo "| File | Size (bytes) | SHA-256 |"
+            echo "|---|---|---|"
+            for f in dist/*.apk; do
+              n="$(basename "$f")"
+              echo "| $n | $(stat -c %s "$f") | $(cut -d' ' -f1 "dist/$n.sha256") |"
+            done
+            echo ""
+            echo "Native libraries per APK:"
+            for label in universal armeabi-v7a arm64-v8a; do
+              echo "- $label:"
+              awk '$4 ~ "^lib/" {print "  - " $4 " (" $1 " bytes)"}' "apk-check/$label.listing"
+            done
+            echo ""
+            echo "Model files (same in every APK):"
+            awk '$4 ~ "^assets/models/" {print "- " $4 " (" $1 " bytes)"}' "apk-check/universal.listing"
+            echo ""
+            echo "Dependency families in the universal APK's symbol tables (stripped libraries show few):"
             for abi in arm64-v8a armeabi-v7a; do
-              for lib in apk-libs/lib/$abi/*.so; do
+              for lib in apk-check/universal/lib/$abi/*.so; do
                 fams=""
-                for fam in websocketpp asio utf8proc kiss_fft kissfft fst nlohmann sentencepiece hclust kaldi espeak libc++ ; do
+                for fam in websocketpp asio utf8proc kiss_fft fst nlohmann sentencepiece hclust kaldi espeak; do
                   n="$(readelf -sW "$lib" | grep -c -i "$fam" || true)"
                   if [ "$n" -gt 0 ]; then fams="$fams $fam($n)"; fi
                 done
-                echo "  - $abi/$(basename "$lib"):$fams"
+                echo "- $abi/$(basename "$lib"):$fams"
               done
             done
-            echo "- Model files in APK:"
-            awk '$4 ~ "^assets/models/" {print "  - " $4 " (" $1 " bytes)"}' apk-listing.txt
-          } | tee apk-report.md
+          } > apk-report.md
           cat apk-report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Post APK report to the pull request

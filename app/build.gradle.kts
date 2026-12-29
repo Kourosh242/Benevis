@@ -25,13 +25,6 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        // One universal APK carrying both 32-bit and 64-bit ARM ABIs.
-        // The test phone (Galaxy A13) runs a 32-bit userspace, so
-        // armeabi-v7a must be present; arm64-v8a is for 64-bit devices.
-        ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
-        }
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -69,6 +62,18 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // One APK per ABI, plus a universal APK that carries both ABIs.
+    // The universal APK is the safe choice: it installs on any supported device.
+    // Per-ABI APKs are smaller. Use arm64-v8a on 64-bit phones, armeabi-v7a on 32-bit.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a")
+            isUniversalApk = true
+        }
     }
 
     packaging {
