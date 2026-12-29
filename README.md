@@ -1,171 +1,236 @@
-# Benevis (بنویس)
+<p align="center">
+  <img src="design/icon/benevis-icon-1024.png" width="128" alt="آیکون بنویس">
+</p>
 
-Offline Persian voice typing for Android.
+<h1 align="center">بنویس · Benevis</h1>
 
-A small floating bubble appears next to the on-screen keyboard. Tap it, speak
-Persian, then press the tick to insert the text or the cross to cancel. All
-recognition runs on the device. The app does not request the `INTERNET`
-permission and does not send audio or text anywhere.
+<p align="center">
+  تایپ صوتی فارسی برای اندروید، کاملاً آفلاین ✏️<br>
+  Offline Persian voice typing for Android ✏️
+</p>
 
-> **Status: early development.** The app shell, accessibility bubble, Diagnostics
-> screen and CI are in place. The speech engine is not integrated yet, so the
-> app cannot transcribe speech. See [HANDOFF.md](HANDOFF.md) for the current state.
+<p align="center">
+  <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/badge/code-Apache--2.0-blue"></a>
+  <img alt="minSdk 29" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
+  <img alt="No INTERNET" src="https://img.shields.io/badge/INTERNET-not%20requested-critical">
+</p>
 
 ---
 
-## Features (planned for the first release)
+## 🇮🇷 فارسی
 
-- Floating bubble next to the keyboard, draggable, remembers its position.
-- Recording with a live level indicator; tick inserts, cross cancels.
-- Text goes into the focused field, including in the middle of existing text.
-- No word or time limit; long speech is split into segments and recognized while recording.
-- Works without network access.
-- Persian interface by default, with English strings.
+**بنویس** یک دکمهٔ شناور کنار صفحه‌کلید نشان می‌دهد. روی آن بزنید، فارسی بگویید، و با ✔️ متن را در کادر می‌نویسید یا با ✖️ لغو می‌کنید. همهٔ تشخیص گفتار روی خود گوشی انجام می‌شود. برنامه اینترنت ندارد و صدا را هیچ‌جا ذخیره یا ارسال نمی‌کند.
 
-## Requirements
+> **وضعیت:** در حال توسعه. موتور تشخیص گفتار (Shenava Rizeh) در CI ساخته و بسته‌بندی می‌شود، ولی هنوز به حباب و ضبط صدا وصل نشده و هیچ متنی را هنوز تشخیص نمی‌دهد. روی گوشی آزمایش نشده است. وضعیت دقیق هر بخش در [HANDOFF.md](HANDOFF.md) و مشکلات باز در [KNOWN_ISSUES.md](KNOWN_ISSUES.md) آمده است.
 
-- Android 10 or newer (minSdk 29).
-- Microphone permission.
-- The Benevis accessibility service (used only to show the bubble and insert text).
-- On Android 13 and newer, sideloaded apps may need **Allow restricted settings** before the accessibility service can be enabled.
+### ✨ ویژگی‌ها (هدف نسخهٔ اول)
 
-## Installation
+- 🫧 دکمهٔ شناور کنار کیبورد؛ قابل جابه‌جایی و یادآوری محل آن
+- 🎙️ ضبط با نشانگر سطح صدا؛ ✔️ درج، ✖️ لغو
+- 📝 درج متن در وسط متن موجود، نه فقط در انتهای آن
+- ♾️ بدون محدودیت کلمه یا زمان؛ گفتار طولانی به قطعات کوتاه تقسیم و هم‌زمان با ضبط شناخته می‌شود
+- 🔒 بدون اینترنت؛ صدا فقط در حافظه است و روی دیسک نوشته نمی‌شود
+- 🇮🇷 رابط کاربری فارسی (راست‌به‌چپ) و انگلیسی
 
-### From a CI build
+### 📱 نیازمندی‌ها
 
-1. Open the latest successful run of the *Android build* workflow and download the
-   APK artifact.
-2. Verify the file against the `.sha256` file included in the artifact:
+- اندروید ۱۰ یا جدیدتر (minSdk 29)
+- معماری‌های پشتیبانی‌شده: `armeabi-v7a` و `arm64-v8a` (یک APK برای هر دو)
+- اجازهٔ میکروفون
+- سرویس دسترسی بنویس (فقط برای نمایش دکمه و درج متن)
+
+### 📥 نصب
+
+1. آخرین اجرای موفق workflow با نام *Android build* را باز کنید و فایل APK را از Artifacts دانلود کنید.
+2. با فایل `.sha256` درستی فایل را بررسی کنید:
    ```
    sha256sum benevis-*.apk
    ```
-3. Copy the APK to the phone and install it. Allow installation from your file manager
-   when Android asks.
-4. Open Benevis and follow the setup screens.
+3. APK را روی گوشی کپی و نصب کنید. اگر اندروید اجازهٔ نصب از مدیر فایل را خواست، آن را بدهید.
+4. بنویس را باز کنید و مراحل راه‌اندازی را دنبال کنید.
 
-### Install warnings
+### ⚠️ هشدارها و راه‌حل‌ها
 
-- **Google Play Protect** may warn that an app is from an unknown developer. Benevis
-  is not on Google Play. If you trust the build, choose *Install anyway*. The app has
-  no `INTERNET` permission, and you can check the manifest in this repository.
-- **Restricted settings (Android 13+):** Settings → Apps → Benevis → three-dot menu →
-  *Allow restricted settings*. Then enable the accessibility service.
-- **Samsung Auto Blocker** can block installation or enabling. Turn it off in
-  Settings → Security and privacy → Auto Blocker, install and enable Benevis, then turn it back on.
-- **Samsung battery:** Settings → Battery → Background usage limits → Never sleeping
-  apps → add Benevis, so the system does not stop the service.
+- **Google Play Protect:** چون بنویس از Google Play نصب نمی‌شود، ممکن است هشدار دهد. اگر به فایل اعتماد دارید، «نصب در هر صورت» را بزنید. می‌توانید مجوزهای برنامه را در `AndroidManifest.xml` همین مخزن ببینید.
+- **تنظیمات محدود (اندروید ۱۳ به بعد):** تنظیمات ← برنامه‌ها ← بنویس ← منوی سه‌نقطه ← *اجازهٔ تنظیمات محدود*. بعد سرویس دسترسی را فعال کنید.
+- **Auto Blocker سامسونگ:** اگر نصب یا فعال‌سازی مسدود شد، Auto Blocker را از تنظیمات ← امنیت و حریم خصوصی خاموش کنید، بنویس را نصب و فعال کنید، و دوباره روشن کنید.
+- **باتری سامسونگ:** تنظیمات ← باتری ← محدودیت‌های مصرف پس‌زمینه ← برنامه‌های همیشه فعال ← بنویس.
 
-## نصب (فارسی)
+### 🛠️ ساخت
 
-۱. آخرین اجرای موفق workflow با نام *Android build* را باز کنید و فایل APK را از بخش Artifacts دانلود کنید.
-۲. با فایل `.sha256` درستی APK را بررسی کنید.
-۳. APK را روی گوشی کپی و نصب کنید. اگر اندروید اجازهٔ نصب از مدیر فایل را خواست، آن را بدهید.
-۴. بنویس را باز کنید و مراحل راه‌اندازی را دنبال کنید.
+ساخت در GitHub Actions انجام می‌شود. Actions هر بار سه کار می‌کند:
 
-**هشدار Play Protect:** چون بنویس از Google Play نصب نمی‌شود، Play Protect ممکن است هشدار دهد. اگر به فایل اعتماد دارید، «نصب در هر صورت» را انتخاب کنید. برنامه هیچ اجازهٔ اینترنت ندارد.
+1. کتابخانهٔ sherpa-onnx v2.0.4 و ONNX Runtime 1.28.2 را برای هر دو معماری می‌سازد (بدون TTS و بدون espeak).
+2. مدل‌ها را دانلود و با SHA-256 بررسی می‌کند.
+3. تست‌های واحد، lint، بررسی نبودن `INTERNET`، بررسی همترازی ۱۶ کیلوبایتی و APK را تولید می‌کند.
 
-**تنظیمات محدود (اندروید ۱۳ به بعد):** تنظیمات ← برنامه‌ها ← بنویس ← منوی سه‌نقطه ← *اجازهٔ تنظیمات محدود*، سپس سرویس دسترسی را فعال کنید.
-
-**Auto Blocker سامسونگ:** اگر نصب یا فعال‌سازی مسدود شد، Auto Blocker را از تنظیمات ← امنیت و حریم خصوصی خاموش کنید، بنویس را نصب و فعال کنید، و دوباره روشن کنید.
-
-**باتری سامسونگ:** تنظیمات ← باتری ← محدودیت‌های مصرف پس‌زمینه ← برنامه‌های همیشه فعال ← بنویس را اضافه کنید.
-
----
-
-## Building
-
-The project builds in GitHub Actions. You can also build locally with JDK 17 and the Android SDK
-(Build Tools 36.0.0, platform android-36, NDK 28.2.13676358):
+ساخت محلی (JDK 17، Android SDK با Build Tools 36.0.0، platform android-36 و NDK 28.2.13676358):
 
 ```
 ./gradlew testDebugUnitTest lint assembleDebug
 ```
 
-The CI workflow (`.github/workflows/android.yml`) runs unit tests, lint, a check that the
-merged manifest has no `INTERNET` permission, a check that the license copies match their
-sources, and builds the APK with its SHA-256.
+**امضای نسخهٔ منتشرشده:** اگر این چهار Secret در GitHub تنظیم شوند، CI نسخهٔ امضاشده می‌سازد. بدون آن‌ها APK با امضای دیباگ ساخته می‌شود و نامش این را نشان می‌دهد.
 
-### Release signing
+| Secret | محتوا |
+|---|---|
+| `SIGNING_KEYSTORE_BASE64` | Base64 فایل `.jks` |
+| `SIGNING_STORE_PASSWORD` | رمز فایل کلید |
+| `SIGNING_KEY_ALIAS` | نام کلید |
+| `SIGNING_KEY_PASSWORD` | رمز کلید |
 
-Release builds are signed when these GitHub Actions secrets exist:
+**ساخت keystore در ویندوز ۱۰:**
+
+1. یک JDK 17 نصب کنید (مثلاً Eclipse Temurin) و Command Prompt را در پوشهٔ `bin` آن باز کنید.
+2. کلید را بسازید و رمزهای قوی انتخاب کنید:
+   ```
+   keytool -genkeypair -v -keystore benevis-release.jks -alias benevis -keyalg RSA -keysize 4096 -validity 10000
+   ```
+3. در PowerShell آن را Base64 کنید:
+   ```
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("benevis-release.jks")) | Set-Content -NoNewline benevis-release.b64
+   ```
+4. در مخزن به *Settings ← Secrets and variables ← Actions* بروید و چهار Secret بالا را اضافه کنید. محتوای کامل `benevis-release.b64` را در `SIGNING_KEYSTORE_BASE64` بچسبانید.
+5. فایل `.jks` و رمزها را جای امن نگه دارید؛ بدون کلید اصلی نمی‌توانید به‌روزرسانی امضاشده منتشر کنید. فایل `.b64` را پاک کنید.
+
+کلید، رمز و فایل مدل را هرگز commit نکنید.
+
+---
+
+## 🇬🇧 English
+
+**Benevis** shows a small floating bubble next to the on-screen keyboard. Tap it, say
+something in Persian, then press ✔️ to insert the text or ✖️ to cancel. Recognition runs
+entirely on the phone. The app has no `INTERNET` permission and never writes or sends audio.
+
+> **Status:** in development. The speech engine (Shenava Rizeh, sherpa-onnx) builds and is
+> packaged by CI, but it is not yet connected to the bubble or the microphone, so the app
+> cannot transcribe speech yet. Nothing has been tested on a phone. See
+> [HANDOFF.md](HANDOFF.md) for the status of each requirement and [KNOWN_ISSUES.md](KNOWN_ISSUES.md)
+> for open problems.
+
+### ✨ Planned features (first release)
+
+- 🫧 Floating bubble beside the keyboard; draggable, remembers its position
+- 🎙️ Recording with a live level meter; ✔️ inserts, ✖️ cancels
+- 📝 Text is inserted at the cursor, including in the middle of existing text
+- ♾️ No word or time limit; long speech is split into segments and recognized while you talk
+- 🔒 No network access; audio stays in memory only
+- 🇮🇷 Persian interface (right-to-left) by default, English strings included
+
+### 📱 Requirements
+
+- Android 10 or newer (minSdk 29)
+- Architectures: `armeabi-v7a` and `arm64-v8a` (one APK for both)
+- Microphone permission
+- The Benevis accessibility service (used only to show the bubble and insert text)
+
+### 📥 Install
+
+1. Open the latest successful run of the *Android build* workflow and download the APK from Artifacts.
+2. Check it against the `.sha256` file:
+   ```
+   sha256sum benevis-*.apk
+   ```
+3. Copy the APK to the phone and install it. Allow installation from your file manager when asked.
+4. Open Benevis and follow the setup screens.
+
+### ⚠️ Warnings and fixes
+
+- **Google Play Protect** may warn about the app, because it is not on Google Play. If you trust
+  the build, choose *Install anyway*. The manifest is in this repository (`AndroidManifest.xml`).
+- **Restricted settings (Android 13+):** Settings → Apps → Benevis → three-dot menu →
+  *Allow restricted settings*. Then enable the accessibility service.
+- **Samsung Auto Blocker:** if installation or enabling is blocked, turn Auto Blocker off under
+  Settings → Security and privacy, install and enable Benevis, then turn it back on.
+- **Samsung battery:** Settings → Battery → Background usage limits → Never sleeping apps → add Benevis.
+
+### 🛠️ Build
+
+CI (GitHub Actions) does the build. Each run:
+
+1. builds sherpa-onnx v2.0.4 and ONNX Runtime 1.28.2 for both ABIs (TTS off, no espeak);
+2. downloads the models and checks their SHA-256;
+3. runs unit tests, lint, the `INTERNET` check, the 16 KB alignment check, and builds the APK.
+
+Local build (JDK 17, Android SDK with Build Tools 36.0.0, platform android-36, NDK 28.2.13676358):
+
+```
+./gradlew testDebugUnitTest lint assembleDebug
+```
+
+**Release signing:** when the four secrets below exist, CI signs the APK with them. Without
+them, CI builds a debug-signed APK and names it so.
 
 | Secret | Contents |
 |---|---|
-| `SIGNING_KEYSTORE_BASE64` | Base64 of the `.jks` keystore file |
+| `SIGNING_KEYSTORE_BASE64` | Base64 of the `.jks` file |
 | `SIGNING_STORE_PASSWORD` | Keystore password |
 | `SIGNING_KEY_ALIAS` | Key alias |
 | `SIGNING_KEY_PASSWORD` | Key password |
 
-Without them, CI builds a debug-signed APK and names it so.
+**Creating a keystore on Windows 10:** the Persian section above has the exact steps. Keep the
+`.jks` file and both passwords safe: updates must be signed with the same key. Never commit
+keystores, passwords or model files.
 
-**Creating a keystore on Windows 10:**
+---
 
-1. Install a JDK 17 (for example Eclipse Temurin) and open Command Prompt in its `bin` folder.
-2. Create the keystore and choose strong passwords:
-   ```
-   keytool -genkeypair -v -keystore benevis-release.jks -alias benevis -keyalg RSA -keysize 4096 -validity 10000
-   ```
-3. Encode it in PowerShell:
-   ```
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("benevis-release.jks")) | Set-Content -NoNewline benevis-release.b64
-   ```
-4. In the repository, go to *Settings → Secrets and variables → Actions* and add the four secrets above.
-   Paste the full contents of `benevis-release.b64` into `SIGNING_KEYSTORE_BASE64`.
-5. Store the `.jks` file and the passwords in a safe place. You cannot publish updates
-   signed with a different key. Delete the `.b64` file afterwards.
-
-Never commit keystores, passwords or model files.
-
-## Technology
+## 🧩 Technology
 
 | Part | Technology |
 |---|---|
-| App code | Kotlin (compiled by AGP's built-in Kotlin support) |
+| App code | Kotlin (AGP built-in Kotlin support) |
 | UI | Android Views with XML layouts (no Compose) |
-| Build | Gradle 9.6.0 wrapper, Android Gradle Plugin 9.4.0, Gradle Kotlin DSL (`*.gradle.kts`) |
-| Speech engine | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) v2.0.4, C/C++ core built from source in CI with the Android NDK. The app uses its Kotlin API. |
+| Build | Gradle 9.6.0, Android Gradle Plugin 9.4.0, Kotlin DSL |
+| Speech engine | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) v2.0.4 (C/C++ core built in CI with the NDK); Kotlin API used from the app |
+| Speech model | Shenava Rizeh v1.0, int8 (NeMo FastConformer CTC) |
 | Inference runtime | ONNX Runtime 1.28.2 |
-| Voice activity detection | Silero VAD (ONNX) |
-| CI | GitHub Actions (YAML and shell) |
+| Voice activity detection | Silero VAD |
+| CI | GitHub Actions (YAML, shell) |
 
-No Java is written for the app itself.
+The app code is Kotlin. No Java is written for the app.
 
-## Project layout
+## 🗂️ Project layout
 
 ```
 app/src/main/java/io/github/kourosh242/benevis/   app code (Kotlin)
-app/src/main/java/com/k2fsa/sherpa/onnx/           sherpa-onnx Kotlin API (copied, Apache-2.0)
-app/src/main/res/                                  layouts, strings (fa, en), icons
-app/src/main/assets/                               NOTICE, THIRD_PARTY_LICENSES, LICENSE copies
-licenses/                                          full third-party notices
-design/                                            source artwork for the icon
-.github/workflows/android.yml                      CI
+app/src/main/java/io/github/kourosh242/benevis/speech/   engine interface, Rizeh recognizer, dictation pipeline
+app/src/main/java/com/k2fsa/sherpa/onnx/          sherpa-onnx Kotlin API (copied, Apache-2.0)
+app/src/main/res/                                 layouts, strings (fa, en), icons
+app/src/main/assets/                              NOTICE, THIRD_PARTY_LICENSES, LICENSE copies
+native/versions.env                               pinned versions and checksums
+scripts/                                          native build, native checks, model fetch
+licenses/                                         full third-party notices
+design/icon/                                      source artwork for the icon
+.github/workflows/android.yml                     CI
 ```
 
-Key classes:
+Main classes:
 
-- `BenevisAccessibilityService`: main component, shows the bubble when the keyboard is open.
+- `BenevisAccessibilityService`: main component; shows the bubble while the keyboard is open.
 - `BubbleController`: the bubble view and its states.
-- `TextInserter`: inserts text by Android version, with a clipboard fallback.
-- `AudioRecorder`: 16 kHz mono capture, converted to float samples. Audio is never written to disk.
-- `MicForegroundService`: fallback recording path that runs as a foreground service.
-- `DiagnosticsActivity`: device information, microphone test, test insertion and an event log.
+- `TextInserter`: inserts text, by Android version, with a clipboard fallback.
+- `AudioRecorder`: 16 kHz mono capture converted to float samples. Never written to disk.
+- `MicForegroundService`: the alternative recording path, run as a foreground service.
+- `DiagnosticsActivity`: device information, microphone test, test insertion, event log.
+- `SherpaRizehEngine`: loads the Rizeh recognizer and Silero VAD from the APK assets.
+- `DictationSession`: decodes segments in order on one background thread and joins them.
 
-## Privacy
+## 🔒 Privacy
 
 - No `INTERNET` permission. CI fails if it appears in the merged manifest.
-- Audio is held in memory only and discarded after recognition.
+- Audio is kept in memory and discarded after it is recognized.
 - The event log records states and timings. It never records audio or recognized text.
 
-## Licenses
+## 📜 Licenses
 
-- Benevis source code: Apache License 2.0 (see [LICENSE](LICENSE)).
-- Speech model, third-party libraries and their attributions: see [NOTICE](NOTICE) and
-  [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES). These are also shown in the About screen.
-- Apache-2.0 covers only the Benevis source code. The speech model and the native
-  libraries keep their own licenses.
+- Benevis source code: Apache License 2.0 ([LICENSE](LICENSE)).
+- The speech model, third-party libraries and their attributions: [NOTICE](NOTICE) and
+  [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES). The app shows them on the About screen.
+- Apache-2.0 covers only the Benevis code. The model and native libraries keep their own licenses.
+- **Open:** the Shenava Rizeh license conflict is not resolved. See NOTICE, section 1.
 
-## Contributing and issues
+## 🤝 Contributing and issues
 
-Known problems and open decisions are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
-Architecture notes, build details and the requirement status are in [HANDOFF.md](HANDOFF.md).
+Known problems and open decisions: [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+Architecture, build details and requirement status: [HANDOFF.md](HANDOFF.md).
