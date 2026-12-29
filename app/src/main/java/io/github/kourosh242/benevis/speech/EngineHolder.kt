@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
  */
 class EngineHolder(
     private val factory: () -> SpeechEngine,
-    private val idleTimeoutMs: Long,
+    private val idleTimeoutMs: () -> Long,
 ) {
     private val scheduler: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor { r ->
         Thread(r, "benevis-engine-idle").apply { isDaemon = true }
@@ -57,7 +57,7 @@ class EngineHolder(
 
     private fun scheduleIdleLocked() {
         cancelIdleLocked()
-        idleTask = scheduler.schedule(Runnable { releaseIfIdle() }, idleTimeoutMs, TimeUnit.MILLISECONDS)
+        idleTask = scheduler.schedule(Runnable { releaseIfIdle() }, idleTimeoutMs(), TimeUnit.MILLISECONDS)
     }
 
     private fun cancelIdleLocked() {

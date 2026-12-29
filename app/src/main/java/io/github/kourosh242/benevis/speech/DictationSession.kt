@@ -28,6 +28,8 @@ class DictationSession(
     private val executor: ExecutorService = newAsrExecutor(),
 ) {
     private val lock = Any()
+    // Serializes feed/finish/cancel so the segmenter is never used during flush or release.
+    private val feedLock = Any()
     private val parts = ArrayList<String?>() // index = segment sequence number
     private var pending = 0
     private var failed = false
@@ -39,28 +41,43 @@ class DictationSession(
     val pendingSegments: Int get() = synchronized(lock) { pending }
 
     fun feed(samples: FloatArray) {
-        if (synchronized(lock) { cancelled || finishing }) return
-        for (segment in segmenter.accept(samples)) submit(segment)
+        synchronized(feedLock) {
+            if (synchronized(lock) { cancelled || finishing }) return
+            for (segment in segmenter.accept(samples)) submit(segment)
+        }
     }
 
     fun finish() {
-        synchronized(lock) {
-            if (cancelled || finishing) return
-            finishing = true
+        synchronized(feedLock) {
+            synchronized(lock) {
+                if (cancelled || finishing) return
+                finishing = true
+            }
+            for (segment in segmenter.flush()) submit(segment)
         }
-        for (segment in segmenter.flush()) submit(segment)
         val result = synchronized(lock) { takeDeliveryLocked() }
         result?.let(onDone)
     }
 
+    /** Discards everything. Queued segments are dropped; a decode already running finishes but its result is ignored. */
     fun cancel() {
-        synchronized(lock) {
-            if (cancelled) return
-            cancelled = true
-            parts.clear()
-            pending = 0
+        synchronized(feedLock) {
+            synchronized(lock) {
+                if (cancelled) return
+                cancelled = true
+                parts.clear()
+                pending = 0
+            }
         }
         executor.shutdownNow()
+    }
+
+    /** Waits until the decode thread has stopped (after [cancel]). Returns false on timeout. */
+    fun awaitStopped(timeoutMs: Long): Boolean = executor.awaitTermination(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+
+    /** Releases the decode thread after a normal finish. */
+    fun close() {
+        executor.shutdown()
     }
 
     private fun submit(samples: FloatArray) {
