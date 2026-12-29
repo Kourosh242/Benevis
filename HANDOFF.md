@@ -2,7 +2,7 @@
 
 Read this first. It maps the code, explains how to build, and lists what is and is not verified.
 
-**Current stage: 2 of 4** (native build, model packaging, recognizer, VAD). Stage 2 code is **written, not yet CI-verified**. Stage 3 (bubble recording, insertion, onboarding polish) and stage 4 (tests, docs) are **not done**.
+**Current stage: 3 of 4** (bubble recording, insertion, onboarding, settings). Stages 2 and 3 are **written and CI-verified only for building, linting and unit tests** (run 52577001569). Nothing has been run on a phone, and no speech has been decoded. Stage 4 (more tests, final docs) is **not done**.
 
 ## Pinned toolchain (checked against official sources)
 | Item | Value | Source checked |
@@ -30,6 +30,9 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 - `app/src/main/java/com/k2fsa/sherpa/onnx/` — sherpa-onnx Kotlin API copied from v2.0.4 (package kept; JNI names depend on it).
 - `speech/SpeechEngine.kt` — engine and segmenter interfaces (engine is swappable).
 - `speech/SherpaRizehEngine.kt` — Shenava Rizeh (NeMo CTC int8) recognizer and Silero VAD (maxSpeechDuration 12 s), read from APK assets.
+- `Dictation.kt` — `DictationController`: one dictation from mic tap to insert/cancel. Phases IDLE → LOADING → RECORDING → PROCESSING. Tick inserts only if the focused field is the same one (window, view id, class); otherwise copies to the clipboard. Cancel and abort discard everything.
+- `Recognition.kt` — process-wide engine holder, load/decode timings for Diagnostics, background loading.
+- `TextSplice.kt` — pure splice of dictated text into existing text (selection, cursor, spacing), JVM-tested.
 - `speech/DictationSession.kt` — ordered, single-thread segment decoding; joins text once on finish; cancel discards late results; a decode failure means no partial text is inserted. Pure Kotlin, JVM-tested.
 - `speech/EngineHolder.kt` — lazy load, idle release, memory-pressure release; never releases while held.
 - `scripts/build-native.sh`, `scripts/check-native.sh`, `scripts/fetch-models.sh`, `native/versions.env` — native build, espeak and 16 KB checks, model download with SHA-256 verification. CI uses them in the `native` job and the `build` job.
@@ -80,27 +83,27 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 17 | Bubble as `TYPE_ACCESSIBILITY_OVERLAY`, no SYSTEM_ALERT_WINDOW | WNV |
 | 18 | Keyboard detection; bubble only while keyboard open | WNV (unverified on phone) |
 | 19 | Draggable, remembers position | WNV |
-| 20 | Rotation handling | ND |
-| 21 | Bubble states idle/recording/processing/error | WNV for idle/error; recording/processing ND (stage 3) |
-| 22 | AudioRecord 16 kHz mono PCM16 → float, no disk | WNV (path A not run) |
-| 23 | Silent capture → error | WNV (detector only; no UI error path yet) |
-| 24 | Path A (service recording) | WNV (unverified) |
-| 25 | Path B (foreground mic service), selectable in settings | WNV (service exists; settings selection not yet used by recording) |
+| 20 | Rotation handling | WNV — bubble clamped to the screen on configuration change (`onScreenChanged`); not run on a phone |
+| 21 | Bubble states idle/recording/processing/error | WNV — all four wired to `DictationController`; not run on a phone |
+| 22 | AudioRecord 16 kHz mono PCM16 → float, no disk | WNV — used by the dictation; no disk writes by code; not run |
+| 23 | Silent capture → error | WNV — all-zero for ~3 s → "microphone not available" and recording stops; not run |
+| 24 | Path A (service recording) | WNV (unverified on the phone) |
+| 25 | Path B (foreground mic service), selectable in settings | WNV — started from Settings (visible activity), bubble attaches to it; not run |
 | 26 | Silero VAD, ~12 s max segments, padding, never drop speech | WNV — maxSpeechDuration 12 s and 0.3 s padding in code; VAD not run on audio |
-| 27 | Background recognition while recording; ordered join; flush on tick | WNV — `DictationSession` (JVM-tested for ordering); not wired to the recorder (stage 3) |
+| 27 | Background recognition while recording; ordered join; flush on tick | WNV — segments decoded in order on one thread while recording; tick flushes and inserts once; JVM-tested |
 | 28 | No overall limit; bounded memory | ND (stage 3) |
-| 29 | Cancel discards everything | WNV — `DictationSession.cancel` (JVM-tested); not wired to the bubble (stage 3) |
-| 30 | Lazy model load; release on idle/memory pressure; thread count (default 2) | WNV — `EngineHolder` written and compiles; not yet used by the bubble (stage 3) |
+| 29 | Cancel discards everything | WNV — cancel drops queued segments, ignores running decode results, JVM-tested |
+| 30 | Lazy model load; release on idle/memory pressure; thread count (default 2) | WNV — load on bubble show, idle timeout from settings, release on trim/low memory; thread count applies at next load |
 | 31 | Insert via commitText on API 33+ | WNV (unverified) |
 | 32 | API 29–32 ACTION_SET_TEXT preserving text, replacing selection, restoring cursor | WNV (unverified) |
 | 33 | Clipboard fallback with Persian message | WNV |
-| 34 | Target-field tracking; focus-moved → clipboard + notify | ND (stage 3) |
-| 35 | Hide/disable bubble on password fields | WNV (unverified) |
+| 34 | Target-field tracking; focus-moved → clipboard + notify | WNV — compared by window, view id and class; message shown on the bubble |
+| 35 | Hide/disable bubble on password fields | WNV — bubble hidden; a dictation in progress is aborted when a password field gets focus |
 | 36 | Permissions: RECORD_AUDIO; FGS/FGS_MICROPHONE/POST_NOTIFICATIONS | WNV |
 | 37 | No INTERNET; CI check on merged manifest | DV — merged-manifest INTERNET check passed in CI runs 52553050216 and 52570976287 |
-| 38 | Onboarding: mic, accessibility, restricted settings, Samsung battery | WNV |
-| 39 | Settings: path, threads, idle timeout | WNV (idle timeout / threads not yet used by engine) |
-| 40 | Diagnostics works without model: bubble test, mic level A/B, fixed sentence insert, device/ABI/RAM, load/decode times, event log with copy | WNV (load/decode times show "not loaded" — no engine yet) |
+| 38 | Onboarding: mic, accessibility, restricted settings, Samsung battery | WNV — four steps with buttons (restricted settings opens app details; battery opens battery-optimisation settings) |
+| 39 | Settings: path, threads, idle timeout | WNV — all three used by the engine and the path selection |
+| 40 | Diagnostics works without model: bubble test, mic level A/B, fixed sentence insert, device/ABI/RAM, load/decode times, event log with copy | WNV — load/decode times now show real values after a load |
 | 41 | Never log audio or recognized text | WNV (by construction; not reviewed further) |
 | 42 | CI on push main + dispatch, concurrency cancel | WNV |
 | 43 | Release signing from secrets; never print | WNV |

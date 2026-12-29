@@ -23,10 +23,19 @@ Every item is open unless marked otherwise. Nothing has been run on a phone.
 - The universal APK is 93,085,017 bytes, under the 100 MB target with little margin. Any new library or model will likely break the target.
 - **Model license conflict (Shenava Rizeh)**: the owner states Apache-2.0. A third-party report (ava-negar issue #8) says cc-by-nc-4.0. The sherpa archive and Hugging Face sources were not conclusive. The owner decided not to contact the author. **The conflict is open.** Redistribution or commercial use needs a checked author statement first.
 
+## Stage 3 (dictation, bubble, screens) — NOT run on a phone
+- Everything below is unverified on the phone. CI shows only that the code compiles, lints and passes unit tests.
+- Path B must be started from Settings (a visible screen). The bubble refuses to record in path B if the service is not running.
+- Focus check compares window id, view-id name and class name. Two fields with the same id and class in the same window are treated as one field.
+- Segment queue is not bounded. If decoding is slower than speech, memory grows. Measure on the phone.
+- Silence detection: 3 s of all-zero samples means "microphone not available". A muted mic that returns noise is not caught.
+- Thread-count changes apply the next time the model loads (after an idle release).
+- A system "interrupt" of the accessibility service does not stop a dictation.
+- The bubble stays while recording or processing even if the keyboard closes. It hides on a password field and aborts the dictation.
+- Settings screen does not yet show the path-B notification text next to the switch.
+
 ## Accessibility and bubble
 - The bubble and keyboard detection are only partly implemented. Keyboard detection uses `TYPE_INPUT_METHOD` windows; it is unverified on the phone.
-- The bubble's mic button currently shows a "model failed to load" message: recording is not implemented yet (stage 3).
-- "Keyboard closes during recording" behavior is not implemented (stage 3).
 - `isEnabled()` reads `ENABLED_ACCESSIBILITY_SERVICES`; on some Samsung builds the restricted-settings block may make this false even when the service is listed. Unverified.
 - Text insertion: API 33+ uses `getInputMethod().getCurrentInputConnection().commitText(text, 1, null)` (compiles; behaviour unverified). API 29–32 uses `ACTION_SET_TEXT`; the cursor logic is unverified in real apps (Telegram, WhatsApp, Chrome, notes).
 - Password fields: detection uses `isPassword` and input-type flags. Unverified on Samsung keyboards.
