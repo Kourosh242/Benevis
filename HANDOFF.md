@@ -52,20 +52,20 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 ## Requirement table
 
 Legend: **DV** = done and verified (by a CI run I can name) · **WNV** = written but not verified · **ND** = not done.
-No row is DV yet: no CI run has been observed from this session at the time of writing.
+DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 
 | # | Requirement | Status |
 |---|---|---|
 | 1 | Private repo; no secrets/keystores/models/native binaries committed | WNV (`.gitignore` covers them) |
 | 2 | Universal APK with armeabi-v7a + arm64-v8a | WNV (ABI filters set; no native libs yet → ND for native part) |
-| 3 | minSdk 29 / targetSdk 36 / compileSdk 36 | WNV |
-| 4 | AGP 9.4.0, Gradle 9.6.0, JDK 17, Build Tools 36.0.0, NDK 28.2.13676358 | WNV |
-| 5 | Kotlin, Android Views, no Compose | WNV |
+| 3 | minSdk 29 / targetSdk 36 / compileSdk 36 | DV — debug APK built with minSdk 29 / target 36 / compile 36 (CI run 52553050216) |
+| 4 | AGP 9.4.0, Gradle 9.6.0, JDK 17, Build Tools 36.0.0, NDK 28.2.13676358 | DV — toolchain resolved and used by CI run 52553050216 |
+| 5 | Kotlin, Android Views, no Compose | DV — Kotlin via AGP built-in, Views only; compiles in CI run 52553050216 |
 | 6 | Persian default + English strings | WNV |
 | 7 | sherpa-onnx v2.0.4 built from source in CI (armv7 + arm64) | ND (stage 2) |
 | 8 | `SHERPA_ONNX_ENABLE_TTS=OFF` + espeak symbol check | ND (stage 2) |
 | 9 | ONNX Runtime 1.28.2 with pinned SHA-256 | ND (stage 2; SHA not pinned) |
-| 10 | Copy only needed Kotlin API files, package kept | WNV (copied; not compiled yet) |
+| 10 | Copy only needed Kotlin API files, package kept | DV — copied files compile in CI run 52553050216 (behaviour not run) |
 | 11 | 16 KB LOAD alignment check (readelf) on arm64 | ND (stage 2) |
 | 12 | Native build cache keyed by tag/NDK/ABI/flags | ND (stage 2) |
 | 13 | Model download + SHA-256 verify (CI) | ND (stage 2) |
@@ -92,18 +92,18 @@ No row is DV yet: no CI run has been observed from this session at the time of w
 | 34 | Target-field tracking; focus-moved → clipboard + notify | ND (stage 3) |
 | 35 | Hide/disable bubble on password fields | WNV (unverified) |
 | 36 | Permissions: RECORD_AUDIO; FGS/FGS_MICROPHONE/POST_NOTIFICATIONS | WNV |
-| 37 | No INTERNET; CI check on merged manifest | WNV (CI step written; not run) |
+| 37 | No INTERNET; CI check on merged manifest | DV — merged-manifest INTERNET check passed in CI run 52553050216 |
 | 38 | Onboarding: mic, accessibility, restricted settings, Samsung battery | WNV |
 | 39 | Settings: path, threads, idle timeout | WNV (idle timeout / threads not yet used by engine) |
 | 40 | Diagnostics works without model: bubble test, mic level A/B, fixed sentence insert, device/ABI/RAM, load/decode times, event log with copy | WNV (load/decode times show "not loaded" — no engine yet) |
 | 41 | Never log audio or recognized text | WNV (by construction; not reviewed further) |
 | 42 | CI on push main + dispatch, concurrency cancel | WNV |
 | 43 | Release signing from secrets; never print | WNV |
-| 44 | Missing secrets → clearly labelled debug APK | WNV |
-| 45 | Private-plan economy: caching, 3-day artifact retention | Partly (retention set; native cache ND) |
-| 46 | Unit tests + lint in CI | WNV (EventLogTest only) |
-| 47 | APK + SHA-256 uploaded | WNV |
-| 48 | APK size reported (<100 MB target) | WNV (CI prints size; no native libs yet) |
+| 44 | Missing secrets → clearly labelled debug APK | DV — debug-signed fallback path ran in CI run 52553050216 (release signing path NOT run: no secrets) |
+| 45 | Private-plan economy: caching, 3-day artifact retention | Partly — retention 3 days set; native cache not yet (stage 2) |
+| 46 | Unit tests + lint in CI | DV — unit tests (EventLogTest) and lint passed in CI run 52553050216 |
+| 47 | APK + SHA-256 uploaded | DV — APK + SHA-256 uploaded as artifact benevis-apk-debug (3-day retention) in CI run 52553050216 |
+| 48 | APK size reported (<100 MB target) | Partly — artifact 5,144,726 bytes (zipped) in CI run 52553050216; raw APK size not reported yet |
 | 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV |
 | 50 | Shenava license conflict stated in NOTICE | WNV (done in text; owner decision ND) |
 | 51 | Unit tests: text splicing, state machine, segment joining, cancel | ND (stage 4) |

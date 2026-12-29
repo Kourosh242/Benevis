@@ -3,9 +3,11 @@
 Every item is open unless marked otherwise. Nothing has been run on a phone.
 
 ## Build and toolchain
-- **Stage 1 has not produced a verified green CI run yet.** The Gradle build has never been executed in this sandbox: Google Maven (`dl.google.com`, `maven.google.com`) is not reachable from it, so the build can only be verified in GitHub Actions.
-- **Kotlin API files are copied from sherpa-onnx v2.0.4** (`android/SherpaOnnxAar/.../com/k2fsa/sherpa/onnx/`): `OfflineRecognizer.kt`, `OfflineStream.kt`, `Vad.kt`, `FeatureConfig.kt`, `KaldiModelConfig.kt`, `QnnConfig.kt`, `HomophoneReplacerConfig.kt`. They may need trimming (for example, the large `getOfflineModelConfig` with QNN and other providers) if they fail to compile or lint.
-- **Kotlin version choice**: 2.2.21 is used. It is not pinned to an official compatibility table for AGP 9.4.0 in this repo yet; check if the build complains.
+- **Gradle is not runnable from the development sandbox** (Google Maven and services.gradle.org are blocked there). Build verification happens only in GitHub Actions. CI run 52553050216 is green for compile, unit tests, lint, manifest check and APK upload.
+- **CI logs cannot be downloaded from the sandbox** (blob storage blocked). Failures are reported by a PR comment containing the log tail instead.
+- **Two earlier CI runs failed** (AGP 9 rejected the separate Kotlin plugin; `commitText` return type). Both fixed in commits 535b3a3 and 982a4ce.
+- **Kotlin API files compile** in CI but are not exercised yet. They are copied from sherpa-onnx v2.0.4** (`android/SherpaOnnxAar/.../com/k2fsa/sherpa/onnx/`): `OfflineRecognizer.kt`, `OfflineStream.kt`, `Vad.kt`, `FeatureConfig.kt`, `KaldiModelConfig.kt`, `QnnConfig.kt`, `HomophoneReplacerConfig.kt`. They may need trimming (for example, the large `getOfflineModelConfig` with QNN and other providers) if they fail to compile or lint.
+- **Dependency versions** (core-ktx 1.16.0, appcompat 1.7.1, material 1.13.0, junit 4.13.2, test libs) were chosen without checking Google Maven metadata (not reachable). CI resolved them, so they exist.
 - **ONNX Runtime SHA-256 is not pinned yet.** The file `onnxruntime-android-1.28.2.zip` (33,765,715 bytes, from csukuangfj/onnxruntime-libs) could not be downloaded from the sandbox (release-assets host blocked). Pin it in stage 2 from a CI download. Both ABIs use this same zip.
 - **Gradle wrapper jar** was taken from the gradle/gradle v9.6.0 tag. `gradle-wrapper.jar` must match the official distribution; `gradle/actions/setup-gradle` validates it in CI.
 - **NDK / Build Tools** are installed by `sdkmanager` on every CI run (no cache yet).
@@ -19,7 +21,7 @@ Every item is open unless marked otherwise. Nothing has been run on a phone.
 - The bubble's mic button currently shows a "model failed to load" message: recording is not implemented yet (stage 3).
 - "Keyboard closes during recording" behavior is not implemented (stage 3).
 - `isEnabled()` reads `ENABLED_ACCESSIBILITY_SERVICES`; on some Samsung builds the restricted-settings block may make this false even when the service is listed. Unverified.
-- Text insertion: API 33+ uses `getInputMethod().getCurrentInputConnection().commitText` (not implemented as a separate path for the API 33 check; code path exists but is unverified). API 29–32 uses `ACTION_SET_TEXT`; the cursor logic is unverified in real apps (Telegram, WhatsApp, Chrome, notes).
+- Text insertion: API 33+ uses `getInputMethod().getCurrentInputConnection().commitText(text, 1, null)` (compiles; behaviour unverified). API 29–32 uses `ACTION_SET_TEXT`; the cursor logic is unverified in real apps (Telegram, WhatsApp, Chrome, notes).
 - Password fields: detection uses `isPassword` and input-type flags. Unverified on Samsung keyboards.
 
 ## Audio
