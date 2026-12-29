@@ -14,7 +14,7 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 | NDK | 28.2.13676358 (r28c) | AGP notes; NDK wiki (16 KB page alignment default on arm64) |
 | compileSdk / targetSdk | 36 | AGP notes (max API 37) |
 | minSdk | 29 | requirement |
-| Kotlin | 2.2.21 | JetBrains/kotlin tag v2.2.21 exists (AGP compat not separately verified) |
+| Kotlin | built into AGP 9.x (no `org.jetbrains.kotlin.android` plugin) | developer.android.com migrate-to-built-in-kotlin |
 | sherpa-onnx | v2.0.4, commit 4d40f91e0ddedf4bc7937aee5a2ca5862785a745 | GitHub API tag object |
 | ONNX Runtime | 1.28.2 (`onnxruntime-android-1.28.2.zip`, 33,765,715 bytes) | sherpa build script defaults; release listing. **SHA-256 not pinned yet** |
 
@@ -40,12 +40,13 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 - In CI: step logs. The workflow never prints secrets.
 
 ## Decisions taken
-1. Kotlin 2.2.21 chosen (contemporary with AGP 9.4.0; not verified against AGP's table).
+1. Kotlin comes from AGP built-in Kotlin. The separate Kotlin Android plugin is forbidden since AGP 9.0 and was removed.
 2. Test-insert from Diagnostics arms the bubble and inserts on tick in another app, because the Diagnostics screen itself holds focus.
 3. `isEnabled()` checks `ENABLED_ACCESSIBILITY_SERVICES` rather than a runtime flag.
 4. Sherpa Kotlin files copied as-is for now; trim later if needed.
 5. Shenava Rizeh treated as CC BY-NC 4.0 (see NOTICE). **Owner decision pending.**
 6. Gradle wrapper jar taken from the official v9.6.0 tag.
+8. Because CI logs cannot be downloaded from the development sandbox, a failing PR run posts the last 150 lines of the unit-test and lint output as a PR comment (`failure()` step). Build output only: no secrets, audio or recognized text.
 7. CI also runs on `pull_request` into `main` (in addition to push to `main` and manual dispatch). Without it a feature branch gets no build before merge. Costs Linux minutes; remove if the minute budget is tight.
 
 ## Requirement table
