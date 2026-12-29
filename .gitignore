@@ -22,3 +22,4 @@ app/src/main/assets/models/
 *.onnx
 *.tar.bz2
 tokens.txt
+native-out/
