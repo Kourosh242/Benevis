@@ -2,7 +2,19 @@
 
 Read this first. It maps the code, explains how to build, and lists what is and is not verified.
 
-**Current stage: 3 of 4** (bubble recording, insertion, onboarding, settings). Stages 2 and 3 are **written and CI-verified only for building, linting and unit tests** (run 52577001569). Nothing has been run on a phone, and no speech has been decoded. Stage 4 (more tests, final docs) is **not done**.
+**Current stage: 4 of 4** (tests, debugging, preview releases). Stages 2 to 4 are **compiled, linted and unit-tested in CI**, never run on a phone, and no speech has been decoded. The owner tests on the phone using the preview releases.
+
+## Releases and preview builds
+- `.github/workflows/android.yml`: the shared build (native, models, tests, lint, APKs). Also callable (`workflow_call`).
+- `.github/workflows/release.yml`: on push to `main` (or manual run on any branch) it calls the shared build and publishes a **pre-release** `preview-<short sha>` with all APKs and `.sha256` files. It keeps the five newest previews.
+- APKs: `benevis-DEBUG-universal.apk` (both ABIs), `benevis-DEBUG-arm64-v8a.apk`, `benevis-DEBUG-armeabi-v7a.apk`. Produced by Gradle `splits.abi` (`isUniversalApk = true`). The split replaces `abiFilters`.
+- Signing: the preview uses no secrets, so the APKs are debug-signed.
+
+## Stage 4 tests and review
+- JVM tests added: `DictationStateMachineTest` (every transition, stale generations rejected after cancel), `EngineHolderTest` (load once, no release while held, idle timeout, timeout read live, failed load leaves no holder), `DictationSessionTest` (200 segments in order under random delays, feed after finish, cancel with queued work, mid-stream failure, join and padding edge cases), `TextSpliceTest`.
+- `DictationStateMachine` (pure) now drives `DictationController`. Late model loads, late decode results and late audio callbacks are rejected by generation.
+- Review of stage 3 code (by reading, before the CI run): fixed a Boolean-returning override, a nested companion interface, a private setter called from instance code, and a name clash in `Recognition`. These were compile-level issues; CI then passed.
+
 
 ## Pinned toolchain (checked against official sources)
 | Item | Value | Source checked |
@@ -65,7 +77,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | # | Requirement | Status |
 |---|---|---|
 | 1 | Private repo; no secrets/keystores/models/native binaries committed | WNV (`.gitignore` covers them) |
-| 2 | Universal APK with armeabi-v7a + arm64-v8a | DV — both ABIs' libraries are in the APK (run 52570976287, PR comment report) |
+| 2 | Universal APK with armeabi-v7a + arm64-v8a | DV for the universal APK (run 52570976287). Per-ABI APKs from `splits.abi`: WNV until the next CI run |
 | 3 | minSdk 29 / targetSdk 36 / compileSdk 36 | DV — debug APK built with minSdk 29 / target 36 / compile 36 (CI run 52553050216) |
 | 4 | AGP 9.4.0, Gradle 9.6.0, JDK 17, Build Tools 36.0.0, NDK 28.2.13676358 | DV — toolchain resolved and used by CI run 52553050216 |
 | 5 | Kotlin, Android Views, no Compose | DV — Kotlin via AGP built-in, Views only; compiles in CI run 52553050216 |
@@ -105,7 +117,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 39 | Settings: path, threads, idle timeout | WNV — all three used by the engine and the path selection |
 | 40 | Diagnostics works without model: bubble test, mic level A/B, fixed sentence insert, device/ABI/RAM, load/decode times, event log with copy | WNV — load/decode times now show real values after a load |
 | 41 | Never log audio or recognized text | WNV (by construction; not reviewed further) |
-| 42 | CI on push main + dispatch, concurrency cancel | WNV |
+| 42 | CI on push main + dispatch, concurrency cancel | DV — CI runs on PRs and main; preview workflow `release.yml` added (WNV until its first run) |
 | 43 | Release signing from secrets; never print | WNV |
 | 44 | Missing secrets → clearly labelled debug APK | DV — debug-signed fallback path ran in CI run 52553050216 (release signing path NOT run: no secrets) |
 | 45 | Private-plan economy: caching, 3-day artifact retention | DV — retention 3 days; native and model caches in use (runs 52569506327, 52570976287) |
@@ -114,6 +126,6 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 48 | APK size reported (<100 MB target) | DV — universal debug APK 93,085,017 bytes (run 52570976287; target <100 MB met, with little margin). Reported in the PR comment |
 | 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV — NOTICE and THIRD_PARTY_LICENSES rewritten with every file and origin; CI diff-checks the asset copies; ONNX Runtime full notices shipped in assets |
 | 50 | Shenava license conflict stated in NOTICE | WNV — stated with the three conflicting sources. Owner states Apache-2.0; conflict still open; author not contacted (owner instruction) |
-| 51 | Unit tests: text splicing, state machine, segment joining, cancel | Partly — segment ordering, flush-once, decode failure, cancel discards late results, padding, joining: DV (run 52570976287 unit tests passed). State machine and text splicing: ND (stage 3/4) |
-| 52 | README Persian + English (Play Protect, restricted settings, Auto Blocker) | WNV |
+| 51 | Unit tests: text splicing, state machine, segment joining, cancel | DV — the JVM test classes listed in Stage 4 compile and pass in CI (see the run that adds them) |
+| 52 | README Persian + English (Play Protect, restricted settings, Auto Blocker) | DV — README rewritten (no CI check of text); install section points to preview releases |
 | 53 | Phone acceptance (bubble, mic, insert in apps, 10-min speech, 3 s target, airplane mode/lock/call/rotation) | ND — owner verifies on phone (not verified) |

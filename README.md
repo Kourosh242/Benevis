@@ -41,13 +41,26 @@
 
 ### 📥 نصب
 
-1. آخرین اجرای موفق workflow با نام *Android build* را باز کنید و فایل APK را از Artifacts دانلود کنید.
-2. با فایل `.sha256` درستی فایل را بررسی کنید:
+**نسخهٔ پیش‌نمایش (Preview):** هر بار که کد به `main` برود، workflow با نام *Preview release* یک **Pre-release** با نام `preview-<کد کوتاه commit>` می‌سازد. جدیدترین نسخه همیشه بالای فهرست *Releases* است.
+
+1. صفحهٔ **Releases** مخزن را باز کنید و جدیدترین `preview-…` را انتخاب کنید.
+2. فایل APK مناسب را دانلود کنید (جدول زیر).
+3. با فایل `.sha256` درستی فایل را بررسی کنید:
    ```
-   sha256sum benevis-*.apk
+   sha256sum benevis-DEBUG-universal.apk
    ```
-3. APK را روی گوشی کپی و نصب کنید. اگر اندروید اجازهٔ نصب از مدیر فایل را خواست، آن را بدهید.
-4. بنویس را باز کنید و مراحل راه‌اندازی را دنبال کنید.
+4. APK را روی گوشی نصب کنید. اگر اندروید اجازهٔ نصب از مدیر فایل را خواست، آن را بدهید.
+5. بنویس را باز کنید و مراحل راه‌اندازی را دنبال کنید.
+
+| فایل | برای چه گوشی‌ای |
+|---|---|
+| `benevis-DEBUG-universal.apk` | همه گوشی‌ها. اگر مطمئن نیستید، این را نصب کنید. |
+| `benevis-DEBUG-arm64-v8a.apk` | گوشی‌های ۶۴ بیتی (حجم کمتر) |
+| `benevis-DEBUG-armeabi-v7a.apk` | گوشی‌های ۳۲ بیتی ARM (حجم کمتر) |
+
+گوشی Galaxy A13 (SM-A135F) با سیستم ۳۲ بیتی را می‌توانید با فایل universal یا armeabi-v7a نصب کنید.
+
+**نکته:** نسخه‌های پیش‌نمایش با امضای دیباگ ساخته می‌شوند و برای آزمایش‌اند، نه انتشار عمومی. CI آن‌ها را روی گوشی اجرا نکرده است.
 
 ### ⚠️ هشدارها و راه‌حل‌ها
 
@@ -58,7 +71,7 @@
 
 ### 🛠️ ساخت
 
-ساخت در GitHub Actions انجام می‌شود. Actions هر بار سه کار می‌کند:
+ساخت در GitHub Actions انجام می‌شود. هر اجرا سه APK می‌سازد (universal، arm64-v8a، armeabi-v7a). Actions هر بار این کارها را می‌کند:
 
 1. کتابخانهٔ sherpa-onnx v2.0.4 و ONNX Runtime 1.28.2 را برای هر دو معماری می‌سازد (بدون TTS و بدون espeak).
 2. مدل‌ها را دانلود و با SHA-256 بررسی می‌کند.
@@ -127,13 +140,22 @@ entirely on the phone. The app has no `INTERNET` permission and never writes or 
 
 ### 📥 Install
 
-1. Open the latest successful run of the *Android build* workflow and download the APK from Artifacts.
-2. Check it against the `.sha256` file:
-   ```
-   sha256sum benevis-*.apk
-   ```
-3. Copy the APK to the phone and install it. Allow installation from your file manager when asked.
-4. Open Benevis and follow the setup screens.
+**Preview builds:** every push to `main` creates a pre-release `preview-<short commit>` in the
+repository's **Releases** page. The newest one is at the top.
+
+1. Open **Releases** and pick the newest `preview-…`.
+2. Download the APK you need (table below).
+3. Check it against the `.sha256` file: `sha256sum benevis-DEBUG-universal.apk`
+4. Install it on the phone. Allow installation from your file manager when asked.
+5. Open Benevis and follow the setup screens.
+
+| File | For |
+|---|---|
+| `benevis-DEBUG-universal.apk` | Every supported phone. Use this if unsure. |
+| `benevis-DEBUG-arm64-v8a.apk` | 64-bit phones (smaller) |
+| `benevis-DEBUG-armeabi-v7a.apk` | 32-bit ARM phones (smaller) |
+
+Preview builds are debug-signed and meant for testing, not for public release.
 
 ### ⚠️ Warnings and fixes
 

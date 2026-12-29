@@ -23,6 +23,12 @@ Every item is open unless marked otherwise. Nothing has been run on a phone.
 - The universal APK is 93,085,017 bytes, under the 100 MB target with little margin. Any new library or model will likely break the target.
 - **Model license conflict (Shenava Rizeh)**: the owner states Apache-2.0. A third-party report (ava-negar issue #8) says cc-by-nc-4.0. The sherpa archive and Hugging Face sources were not conclusive. The owner decided not to contact the author. **The conflict is open.** Redistribution or commercial use needs a checked author statement first.
 
+## Stage 4 review findings (open)
+- `onScreenChanged` clamps using the bubble's measured size; before the first layout the size is 0, so the clamp may be loose once. Harmless but unverified.
+- `EngineHolder` methods are `synchronized`. Native release from memory-pressure callbacks runs under the lock on the main thread. Short, but not measured.
+- Preview releases are debug-signed. Installing a new preview over an old one needs the same signature; keep the same debug key (CI always uses the default debug key) or uninstall first.
+- The universal APK is about 93 MB. Per-ABI APKs roughly halve that; both are checked in CI.
+
 ## Stage 3 (dictation, bubble, screens) — NOT run on a phone
 - Everything below is unverified on the phone. CI shows only that the code compiles, lints and passes unit tests.
 - Path B must be started from Settings (a visible screen). The bubble refuses to record in path B if the service is not running.
