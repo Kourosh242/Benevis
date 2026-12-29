@@ -13,16 +13,63 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: write
+
+env:
+  ANDROID_NDK_VERSION: "28.2.13676358"
+  ANDROID_BUILD_TOOLS: "36.0.0"
+  ANDROID_PLATFORM: "android-36"
 
 jobs:
+  # Builds sherpa-onnx (JNI) and ONNX Runtime for one ABI. Cached by tag, NDK, ABI and flags.
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [armeabi-v7a, arm64-v8a]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${ANDROID_NDK_VERSION}"
+
+      - name: Cache native outputs
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: native-out/${{ matrix.abi }}
+          key: sherpa-native-v2.0.4-ndk${{ env.ANDROID_NDK_VERSION }}-${{ matrix.abi }}-tts-off-${{ hashFiles('scripts/build-native.sh', 'native/versions.env') }}
+
+      - name: Build sherpa-onnx and ONNX Runtime
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          export ANDROID_NDK="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
+          scripts/build-native.sh "${{ matrix.abi }}"
+
+      - name: Check native libraries (espeak absence, 16 KB alignment)
+        run: scripts/check-native.sh "native-out/${{ matrix.abi }}" "${{ matrix.abi }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.abi }}
+          path: native-out/${{ matrix.abi }}/*
+          retention-days: 3
+
   build:
+    needs: native
+    permissions:
+      contents: read
+      pull-requests: write
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    env:
-      ANDROID_NDK_VERSION: "28.2.13676358"
-      ANDROID_BUILD_TOOLS: "36.0.0"
-      ANDROID_PLATFORM: "android-36"
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +87,30 @@ jobs:
             "ndk;${ANDROID_NDK_VERSION}"
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Download native libraries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: native-download
+
+      - name: Place native libraries in jniLibs
+        run: |
+          set -e
+          for abi in armeabi-v7a arm64-v8a; do
+            mkdir -p "app/src/main/jniLibs/$abi"
+            cp "native-download/native-$abi/"*.so "app/src/main/jniLibs/$abi/"
+          done
+          find app/src/main/jniLibs -name '*.so' -exec ls -l {} +
+
+      - name: Restore model cache
+        uses: actions/cache@v4
+        with:
+          path: build/model-cache
+          key: models-${{ hashFiles('native/versions.env') }}
+
+      - name: Fetch and verify models
+        run: scripts/fetch-models.sh
 
       - name: Decide signing mode
         id: signing
@@ -114,7 +185,7 @@ jobs:
           if [ "$found" -eq 0 ]; then echo "::error::No merged manifest found"; exit 1; fi
           echo "OK: no INTERNET permission in merged manifests"
 
-      - name: Collect APK and SHA-256
+      - name: Collect APK, SHA-256, and check native libraries inside the APK
         id: apk
         run: |
           set -e
@@ -129,10 +200,16 @@ jobs:
           cp "$APK" "dist/$NAME"
           (cd dist && sha256sum "$NAME" > "$NAME.sha256")
           echo "apk=dist/$NAME" >> "$GITHUB_OUTPUT"
-          echo "Size: $(stat -c %s "dist/$NAME") bytes"
+          echo "APK size: $(stat -c %s "dist/$NAME") bytes"
           cat "dist/$NAME.sha256"
-          # ABI report (native libraries arrive in a later stage)
-          unzip -l "dist/$NAME" | grep -E 'lib/[^/]+/' || echo "No native libraries in this build yet."
+          # Check the libraries as packaged in the APK, for both ABIs.
+          rm -rf apk-libs && mkdir apk-libs
+          unzip -q "dist/$NAME" 'lib/*' -d apk-libs
+          for abi in armeabi-v7a arm64-v8a; do
+            echo "== $abi"
+            ls -l "apk-libs/lib/$abi"
+            scripts/check-native.sh "apk-libs/lib/$abi" "$abi"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
