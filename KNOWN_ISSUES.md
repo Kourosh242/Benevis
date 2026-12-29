@@ -37,7 +37,6 @@ Every item is open unless marked otherwise. Nothing has been run on a phone.
 
 ## Privacy and logging
 - The event log never records audio or recognized text, but it does record timestamps, sizes and state changes. Review before sharing a copied log.
-- The NOTICE file names the copyright holder as "Kourosh242" (taken from the GitHub account). Confirm the legal name before publishing.
 
 ## Not in MVP (deliberately)
 - Shenava Koochik, live partial text, history, personal dictionary, number formatting, F-Droid.
@@ -47,5 +46,5 @@ Every item is open unless marked otherwise. Nothing has been run on a phone.
 - **Apache-2.0 covers only the code.** The model and each bundled native library keep their own licenses (see THIRD_PARTY_LICENSES). Apache-2.0 alone is not enough for the APK.
 - **Native dependencies are not yet confirmed as linked.** sherpa-onnx's CMake fetches about 12 libraries (Kaldi-derived, OpenFst, utf8proc, kissfft, simple-sentencepiece, hclust-cpp, json, asio, websocketpp). Stage 2 must check which end up in libsherpa-onnx-jni.so and update the list. websocketpp's license was not checked. The NDK libc++ license is expected, not verified.
 - **ONNX Runtime's full notices** (licenses/onnxruntime/ThirdPartyNotices.txt, shipped in assets) list components such as Intel MKL and MPL-2.0 code that may not be in the Android library. Confirm the subset in stage 2.
-- **Copyright holder** in NOTICE is "Kourosh242" (GitHub account). Replace with the legal name if needed.
+- **Copyright holder** in NOTICE is "kourosh", as the owner specified.
 - Android system icons (android.R.drawable) are referenced, not bundled.
