@@ -224,6 +224,17 @@ jobs:
             echo "- Mode: ${{ steps.signing.outputs.mode }} (debug mode = not release-signed)"
             echo "- Native libraries in APK:"
             awk '$4 ~ "^lib/" {print "  - " $4 " (" $1 " bytes)"}' apk-listing.txt
+            echo "- Dependency families found in symbol tables (arm64-v8a, then armeabi-v7a):"
+            for abi in arm64-v8a armeabi-v7a; do
+              for lib in apk-libs/lib/$abi/*.so; do
+                fams=""
+                for fam in websocketpp asio utf8proc kiss_fft kissfft fst nlohmann sentencepiece hclust kaldi espeak libc++ ; do
+                  n="$(readelf -sW "$lib" | grep -c -i "$fam" || true)"
+                  if [ "$n" -gt 0 ]; then fams="$fams $fam($n)"; fi
+                done
+                echo "  - $abi/$(basename "$lib"):$fams"
+              done
+            done
             echo "- Model files in APK:"
             awk '$4 ~ "^assets/models/" {print "  - " $4 " (" $1 " bytes)"}' apk-listing.txt
           } | tee apk-report.md
