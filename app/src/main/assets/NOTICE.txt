@@ -1,0 +1,18 @@
+Benevis (بنویس)
+Copyright 2026 Kourosh242
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Speech model notice (conflicting license information):
+The speech model "sherpa-onnx-nemo-ctc-fa-shenava-rizeh" (Shenava Rizeh) by
+Reza2kn is distributed through the sherpa-onnx archive with a README that states
+CC BY-NC 4.0 (non-commercial). The Hugging Face model card states Apache-2.0.
+These two statements CONFLICT. Benevis treats the model as CC BY-NC 4.0 and
+therefore is not for commercial use of the model. Please check the upstream
+pages before any commercial use: the author is Reza2kn.
+
+Base model: nvidia/stt_fa_fastconformer_hybrid_large, licensed CC-BY-4.0
+(NVIDIA). Attribution is given here as required by that license.
+
+Voice activity detection: Silero VAD (MIT), by the Silero team.
+Engine: sherpa-onnx (Apache-2.0), by the k2-fsa / Xiaomi Corporation contributors.
+Inference runtime: ONNX Runtime (MIT), by Microsoft.

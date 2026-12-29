@@ -1,0 +1,98 @@
+package io.github.kourosh242.benevis
+
+import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
+import android.content.Context
+import android.provider.Settings
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+
+/**
+ * Main component. Draws the bubble as TYPE_ACCESSIBILITY_OVERLAY (no
+ * SYSTEM_ALERT_WINDOW) and shows it only while the keyboard (input-method
+ * window) is open, or while a Diagnostics test is armed.
+ */
+class BenevisAccessibilityService : AccessibilityService() {
+
+    private var bubble: BubbleController? = null
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+        bubble = BubbleController(this)
+        EventLog.add("service: connected")
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        val controller = bubble ?: return
+        // Hide on password fields; otherwise follow keyboard visibility.
+        val focused = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        val isPassword = TextInserter.isPassword(focused)
+        controller.onWindowsChanged(keyboardOpen(), isPassword)
+    }
+
+    override fun onInterrupt() {
+        bubble?.onInterrupted()
+    }
+
+    override fun onDestroy() {
+        bubble?.destroy()
+        bubble = null
+        if (instance === this) instance = null
+        EventLog.add("service: destroyed")
+        super.onDestroy()
+    }
+
+    /** True when an input-method (keyboard) window is on screen. */
+    fun keyboardOpen(): Boolean =
+        windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+
+    /** The focused editable node in the active window, if any. */
+    fun focusedInput(): AccessibilityNodeInfo? =
+        rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+
+    internal fun bubbleController(): BubbleController? = bubble
+
+    companion object {
+        @Volatile
+        var instance: BenevisAccessibilityService? = null
+            private set
+
+        /** True if the user has enabled this service in system settings. */
+        fun isEnabled(context: Context): Boolean {
+            val enabled = Settings.Secure.getString(
+                context.contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            ) ?: return false
+            val target = ComponentName(context, BenevisAccessibilityService::class.java)
+                .flattenToString()
+            return enabled.split(':').any { it.equals(target, ignoreCase = true) }
+        }
+
+        /** Shows the bubble in test mode (for the Diagnostics screen). */
+        fun requestBubbleTest(context: Context): Boolean {
+            val s = instance
+            if (s == null) {
+                EventLog.add("bubble test: service not running")
+                return false
+            }
+            s.bubbleController()?.showTestMode()
+            return true
+        }
+
+        /**
+         * Arms the fixed test sentence. The bubble's tick button then inserts it
+         * into whatever field is focused in the app in front of the user.
+         */
+        fun armTestInsert(context: Context, sentence: String): Boolean {
+            val s = instance
+            if (s == null) {
+                EventLog.add("test insert: service not running")
+                return false
+            }
+            s.bubbleController()?.armTestSentence(sentence)
+            return true
+        }
+    }
+}

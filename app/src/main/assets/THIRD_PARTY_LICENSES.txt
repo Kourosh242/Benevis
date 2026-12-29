@@ -1,0 +1,25 @@
+Third-party components used by Benevis
+======================================
+
+1. sherpa-onnx v2.0.4 (commit 4d40f91e0ddedf4bc7937aee5a2ca5862785a745)
+   License: Apache License 2.0. https://github.com/k2-fsa/sherpa-onnx
+   Built WITHOUT TTS (SHERPA_ONNX_ENABLE_TTS=OFF), so no GPL espeak-ng is shipped.
+
+2. ONNX Runtime 1.28.2
+   License: MIT. https://github.com/microsoft/onnxruntime
+
+3. Silero VAD (silero_vad.onnx)
+   License: MIT. https://github.com/snakers4/silero-vad
+
+4. Shenava Rizeh speech model (sherpa-onnx-nemo-ctc-fa-shenava-rizeh-v1.0)
+   Author: Reza2kn. Source: sherpa-onnx asr-models release.
+   License: CONFLICTING. The archive README says CC BY-NC 4.0; the Hugging Face
+   card says Apache-2.0. Benevis treats it as CC BY-NC 4.0. See NOTICE.
+
+5. Base model: nvidia/stt_fa_fastconformer_hybrid_large
+   License: CC-BY-4.0 (NVIDIA).
+
+6. AndroidX, Material Components, Kotlin stdlib
+   License: Apache License 2.0 / Apache-compatible.
+
+Full license texts for Apache-2.0 and MIT are available at the URLs above.
