@@ -40,12 +40,13 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 - In CI: step logs. The workflow never prints secrets.
 
 ## Decisions taken
-1. Kotlin Kotlin 2.2.21 chosen (contemporary with AGP 9.4.0; not verified against AGP's table).
+1. Kotlin 2.2.21 chosen (contemporary with AGP 9.4.0; not verified against AGP's table).
 2. Test-insert from Diagnostics arms the bubble and inserts on tick in another app, because the Diagnostics screen itself holds focus.
 3. `isEnabled()` checks `ENABLED_ACCESSIBILITY_SERVICES` rather than a runtime flag.
 4. Sherpa Kotlin files copied as-is for now; trim later if needed.
 5. Shenava Rizeh treated as CC BY-NC 4.0 (see NOTICE). **Owner decision pending.**
 6. Gradle wrapper jar taken from the official v9.6.0 tag.
+7. CI also runs on `pull_request` into `main` (in addition to push to `main` and manual dispatch). Without it a feature branch gets no build before merge. Costs Linux minutes; remove if the minute budget is tight.
 
 ## Requirement table
 
