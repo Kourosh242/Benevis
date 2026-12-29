@@ -2,7 +2,7 @@
 
 Read this first. It maps the code, explains how to build, and lists what is and is not verified.
 
-**Current stage: 1 of 4** (skeleton, CI, signing, Diagnostics). Stage 2 (native build, model, recognizer, VAD), stage 3 (bubble recording, insertion, onboarding polish) and stage 4 (tests, docs) are **not done**.
+**Current stage: 2 of 4** (native build, model packaging, recognizer, VAD). Stage 2 code is **written, not yet CI-verified**. Stage 3 (bubble recording, insertion, onboarding polish) and stage 4 (tests, docs) are **not done**.
 
 ## Pinned toolchain (checked against official sources)
 | Item | Value | Source checked |
@@ -16,7 +16,7 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 | minSdk | 29 | requirement |
 | Kotlin | built into AGP 9.x (no `org.jetbrains.kotlin.android` plugin) | developer.android.com migrate-to-built-in-kotlin |
 | sherpa-onnx | v2.0.4, commit 4d40f91e0ddedf4bc7937aee5a2ca5862785a745 | GitHub API tag object |
-| ONNX Runtime | 1.28.2 (`onnxruntime-android-1.28.2.zip`, 33,765,715 bytes) | sherpa build script defaults; release listing. **SHA-256 not pinned yet** |
+| ONNX Runtime | 1.28.2 (`onnxruntime-android-1.28.2.zip`, 33,765,715 bytes) | sherpa build script defaults; release listing. SHA-256 `01518867…aff4d` from the GitHub API digest, pinned in `native/versions.env`; **the download itself is not yet verified in CI** |
 
 ## Architecture map (app/src/main/java/io/github/kourosh242/benevis)
 - `BenevisAccessibilityService` — main component. Keyboard detection via `windows` (`TYPE_INPUT_METHOD`), password hiding, owns the bubble, exposes `isEnabled`, `armTestInsert`, `requestBubbleTest`.
@@ -27,7 +27,12 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 - `EventLog` — bounded in-memory log (never audio or recognized text).
 - `Settings` — SharedPreferences (recording path, threads default 2, idle timeout, bubble position).
 - Activities: `MainActivity`, `OnboardingActivity`, `SettingsActivity`, `DiagnosticsActivity`, `AboutActivity`.
-- `app/src/main/java/com/k2fsa/sherpa/onnx/` — sherpa-onnx Kotlin API copied from v2.0.4 (package kept; JNI names depend on it). **Not called yet.**
+- `app/src/main/java/com/k2fsa/sherpa/onnx/` — sherpa-onnx Kotlin API copied from v2.0.4 (package kept; JNI names depend on it).
+- `speech/SpeechEngine.kt` — engine and segmenter interfaces (engine is swappable).
+- `speech/SherpaRizehEngine.kt` — Shenava Rizeh (NeMo CTC int8) recognizer and Silero VAD (maxSpeechDuration 12 s), read from APK assets.
+- `speech/DictationSession.kt` — ordered, single-thread segment decoding; joins text once on finish; cancel discards late results; a decode failure means no partial text is inserted. Pure Kotlin, JVM-tested.
+- `speech/EngineHolder.kt` — lazy load, idle release, memory-pressure release; never releases while held.
+- `scripts/build-native.sh`, `scripts/check-native.sh`, `scripts/fetch-models.sh`, `native/versions.env` — native build, espeak and 16 KB checks, model download with SHA-256 verification. CI uses them in the `native` job and the `build` job.
 - Assets `NOTICE.txt`, `THIRD_PARTY_LICENSES.txt` — shown in About.
 
 ## How to build
@@ -44,7 +49,7 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 2. Test-insert from Diagnostics arms the bubble and inserts on tick in another app, because the Diagnostics screen itself holds focus.
 3. `isEnabled()` checks `ENABLED_ACCESSIBILITY_SERVICES` rather than a runtime flag.
 4. Sherpa Kotlin files copied as-is for now; trim later if needed.
-5. Shenava Rizeh treated as CC BY-NC 4.0 (see NOTICE). **Owner decision pending.**
+5. Speech engine: Shenava Rizeh v1.0 int8 (owner's decision). The owner states Apache-2.0. Third-party sources conflict (one reports CC BY-NC 4.0). Per owner instruction, the author was **not** contacted. The conflict stays open in NOTICE section 1 and in KNOWN_ISSUES. Koochik is not shipped.
 6. Gradle wrapper jar taken from the official v9.6.0 tag.
 8. Because CI logs cannot be downloaded from the development sandbox, a failing PR run posts the last 150 lines of the unit-test and lint output as a PR comment (`failure()` step). Build output only: no secrets, audio or recognized text.
 7. CI also runs on `pull_request` into `main` (in addition to push to `main` and manual dispatch). Without it a feature branch gets no build before merge. Costs Linux minutes; remove if the minute budget is tight.
@@ -62,15 +67,15 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 4 | AGP 9.4.0, Gradle 9.6.0, JDK 17, Build Tools 36.0.0, NDK 28.2.13676358 | DV — toolchain resolved and used by CI run 52553050216 |
 | 5 | Kotlin, Android Views, no Compose | DV — Kotlin via AGP built-in, Views only; compiles in CI run 52553050216 |
 | 6 | Persian default + English strings | WNV |
-| 7 | sherpa-onnx v2.0.4 built from source in CI (armv7 + arm64) | ND (stage 2) |
-| 8 | `SHERPA_ONNX_ENABLE_TTS=OFF` + espeak symbol check | ND (stage 2) |
-| 9 | ONNX Runtime 1.28.2 with pinned SHA-256 | ND (stage 2; SHA not pinned) |
+| 7 | sherpa-onnx v2.0.4 built from source in CI (armv7 + arm64) | WNV — `native` job written; not run yet |
+| 8 | `SHERPA_ONNX_ENABLE_TTS=OFF` + espeak symbol check | WNV — TTS set OFF in `build-native.sh`; espeak grep in `check-native.sh` (runs on native outputs and on the APK libs) |
+| 9 | ONNX Runtime 1.28.2 with pinned SHA-256 | WNV — SHA pinned in `native/versions.env`, checked by `sha256sum -c` in `build-native.sh`; not yet downloaded in CI |
 | 10 | Copy only needed Kotlin API files, package kept | DV — copied files compile in CI run 52553050216 (behaviour not run) |
-| 11 | 16 KB LOAD alignment check (readelf) on arm64 | ND (stage 2) |
-| 12 | Native build cache keyed by tag/NDK/ABI/flags | ND (stage 2) |
-| 13 | Model download + SHA-256 verify (CI) | ND (stage 2) |
-| 14 | Offline recognizer `OfflineNemoEncDecCtcModelConfig`, no per-feature normalization | ND (stage 2) |
-| 15 | Engine behind interface (for Koochik later) | ND (stage 2) |
+| 11 | 16 KB LOAD alignment check (readelf) on arm64 | WNV — `check-native.sh` (native outputs and APK libs) |
+| 12 | Native build cache keyed by tag/NDK/ABI/flags | WNV — `actions/cache` key includes tag, NDK, ABI, TTS flag, and hash of the build script and versions file |
+| 13 | Model download + SHA-256 verify (CI) | WNV — `scripts/fetch-models.sh`; archive and VAD SHA-256 taken from the GitHub API asset digests |
+| 14 | Offline recognizer `OfflineNemoEncDecCtcModelConfig`, no per-feature normalization | WNV — `SherpaRizehEngine` (compiles only if CI passes; not run) |
+| 15 | Engine behind interface (for Koochik later) | WNV — `SpeechEngine` interface |
 | 16 | AccessibilityService as main component | WNV |
 | 17 | Bubble as `TYPE_ACCESSIBILITY_OVERLAY`, no SYSTEM_ALERT_WINDOW | WNV |
 | 18 | Keyboard detection; bubble only while keyboard open | WNV (unverified on phone) |
@@ -81,11 +86,11 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 23 | Silent capture → error | WNV (detector only; no UI error path yet) |
 | 24 | Path A (service recording) | WNV (unverified) |
 | 25 | Path B (foreground mic service), selectable in settings | WNV (service exists; settings selection not yet used by recording) |
-| 26 | Silero VAD, ~12 s max segments, padding, never drop speech | ND (stage 2/3) |
-| 27 | Background recognition while recording; ordered join; flush on tick | ND (stage 3) |
+| 26 | Silero VAD, ~12 s max segments, padding, never drop speech | WNV — maxSpeechDuration 12 s, 0.3 s silence padding per segment; not run on audio |
+| 27 | Background recognition while recording; ordered join; flush on tick | WNV — `DictationSession` (JVM-tested for ordering); not wired to the recorder (stage 3) |
 | 28 | No overall limit; bounded memory | ND (stage 3) |
-| 29 | Cancel discards everything | ND (stage 3) |
-| 30 | Lazy model load; release on idle/memory pressure; thread count (default 2) | ND (stage 2/3); thread setting stored only |
+| 29 | Cancel discards everything | WNV — `DictationSession.cancel` (JVM-tested); not wired to the bubble (stage 3) |
+| 30 | Lazy model load; release on idle/memory pressure; thread count (default 2) | WNV — `EngineHolder` written; not yet used by the bubble (stage 3) |
 | 31 | Insert via commitText on API 33+ | WNV (unverified) |
 | 32 | API 29–32 ACTION_SET_TEXT preserving text, replacing selection, restoring cursor | WNV (unverified) |
 | 33 | Clipboard fallback with Persian message | WNV |
@@ -105,7 +110,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 47 | APK + SHA-256 uploaded | DV — APK + SHA-256 uploaded as artifact benevis-apk-debug (3-day retention) in CI run 52553050216 |
 | 48 | APK size reported (<100 MB target) | Partly — artifact 5,144,726 bytes (zipped) in CI run 52553050216; raw APK size not reported yet |
 | 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV — NOTICE and THIRD_PARTY_LICENSES rewritten with every file and origin; CI diff-checks the asset copies; ONNX Runtime full notices shipped in assets |
-| 50 | Shenava license conflict stated in NOTICE | WNV — stated with the three conflicting sources; **owner decision ND** |
+| 50 | Shenava license conflict stated in NOTICE | WNV — stated with the three conflicting sources. Owner states Apache-2.0; conflict still open; author not contacted (owner instruction) |
 | 51 | Unit tests: text splicing, state machine, segment joining, cancel | ND (stage 4) |
 | 52 | README Persian + English (Play Protect, restricted settings, Auto Blocker) | WNV |
 | 53 | Phone acceptance (bubble, mic, insert in apps, 10-min speech, 3 s target, airplane mode/lock/call/rotation) | ND — owner verifies on phone (not verified) |

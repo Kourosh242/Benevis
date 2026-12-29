@@ -12,9 +12,13 @@ Every item is open unless marked otherwise. Nothing has been run on a phone.
 - **Gradle wrapper jar** was taken from the gradle/gradle v9.6.0 tag. `gradle-wrapper.jar` must match the official distribution; `gradle/actions/setup-gradle` validates it in CI.
 - **NDK / Build Tools** are installed by `sdkmanager` on every CI run (no cache yet).
 
-## Speech and engine (not implemented in stage 1)
-- The sherpa-onnx native build, the model packaging and the recognizer pipeline are not present yet (stage 2). No native libraries are built.
-- **Model license conflict (Shenava Rizeh)**: the sherpa-onnx archive README says CC BY-NC 4.0; the Hugging Face card says Apache-2.0. Benevis treats it as CC BY-NC 4.0 (non-commercial). This affects whether the APK may be redistributed as free/open-source software with this model. **Decision needed from the project owner before any public release.**
+## Speech and engine (stage 2, written, not CI-verified)
+- The native build (`scripts/build-native.sh`), the model fetch (`scripts/fetch-models.sh`) and the recognizer and VAD code are written. None has run yet. The first CI run will show whether the sherpa build works for both ABIs. Expect fixes.
+- The sherpa build takes long on a GitHub runner (both ABIs in parallel). Caches help only after one successful run.
+- Segment padding is 0.3 s of silence on each side (our code, not a sherpa option). Its effect on accuracy is unmeasured.
+- The decode queue is not bounded. If decoding is slower than real time, queued segments stay in memory. Unmeasured on the phone.
+- The `arm64-v8a` alignment check uses `readelf` from binutils on the runner. The `armeabi-v7a` libraries are not checked for 16 KB alignment (the requirement is for arm64 only).
+- **Model license conflict (Shenava Rizeh)**: the owner states Apache-2.0. A third-party report (ava-negar issue #8) says cc-by-nc-4.0. The sherpa archive and Hugging Face sources were not conclusive. The owner decided not to contact the author. **The conflict is open.** Redistribution or commercial use needs a checked author statement first.
 
 ## Accessibility and bubble
 - The bubble and keyboard detection are only partly implemented. Keyboard detection uses `TYPE_INPUT_METHOD` windows; it is unverified on the phone.
@@ -36,7 +40,7 @@ Every item is open unless marked otherwise. Nothing has been run on a phone.
 - Shenava Koochik, live partial text, history, personal dictionary, number formatting, F-Droid.
 
 ## Licensing (open items)
-- **Speech model license is unresolved.** Shenava Rizeh: sherpa-onnx archive README says CC BY-NC 4.0; a Hugging Face export repo says Apache-2.0; a third-party project reports the sherpa exports as cc-by-nc-4.0. The app is treated as non-commercial. The author should confirm in writing, or the owner should pick another model before public release.
+- **Speech model license is unresolved.** Shenava Rizeh: the owner states Apache-2.0. A third-party report (www1saeed/ava-negar, issue #8) says cc-by-nc-4.0. The author was not contacted (owner instruction). Benevis uses the model under the owner's statement. Resolve before any redistribution or commercial use.
 - **Apache-2.0 covers only the code.** The model and each bundled native library keep their own licenses (see THIRD_PARTY_LICENSES). Apache-2.0 alone is not enough for the APK.
 - **Native dependencies are not yet confirmed as linked.** sherpa-onnx's CMake fetches about 12 libraries (Kaldi-derived, OpenFst, utf8proc, kissfft, simple-sentencepiece, hclust-cpp, json, asio, websocketpp). Stage 2 must check which end up in libsherpa-onnx-jni.so and update the list. websocketpp's license was not checked. The NDK libc++ license is expected, not verified.
 - **ONNX Runtime's full notices** (licenses/onnxruntime/ThirdPartyNotices.txt, shipped in assets) list components such as Intel MKL and MPL-2.0 code that may not be in the Android library. Confirm the subset in stage 2.
