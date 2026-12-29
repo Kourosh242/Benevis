@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Benevis</string>
-    <string name="accessibility_service_label">Benevis</string>
+    <string name="app_name">بنویس</string>
+    <string name="accessibility_service_label">بنویس</string>
     <string name="accessibility_service_description">Benevis shows a floating bubble next to your keyboard so you can type with your voice in Persian. All processing happens on the device; no audio or text ever leaves the phone.</string>
 
     <!-- Main screen -->
