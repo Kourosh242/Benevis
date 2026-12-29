@@ -1,18 +1,86 @@
 Benevis (بنویس)
 Copyright 2026 Kourosh242
-Licensed under the Apache License, Version 2.0. See LICENSE.
 
-Speech model notice (conflicting license information):
-The speech model "sherpa-onnx-nemo-ctc-fa-shenava-rizeh" (Shenava Rizeh) by
-Reza2kn is distributed through the sherpa-onnx archive with a README that states
-CC BY-NC 4.0 (non-commercial). The Hugging Face model card states Apache-2.0.
-These two statements CONFLICT. Benevis treats the model as CC BY-NC 4.0 and
-therefore is not for commercial use of the model. Please check the upstream
-pages before any commercial use: the author is Reza2kn.
+This product includes software developed by the parties listed below.
+Benevis itself (the source code in this repository) is licensed under the
+Apache License, Version 2.0; see the file LICENSE.
 
-Base model: nvidia/stt_fa_fastconformer_hybrid_large, licensed CC-BY-4.0
-(NVIDIA). Attribution is given here as required by that license.
+IMPORTANT: The Apache-2.0 license covers the Benevis source code only.
+The speech model files are NOT covered by Apache-2.0. Each model keeps its own
+license, listed below. Third-party components keep their own licenses, listed in
+THIRD_PARTY_LICENSES.
 
-Voice activity detection: Silero VAD (MIT), by the Silero team.
-Engine: sherpa-onnx (Apache-2.0), by the k2-fsa / Xiaomi Corporation contributors.
-Inference runtime: ONNX Runtime (MIT), by Microsoft.
+────────────────────────────────────────────────────────────
+1. SPEECH MODEL LICENSE CONFLICT (not resolved)
+────────────────────────────────────────────────────────────
+Model: sherpa-onnx-nemo-ctc-fa-shenava-rizeh-v1.0-non-streaming-int8-2026-06-26
+Author: Reza2kn (Shenava-Rizeh v1.0). Packaged for sherpa-onnx in the
+k2-fsa/sherpa-onnx "asr-models" release.
+
+Sources disagree about its license:
+  - The sherpa-onnx archive README states CC BY-NC 4.0 (non-commercial).
+  - A Hugging Face repository "Reza2kn/Shenava-Rizeh-v1.0-sherpa-onnx" states
+    Apache License 2.0.
+  - A third-party project (www1saeed/ava-negar) reports the sherpa-onnx exports
+    of the Shenava models as cc-by-nc-4.0.
+
+Benevis treats this model as CC BY-NC 4.0 (non-commercial use only) until the
+author confirms otherwise. Anyone redistributing the APK must respect this
+restriction. Do not use the APK commercially while this conflict is open.
+The project owner must resolve this before a public release.
+
+────────────────────────────────────────────────────────────
+2. BASE MODEL ATTRIBUTION
+────────────────────────────────────────────────────────────
+Shenava-Rizeh is fine-tuned from nvidia/stt_fa_fastconformer_hybrid_large
+(NVIDIA), licensed CC-BY-4.0. Attribution: NVIDIA Corporation, the
+"stt_fa_fastconformer_hybrid_large" model. Training data: Mozilla Common Voice
+Persian 15.0, which Mozilla makes available under CC0 (Common Voice Legal Terms, section 2).
+
+────────────────────────────────────────────────────────────
+3. VOICE ACTIVITY DETECTION MODEL
+────────────────────────────────────────────────────────────
+silero_vad.onnx — Silero VAD by the Silero Team, MIT License,
+Copyright (c) 2020-present Silero Team. https://github.com/snakers4/silero-vad
+
+────────────────────────────────────────────────────────────
+4. ENGINE AND RUNTIME
+────────────────────────────────────────────────────────────
+sherpa-onnx v2.0.4 (commit 4d40f91e0ddedf4bc7937aee5a2ca5862785a745),
+Apache License 2.0, by the k2-fsa / sherpa-onnx contributors.
+https://github.com/k2-fsa/sherpa-onnx
+The Kotlin API files in app/src/main/java/com/k2fsa/sherpa/onnx/ are copied from
+this project. Vad.kt keeps its original header: "Copyright (c) 2023 Xiaomi
+Corporation".
+
+ONNX Runtime 1.28.2, MIT License, Copyright (c) Microsoft Corporation.
+https://github.com/microsoft/onnxruntime
+Its full third-party notices are in licenses/onnxruntime/ThirdPartyNotices.txt.
+
+Native dependencies that sherpa-onnx's CMake build fetches (see
+THIRD_PARTY_LICENSES for each one and its license): Kaldi-derived libraries,
+OpenFst, utf8proc, kissfft, simple-sentencepiece, hclust-cpp, and nlohmann/json.
+
+────────────────────────────────────────────────────────────
+5. ANDROID AND JAVA LIBRARIES
+────────────────────────────────────────────────────────────
+AndroidX (core-ktx, appcompat), Google Material Components, Kotlin standard
+library: Apache License 2.0. JUnit 4 and AndroidX Test/Espresso are used for
+tests only and are not included in the release APK.
+
+────────────────────────────────────────────────────────────
+6. FILES TAKEN FROM OTHER PROJECTS
+────────────────────────────────────────────────────────────
+  - app/src/main/java/com/k2fsa/sherpa/onnx/*.kt  — sherpa-onnx v2.0.4 (Apache-2.0)
+  - gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar — Gradle 9.6.0
+    (Apache-2.0)
+  - licenses/onnxruntime/ThirdPartyNotices.txt — ONNX Runtime v1.28.2 (MIT and
+    the notices of its dependencies)
+  - app/src/main/res/layout/ , drawable/ , values/ , mipmap-anydpi-v26/ — written
+    for Benevis.
+  - Launcher icon (drawable/ic_launcher_foreground.xml) — drawn for Benevis.
+  - Android system icons (android.R.drawable.*) are provided by the Android
+    platform, not redistributed.
+
+No code was copied from Lame-Marine/aoide or ampl0/goftar. goftar is GPL-3.0 and
+is not used.

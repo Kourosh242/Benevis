@@ -104,8 +104,8 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 46 | Unit tests + lint in CI | DV — unit tests (EventLogTest) and lint passed in CI run 52553050216 |
 | 47 | APK + SHA-256 uploaded | DV — APK + SHA-256 uploaded as artifact benevis-apk-debug (3-day retention) in CI run 52553050216 |
 | 48 | APK size reported (<100 MB target) | Partly — artifact 5,144,726 bytes (zipped) in CI run 52553050216; raw APK size not reported yet |
-| 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV |
-| 50 | Shenava license conflict stated in NOTICE | WNV (done in text; owner decision ND) |
+| 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV — NOTICE and THIRD_PARTY_LICENSES rewritten with every file and origin; CI diff-checks the asset copies; ONNX Runtime full notices shipped in assets |
+| 50 | Shenava license conflict stated in NOTICE | WNV — stated with the three conflicting sources; **owner decision ND** |
 | 51 | Unit tests: text splicing, state machine, segment joining, cancel | ND (stage 4) |
 | 52 | README Persian + English (Play Protect, restricted settings, Auto Blocker) | WNV |
 | 53 | Phone acceptance (bubble, mic, insert in apps, 10-min speech, 3 s target, airplane mode/lock/call/rotation) | ND — owner verifies on phone (not verified) |

@@ -79,6 +79,15 @@ jobs:
             gh pr comment "$PR_NUMBER" --body-file failure.md || true
           fi
 
+      - name: Check license copies match their sources
+        run: |
+          set -e
+          diff -u NOTICE app/src/main/assets/NOTICE.txt
+          diff -u THIRD_PARTY_LICENSES app/src/main/assets/THIRD_PARTY_LICENSES.txt
+          diff -u LICENSE app/src/main/assets/LICENSE.txt
+          diff -u licenses/onnxruntime/ThirdPartyNotices.txt app/src/main/assets/licenses/onnxruntime-ThirdPartyNotices.txt
+          echo "OK: license copies match"
+
       - name: Build release APK (signed when secrets exist)
         if: steps.signing.outputs.mode == 'release'
         run: ./gradlew --no-daemon assembleRelease

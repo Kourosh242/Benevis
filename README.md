@@ -71,5 +71,4 @@ platform android-36) are needed:
 
 ## License
 
-Apache-2.0 (see `LICENSE`). Third-party notices: `NOTICE` and `THIRD_PARTY_LICENSES`
-(also shown in the About screen). The speech model has a license conflict; see `NOTICE`.
+Benevis source code: Apache-2.0 (see `LICENSE`). Apache-2.0 does not cover the speech model or the bundled third-party components. See `NOTICE` (attributions, the speech-model license conflict) and `THIRD_PARTY_LICENSES` (every component, its license and where it is used). Both are also shown in the About screen.
