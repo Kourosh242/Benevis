@@ -17,6 +17,13 @@ import androidx.core.content.ContextCompat
  * visible (Android 14+ forbids starting microphone FGS from the background).
  * Stage 1 uses it only for the Diagnostics microphone-level probe.
  */
+/** Receives audio from the foreground service while a dictation is active. */
+interface AudioSink {
+    fun onSamples(samples: FloatArray)
+    fun onLevel(level: Float)
+    fun onBlocked()
+}
+
 class MicForegroundService : Service() {
 
     private var recorder: AudioRecorder? = null
@@ -38,10 +45,16 @@ class MicForegroundService : Service() {
         )
         if (recorder == null) {
             val rec = AudioRecorder()
-            rec.onLevel = { level -> levelListener?.invoke(level) }
+            rec.onLevel = { level ->
+                levelListener?.invoke(level)
+                sink?.onLevel(level)
+            }
+            rec.onSamples = { samples -> sink?.onSamples(samples) }
+            rec.onAllZero = { sink?.onBlocked() }
             try {
                 rec.start()
                 recorder = rec
+                isRunning = true
             } catch (e: Exception) {
                 EventLog.add("mic service: path B failed to start capture")
                 stopSelf()
@@ -53,6 +66,8 @@ class MicForegroundService : Service() {
     override fun onDestroy() {
         recorder?.stop()
         recorder = null
+        isRunning = false
+        sink = null
         levelListener = null
         super.onDestroy()
     }
@@ -76,6 +91,18 @@ class MicForegroundService : Service() {
 
         @Volatile
         private var levelListener: ((Float) -> Unit)? = null
+
+        @Volatile
+        private var sink: AudioSink? = null
+
+        /** True while the foreground service is capturing. */
+        @Volatile
+        var isRunning: Boolean = false
+
+        /** Receives the service audio while a dictation is active. Called on the capture thread. */
+        fun attachSink(newSink: AudioSink?) {
+            sink = newSink
+        }
 
         fun startForLevelTest(context: Context, onLevel: (Float) -> Unit) {
             levelListener = onLevel

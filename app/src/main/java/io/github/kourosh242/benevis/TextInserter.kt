@@ -41,18 +41,22 @@ object TextInserter {
 
         // 2) ACTION_SET_TEXT path.
         if (node != null && node.isEditable) {
-            val existing = node.text?.toString() ?: ""
-            val selStart = node.textSelectionStart.coerceIn(0, existing.length)
-            val selEnd = node.textSelectionEnd.coerceIn(selStart, existing.length)
-            val newText = existing.substring(0, selStart) + text + existing.substring(selEnd)
+            // Hint text is not content.
+            val existing = if (node.isShowingHintText) "" else node.text?.toString() ?: ""
+            // Unknown selection (-1) means "end of text".
+            val rawStart = node.textSelectionStart
+            val rawEnd = node.textSelectionEnd
+            val selStart = if (rawStart < 0) existing.length else rawStart
+            val selEnd = if (rawEnd < 0) selStart else rawEnd
+            val spliced = TextSplice.splice(existing, selStart, selEnd, text)
             val args = android.os.Bundle()
             args.putCharSequence(
                 AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
-                newText,
+                spliced.text,
             )
             val ok = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
             if (ok) {
-                val cursor = selStart + text.length
+                val cursor = spliced.cursor
                 val selArgs = android.os.Bundle()
                 selArgs.putInt(
                     AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT,
@@ -69,10 +73,14 @@ object TextInserter {
         }
 
         // 3) Clipboard fallback.
-        val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("benevis", text))
+        copyToClipboard(service, text)
         EventLog.add("insert: clipboard fallback")
         return Result.COPIED_TO_CLIPBOARD
+    }
+
+    fun copyToClipboard(service: AccessibilityService, text: String) {
+        val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("benevis", text))
     }
 
     /**

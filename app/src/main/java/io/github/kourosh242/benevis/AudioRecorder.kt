@@ -25,6 +25,9 @@ class AudioRecorder {
     /** Called with the current peak level in [0, 1] for UI meters. */
     var onLevel: ((Float) -> Unit)? = null
 
+    /** Called once when about 3 s of all-zero audio arrive: the microphone is blocked or muted. */
+    var onAllZero: (() -> Unit)? = null
+
     @SuppressLint("MissingPermission")
     fun start() {
         val minBuffer = AudioRecord.getMinBufferSize(
@@ -75,6 +78,7 @@ class AudioRecorder {
                 silentChunks++
                 if (silentChunks == SILENT_THRESHOLD) {
                     EventLog.add("audio: silent/all-zero capture detected")
+                    onAllZero?.invoke()
                 }
             } else {
                 silentChunks = 0
