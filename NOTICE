@@ -7,38 +7,45 @@ Apache License, Version 2.0; see the file LICENSE.
 
 IMPORTANT: The Apache-2.0 license covers the Benevis source code. Speech model
 files are not Benevis code: each keeps the license of its author, listed below.
-Section 1: the main speech model is licensed for NON-COMMERCIAL use only.
-Third-party components keep their own licenses, listed in
+Section 1 is an UNRESOLVED LICENSE CONFLICT for the speech model; read it before
+distributing any APK. Third-party components keep their own licenses, listed in
 THIRD_PARTY_LICENSES.
 
 ────────────────────────────────────────────────────────────
-1. SPEECH MODEL: CC BY-NC 4.0 (NON-COMMERCIAL)
+1. SPEECH MODEL: Shenava Rizeh v1.6, GPL-3.0-or-later (CONFLICT, UNRESOLVED)
 
-Model: sherpa-onnx-nemo-ctc-fa-shenava-rizeh-v1.0-non-streaming-int8-2026-06-26
-(files used, unmodified: model.int8.onnx and tokens.txt)
-Author: Reza2kn, https://github.com/Reza2kn. ONNX export and INT8 quantization of
-Reza2kn/Shenava-Rizeh-v1.0, packaged in the k2-fsa/sherpa-onnx "asr-models" release.
+Model: Shenava-Rizeh-v1.6 (Zipformer2 transducer, int8), sherpa-onnx export
+Reza2kn/Shenava-Rizeh-v1.6-sherpa-onnx at revision e0041d673d4b2e240401e222fa74a4a2dabbe1d4.
+Files used, unmodified: encoder.int8.onnx, decoder.int8.onnx, joiner.int8.onnx, tokens.txt.
+Author: Reza2kn (رضا سیار), https://huggingface.co/Reza2kn/Shenava-Rizeh-v1.6
+Base model and engine: dkaraush/tinyasr (GPL-3.0-or-later).
 
-License: Creative Commons Attribution-NonCommercial 4.0 International
-https://creativecommons.org/licenses/by-nc/4.0/
+License stated by the sources:
+- The model card (Reza2kn/Shenava-Rizeh-v1.6): "GPL-3.0-or-later, like the tinyasr engine and
+  models it derives from."
+- The sherpa-onnx export ships the full GNU GPL version 3 text as its LICENSE file.
+- The project owner had stated that the speech model is Apache-2.0. That statement does not match
+  the v1.6 sources above. Earlier sources for v1.0 said CC BY-NC 4.0 (see THIRD_PARTY_LICENSES A1
+  and KNOWN_ISSUES).
 
-Source of this statement: the model card (README.md) inside the pinned archive
-(SHA-256 649184fb68e12cfba7146d3ce98d14225771bcbaa54c25df20b23f22c93b3391) states
-"CC-BY-NC 4.0 (inherited from the parent model)". An earlier Benevis notice relied
-on the project owner's understanding that the model was Apache-2.0; the model card
-says otherwise.
+Consequence: an APK that contains these model files is distributed under GPL-3.0-or-later
+terms for the model. GPL-3.0 requires that the corresponding source be available and that the
+whole work under those files keeps GPL-3.0-or-later terms. This conflicts with Benevis being
+Apache-2.0 and must be decided by the owner before any release APK is published. Until then,
+release APKs must not be published as a public download.
 
-Consequence: an APK that contains this model may not be used or distributed for
-commercial purposes without permission from the author.
+Other sources of this model:
+- Training data: primarily YODAS v3 (CC BY 3.0), per the model card.
+- Poetry audio: Ganjoor recitations (license not stated in the model card; unchecked).
+- Architecture: Zipformer2 from k2-fsa/icefall (Apache-2.0).
 
-
-2. BASE MODEL ATTRIBUTION
 ────────────────────────────────────────────────────────────
-Shenava-Rizeh is fine-tuned from nvidia/stt_fa_fastconformer_hybrid_large
-(NVIDIA), licensed CC-BY-4.0. The base-model license requires attribution, which
-this notice gives. Attribution: NVIDIA Corporation, the
-"stt_fa_fastconformer_hybrid_large" model. Training data: Mozilla Common Voice
-Persian 15.0, which Mozilla makes available under CC0 (Common Voice Legal Terms, section 2).
+2. EARLIER MODEL (v1.0): BASE MODEL ATTRIBUTION
+────────────────────────────────────────────────────────────
+The v1.0 model is no longer shipped. Its base model was nvidia/stt_fa_fastconformer_hybrid_large
+(NVIDIA), licensed CC-BY-4.0. Training data: Mozilla Common Voice Persian 15.0, which Mozilla makes
+available under CC0 (Common Voice Legal Terms, section 2). Attribution is kept here because the
+v1.0 files were distributed in earlier preview builds.
 
 ────────────────────────────────────────────────────────────
 3. VOICE ACTIVITY DETECTION MODEL

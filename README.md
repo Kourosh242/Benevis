@@ -23,7 +23,7 @@
 
 > **نسخهٔ 0.0.1 (آزمایشی).** ضبط، تشخیص گفتار و درج متن پیاده‌سازی شده‌اند. موتور و تنظیمات VAD روی کامپیوتر با همان مدل امتحان شده‌اند، ولی خود برنامه **هنوز روی گوشی آزمایش نشده است**. وضعیت دقیق در [HANDOFF.md](HANDOFF.md)، مشکلات باز در [KNOWN_ISSUES.md](KNOWN_ISSUES.md) و تغییرات در [CHANGELOG.md](CHANGELOG.md) آمده است.
 >
-> ⚠️ **فقط استفادهٔ غیرتجاری:** مدل گفتار داخل APK مجوز CC BY-NC 4.0 دارد.
+> ⚠️ **تعارض مجوز مدل:** مدل گفتار (Shenava Rizeh v1.6) مجوز GPL-3.0-or-later دارد، نه Apache-2.0. تا تصمیم مالک پروژه، APK های انتشاری منتشر نمی‌شوند. جزئیات در NOTICE بخش ۱.
 
 ### ✨ ویژگی‌ها
 
@@ -124,7 +124,7 @@ entirely on the phone. The app has no `INTERNET` permission and never writes or 
 > on a phone**. See [HANDOFF.md](HANDOFF.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and
 > [CHANGELOG.md](CHANGELOG.md).
 >
-> ⚠️ **Non-commercial use only:** the speech model inside the APK is licensed CC BY-NC 4.0.
+> ⚠️ **License conflict:** the speech model (Shenava Rizeh v1.6) is GPL-3.0-or-later, not Apache-2.0. Release APKs are not published until the project owner decides. See NOTICE section 1.
 
 ### ✨ Features
 
@@ -210,7 +210,7 @@ keystores, passwords or model files.
 | UI | Android Views with XML layouts (no Compose) |
 | Build | Gradle 9.6.0, Android Gradle Plugin 9.4.0, Kotlin DSL |
 | Speech engine | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) v2.0.4 (C/C++ core built in CI with the NDK); Kotlin API used from the app |
-| Speech model | Shenava Rizeh v1.0, int8 (NeMo FastConformer CTC) |
+| Speech model | Shenava Rizeh v1.6, int8 (Zipformer2 transducer, sherpa-onnx) |
 | Inference runtime | ONNX Runtime 1.28.2 |
 | Voice activity detection | Silero VAD |
 | CI | GitHub Actions (YAML, shell) |
@@ -258,8 +258,7 @@ Main classes:
 - The speech model, third-party libraries and their attributions: [NOTICE](NOTICE) and
   [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES). The app shows them on the About screen.
 - Apache-2.0 covers only the Benevis code. The model and native libraries keep their own licenses.
-- **The speech model (Shenava Rizeh) is CC BY-NC 4.0.** The APK must not be used or
-  distributed commercially. See NOTICE, section 1.
+- **The speech model (Shenava Rizeh v1.6) is GPL-3.0-or-later, which conflicts with this Apache-2.0 project.** See NOTICE, section 1. Release APKs wait for the owner's decision.
 
 ## 🤝 Contributing and issues
 

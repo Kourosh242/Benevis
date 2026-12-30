@@ -10,8 +10,10 @@
   (not through the app). Accuracy, load time and speed on a phone are unknown.
 
 ## License
-- **The speech model is CC BY-NC 4.0 (non-commercial).** See NOTICE, section 1. A commercial
-  release needs the author's permission or another model.
+- **The speech model (Shenava Rizeh v1.6) is GPL-3.0-or-later.** The model card and the export's LICENSE file say so. This conflicts with Benevis (Apache-2.0) and with the owner's earlier statement. Undecided. See NOTICE, section 1. Release APKs must not be published until it is decided (options: keep GPL-3.0 for the whole APK, ask the author for another license, or use a different model).
+- Shenava Rizeh v1.6 `tokens.txt` has no pinned SHA-256 yet (`RIZEH_TOKENS_SHA256` in native/versions.env is empty). `scripts/fetch-models.sh` fails until it is set. The file is not LFS, so its hash must be taken from a downloaded copy.
+- Persian KenLM (optional LM): not implemented. The sherpa-onnx Kotlin API in this project has no LM config, and the v1.6 KenLM fusion exists only in the tinyasr engine (GPL-3.0). See HANDOFF.
+- Text processing (PersianText): covered by unit tests only; not checked on a phone.
 - The linked list of native dependencies (THIRD_PARTY_LICENSES B3) is not confirmed: the
   libraries are stripped. The websocketpp license was not checked.
 
