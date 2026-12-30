@@ -51,6 +51,13 @@ class PersianTextTest {
     }
 
     @Test
+    fun decimalPointsAreNotSpaced() {
+        assertEquals("۳.۵", PersianText.normalize("۳.۵"))
+        assertEquals("۳.۵", PersianText.normalize("٣.٥"))
+        assertEquals("3.5 ۱۲", PersianText.normalize("3.5 ۱۲"))
+    }
+
+    @Test
     fun runsOfSpacesCollapseAndEdgesAreTrimmed() {
         assertEquals("سلام دنیا", PersianText.normalize("   سلام    دنیا  "))
     }

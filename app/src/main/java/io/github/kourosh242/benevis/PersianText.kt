@@ -53,7 +53,8 @@ object PersianText {
         s = s.replace(Regex("[ \\t\\u00A0]+"), " ")
         s = s.replace(Regex(" +([،؛؟!.,:;?])"), "$1")
         s = s.replace(Regex("([،؛؟!?])(?=[\\p{L}])"), "$1 ")
-        s = s.replace(Regex("\\.(?=[\\u0600-\\u06FF])"), ". ")
+        // Only before a letter: "۳.۵" (decimal) and "3.5" keep their dot.
+        s = s.replace(Regex("\\.(?=[\\u0621-\\u06D3])"), ". ")
 
         return s.trim()
     }
