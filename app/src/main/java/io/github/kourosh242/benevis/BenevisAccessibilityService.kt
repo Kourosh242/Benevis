@@ -1,6 +1,8 @@
 package io.github.kourosh242.benevis
 
 import android.accessibilityservice.AccessibilityService
+import android.os.Handler
+import android.os.Looper
 import android.content.res.Configuration
 import android.content.ComponentName
 import android.content.Context
@@ -17,6 +19,8 @@ import android.view.accessibility.AccessibilityWindowInfo
 class BenevisAccessibilityService : AccessibilityService() {
 
     private var bubble: BubbleController? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val refreshRunnable = Runnable { refreshVisibility() }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -55,8 +59,19 @@ class BenevisAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (bubble == null) return
+        // Content changes arrive many times a second while typing. Check once things settle.
+        handler.removeCallbacks(refreshRunnable)
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            handler.postDelayed(refreshRunnable, CONTENT_DEBOUNCE_MS)
+        } else {
+            refreshVisibility()
+        }
+    }
+
+    /** Hide on password fields; otherwise follow keyboard visibility. */
+    private fun refreshVisibility() {
         val controller = bubble ?: return
-        // Hide on password fields; otherwise follow keyboard visibility.
         val focused = focusedInput()
         val isPassword = TextInserter.isPassword(focused)
         focused.releaseCompat()
@@ -68,6 +83,7 @@ class BenevisAccessibilityService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         bubble?.destroy()
         bubble = null
         Recognition.releaseIfIdle()
@@ -103,6 +119,8 @@ class BenevisAccessibilityService : AccessibilityService() {
     internal fun bubbleController(): BubbleController? = bubble
 
     companion object {
+        private const val CONTENT_DEBOUNCE_MS = 150L
+
         @Volatile
         var instance: BenevisAccessibilityService? = null
             private set
