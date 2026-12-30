@@ -64,7 +64,7 @@ The CI run numbers in the table below refer to earlier code.
 2. Test-insert from Diagnostics arms the bubble and inserts on tick in another app, because the Diagnostics screen itself holds focus.
 3. `isEnabled()` checks `ENABLED_ACCESSIBILITY_SERVICES` rather than a runtime flag.
 4. Sherpa Kotlin files copied as-is for now; trim later if needed.
-5. Speech engine: Shenava Rizeh v1.6 (owner's choice). The v1.6 model card and the export's LICENSE say GPL-3.0-or-later, which conflicts with the Apache-2.0 project and with the owner's earlier statement. UNRESOLVED: release APKs wait for the owner's decision (NOTICE section 1). Koochik is not shipped.
+5. Speech engine: Shenava Rizeh v1.6 (owner's choice). The v1.6 model card and the export's LICENSE say GPL-3.0-or-later. The owner decided: Benevis is licensed GPL-3.0-or-later (replacing the earlier Apache-2.0), so the model and the app match. The conflict record stays in NOTICE section 1 and KNOWN_ISSUES. Koochik is not shipped. Do not send any permission request to the model author.
 6. Gradle wrapper jar taken from the official v9.6.0 tag.
 8. Because CI logs cannot be downloaded from the development sandbox, a failing PR run posts the last 150 lines of the unit-test and lint output as a PR comment (`failure()` step). Build output only: no secrets, audio or recognized text.
 7. CI also runs on `pull_request` into `main` (in addition to push to `main` and manual dispatch). Without it a feature branch gets no build before merge. Costs Linux minutes; remove if the minute budget is tight.
@@ -125,7 +125,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 47 | APK + SHA-256 uploaded | DV — APK + SHA-256 uploaded as artifact benevis-apk-debug (3-day retention) in CI run 52553050216 |
 | 48 | APK size reported (<100 MB target) | DV — universal debug APK 93,085,017 bytes (run 52570976287; target <100 MB met, with little margin). Reported in the PR comment |
 | 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV — NOTICE and THIRD_PARTY_LICENSES rewritten with every file and origin; CI diff-checks the asset copies; ONNX Runtime full notices shipped in assets |
-| 50 | Speech model license stated in NOTICE | DV — v1.6 says GPL-3.0-or-later (model card and LICENSE file in the pinned export). Conflict with Apache-2.0 open; owner decision needed |
+| 50 | Speech model license stated in NOTICE | DV — v1.6 says GPL-3.0-or-later (model card and LICENSE file in the pinned export). Owner decided Benevis is GPL-3.0-or-later; conflict resolved, record kept in NOTICE section 1 |
 | 51 | Unit tests: text splicing, state machine, segment joining, cancel | DV — the JVM test classes listed in Stage 4 compile and pass in CI (see the run that adds them) |
 | 52 | README Persian + English (Play Protect, restricted settings, Auto Blocker) | DV — README rewritten (no CI check of text); install section points to preview releases |
 | 53 | Phone acceptance (bubble, mic, insert in apps, 10-min speech, 3 s target, airplane mode/lock/call/rotation) | ND — owner verifies on phone (not verified) |

@@ -3,16 +3,14 @@ Copyright 2026 kourosh
 
 This product includes software developed by the parties listed below.
 Benevis itself (the source code in this repository) is licensed under the
-Apache License, Version 2.0; see the file LICENSE.
+GNU General Public License, version 3 or later (GPL-3.0-or-later); see the file LICENSE.
 
-IMPORTANT: The Apache-2.0 license covers the Benevis source code. Speech model
-files are not Benevis code: each keeps the license of its author, listed below.
-Section 1 is an UNRESOLVED LICENSE CONFLICT for the speech model; read it before
-distributing any APK. Third-party components keep their own licenses, listed in
-THIRD_PARTY_LICENSES.
+Each third-party component keeps its own license, listed below and in
+THIRD_PARTY_LICENSES. Section 1 explains the speech model's license and why the
+app is GPL-3.0-or-later.
 
 ────────────────────────────────────────────────────────────
-1. SPEECH MODEL: Shenava Rizeh v1.6, GPL-3.0-or-later (CONFLICT, UNRESOLVED)
+1. SPEECH MODEL: Shenava Rizeh v1.6, GPL-3.0-or-later
 
 Model: Shenava-Rizeh-v1.6 (Zipformer2 transducer, int8), sherpa-onnx export
 Reza2kn/Shenava-Rizeh-v1.6-sherpa-onnx at revision e0041d673d4b2e240401e222fa74a4a2dabbe1d4.
@@ -24,19 +22,22 @@ License stated by the sources:
 - The model card (Reza2kn/Shenava-Rizeh-v1.6): "GPL-3.0-or-later, like the tinyasr engine and
   models it derives from."
 - The sherpa-onnx export ships the full GNU GPL version 3 text as its LICENSE file.
-- The project owner had stated that the speech model is Apache-2.0. That statement does not match
-  the v1.6 sources above. Earlier sources for v1.0 said CC BY-NC 4.0 (see THIRD_PARTY_LICENSES A1
-  and KNOWN_ISSUES).
+- An earlier statement by the project owner said the model is Apache-2.0. The sources above do
+  not say that. Earlier sources for v1.0 said CC BY-NC 4.0 (see THIRD_PARTY_LICENSES A1-old).
 
-Consequence: an APK that contains these model files is distributed under GPL-3.0-or-later
-terms for the model. GPL-3.0 requires that the corresponding source be available and that the
-whole work under those files keeps GPL-3.0-or-later terms. This conflicts with Benevis being
-Apache-2.0 and must be decided by the owner before any release APK is published. Until then,
-release APKs must not be published as a public download.
+Decision: the project owner chose to license Benevis under GPL-3.0-or-later, so that the APK,
+which contains this model, is distributed under the same license. The model's license and
+Benevis's license therefore match. Benevis's own Apache-2.0 source (sherpa-onnx, Gradle wrapper,
+AndroidX, Material) combines into a GPL-3.0 work, which the Free Software Foundation allows
+(https://www.gnu.org/licenses/license-list).
+
+Obligations that follow: the Benevis source must stay available with each binary release, and
+the license text must ship with the APK (done: LICENSE, and the assets copy).
 
 Other sources of this model:
 - Training data: primarily YODAS v3 (CC BY 3.0), per the model card.
-- Poetry audio: Ganjoor recitations (license not stated in the model card; unchecked).
+- Poetry audio: Ganjoor recitations (license not stated in the model card; not yet checked).
+  Open item before a public release: see KNOWN_ISSUES.
 - Architecture: Zipformer2 from k2-fsa/icefall (Apache-2.0).
 
 ────────────────────────────────────────────────────────────

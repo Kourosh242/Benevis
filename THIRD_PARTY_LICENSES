@@ -14,9 +14,8 @@ A1. Shenava-Rizeh-v1.6 (sherpa-onnx export, Reza2kn/Shenava-Rizeh-v1.6-sherpa-on
              joiner b5d9666767861168751c69bce154f4f345f221bc8b34d80100ff0d10ade2ad8b;
              tokens.txt: NOT PINNED (fetch-models.sh refuses to run until it is).
     Author: Reza2kn (رضا سیار). Base model and engine: dkaraush/tinyasr.
-    License: GPL-3.0-or-later (model card and the LICENSE file in the export). CONFLICT with
-             the Apache-2.0 license of Benevis and with the owner's earlier statement; see
-             NOTICE section 1 and KNOWN_ISSUES. Undecided.
+    License: GPL-3.0-or-later (model card and the LICENSE file in the export). Benevis is
+             GPL-3.0-or-later too; see NOTICE section 1.
     Source: https://huggingface.co/Reza2kn/Shenava-Rizeh-v1.6-sherpa-onnx
     Use: APK (app/src/main/assets/models/rizeh/, downloaded by scripts/fetch-models.sh)
 
@@ -96,7 +95,7 @@ D3. GitHub Actions used by CI (actions/checkout, setup-java, upload-artifact, gr
 
 E. PROJECT ASSETS
 ------------------
-E1. Launcher icon vector, layouts, strings — written for Benevis, Apache-2.0.
+E1. Launcher icon, layouts, strings — written for Benevis, GPL-3.0-or-later.
 E2. Android system drawables (ic_btn_speak_now, ic_menu_send, ic_menu_close_clear_cancel) — from the
     Android platform (AOSP), not redistributed.
 

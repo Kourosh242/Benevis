@@ -107,7 +107,7 @@
     <string name="settings_threads_note">More is faster and uses more power</string>
     <string name="settings_idle_note">The model leaves memory after this idle time</string>
     <string name="diagnostics_insert_hint">Then open a text field in any app and tap the tick on the bubble</string>
-    <string name="about_model_license">The speech model (Shenava Rizeh v1.6) is GPL-3.0-or-later, which conflicts with this Apache-2.0 app. The owner has not decided yet (see NOTICE section 1).</string>
+    <string name="about_model_license">The speech model (Shenava Rizeh v1.6) is GPL-3.0-or-later. Benevis is released under the same license (see NOTICE section 1).</string>
     <string name="history_title">History</string>
     <string name="history_empty">Nothing dictated yet</string>
     <string name="history_all">See all and manage</string>
