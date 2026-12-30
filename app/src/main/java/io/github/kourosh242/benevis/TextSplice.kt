@@ -23,9 +23,17 @@ object TextSplice {
         val end = selEnd.coerceIn(start, existing.length)
         val before = existing.substring(0, start)
         val after = existing.substring(end)
-        val lead = if (before.isNotEmpty() && !before.last().isWhitespace()) " " else ""
-        val trail = if (after.isNotEmpty() && after.first().isLetterOrDigit()) " " else ""
-        val text = before + lead + insertion + trail + after
+        val lead = leading(before)
+        val text = before + pad(before, after, insertion) + after
         return Result(text, before.length + lead.length + insertion.length)
     }
+
+    /** [insertion] with the spaces needed to separate it from its neighbours. */
+    fun pad(before: CharSequence, after: CharSequence, insertion: String): String {
+        val trail = if (after.isNotEmpty() && after.first().isLetterOrDigit()) " " else ""
+        return leading(before) + insertion + trail
+    }
+
+    private fun leading(before: CharSequence): String =
+        if (before.isNotEmpty() && !before.last().isWhitespace()) " " else ""
 }

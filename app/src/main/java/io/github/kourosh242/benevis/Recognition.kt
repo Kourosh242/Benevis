@@ -71,6 +71,7 @@ object Recognition {
 
     /** Releases the model if no dictation holds it. Called on memory pressure. */
     fun releaseIfIdle() {
-        holder?.releaseIfIdle()
+        // Off the main thread: the holder lock is held for seconds while a model loads.
+        background { holder?.releaseIfIdle() }
     }
 }

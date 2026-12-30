@@ -10,7 +10,9 @@ on:
   workflow_call:
 
 concurrency:
-  group: android-${{ github.ref }}
+  # github.workflow is the caller's name in a reusable call, so a push build and
+  # the preview release do not cancel each other.
+  group: android-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -31,9 +33,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - name: Make scripts executable
+        run: chmod +x gradlew scripts/*.sh
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: "17"
@@ -45,7 +52,7 @@ jobs:
 
       - name: Cache native outputs
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: native-out/${{ matrix.abi }}
           key: sherpa-native-v2.0.4-ndk${{ env.ANDROID_NDK_VERSION }}-${{ matrix.abi }}-tts-off-${{ hashFiles('scripts/build-native.sh', 'native/versions.env') }}
@@ -59,7 +66,7 @@ jobs:
       - name: Check native libraries (espeak absence, 16 KB alignment)
         run: scripts/check-native.sh "native-out/${{ matrix.abi }}" "${{ matrix.abi }}"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: native-${{ matrix.abi }}
           path: native-out/${{ matrix.abi }}/*
@@ -73,9 +80,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - name: Make scripts executable
+        run: chmod +x gradlew scripts/*.sh
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: "17"
@@ -88,10 +100,10 @@ jobs:
             "build-tools;${ANDROID_BUILD_TOOLS}" \
             "ndk;${ANDROID_NDK_VERSION}"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
 
       - name: Download native libraries
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: native-*
           path: native-download
@@ -106,7 +118,7 @@ jobs:
           find app/src/main/jniLibs -name '*.so' -exec ls -l {} +
 
       - name: Restore model cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: build/model-cache
           key: models-${{ hashFiles('native/versions.env') }}
@@ -121,18 +133,15 @@ jobs:
           KS_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
           KS_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           KS_KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          EVENT: ${{ github.event_name }}
         run: |
-          # Secret values are never printed. Only the mode is reported.
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ] && [ -n "$KS_KEY_PASS" ]; then
+          # Secret values are never printed. Pull requests are never signed, so code
+          # under review cannot reach the key.
+          if [ "$EVENT" != "pull_request" ] && [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ] && [ -n "$KS_KEY_PASS" ]; then
             echo "mode=release" >> "$GITHUB_OUTPUT"
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "SIGNING_STORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
-            echo "SIGNING_KEY_ALIAS=$KS_ALIAS" >> "$GITHUB_ENV"
-            echo "SIGNING_KEY_PASSWORD=$KS_KEY_PASS" >> "$GITHUB_ENV"
           else
             echo "mode=debug" >> "$GITHUB_OUTPUT"
-            echo "::warning::Signing secrets missing. Building a DEBUG-signed APK."
+            echo "::warning::Not signing. Building a DEBUG-signed APK."
           fi
 
       - name: Unit tests and lint
@@ -163,15 +172,20 @@ jobs:
 
       - name: Build release APK (signed when secrets exist)
         if: steps.signing.outputs.mode == 'release'
-        run: ./gradlew --no-daemon assembleRelease
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_FILE: ${{ runner.temp }}/release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$SIGNING_STORE_FILE"
+          trap 'rm -f "$SIGNING_STORE_FILE"' EXIT
+          ./gradlew --no-daemon assembleRelease
 
       - name: Build debug APK (labeled)
         if: steps.signing.outputs.mode == 'debug'
         run: ./gradlew --no-daemon assembleDebug
-
-      - name: Remove signing material
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Check merged manifest has no INTERNET permission
         run: |
@@ -292,7 +306,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: gh pr comment "$PR_NUMBER" --body-file apk-report.md || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: benevis-apk-${{ steps.signing.outputs.mode }}
           path: dist/*

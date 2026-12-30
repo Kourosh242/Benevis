@@ -30,3 +30,10 @@ interface SegmentDetector {
 }
 
 const val SAMPLE_RATE_HZ = 16000
+
+/** Calls [block] with consecutive pieces of at most [window] samples, losing none. */
+fun forEachWindow(samples: FloatArray, window: Int, block: (FloatArray) -> Unit) {
+    for (from in samples.indices step window) {
+        block(samples.copyOfRange(from, minOf(from + window, samples.size)))
+    }
+}

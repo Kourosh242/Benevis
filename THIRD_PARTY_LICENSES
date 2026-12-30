@@ -9,8 +9,8 @@ A. SPEECH MODELS (shipped as assets)
 A1. sherpa-onnx-nemo-ctc-fa-shenava-rizeh-v1.0-non-streaming-int8-2026-06-26
     Files used: model.int8.onnx, tokens.txt (other archive files are not used)
     Author: Reza2kn. SHA-256 of the archive: 649184fb68e12cfba7146d3ce98d14225771bcbaa54c25df20b23f22c93b3391
-    License: Apache-2.0 per the project owner. CONFLICT with a third-party report of
-    CC BY-NC 4.0. Still open; see NOTICE section 1.
+    License: CC BY-NC 4.0 (stated by the model card inside the archive). Non-commercial
+    use only; see NOTICE section 1.
     Source: https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
     Use: APK (app/src/main/assets/models/rizeh/, copied from the archive by scripts/fetch-models.sh)
 
@@ -58,11 +58,15 @@ B3. Libraries that sherpa-onnx's CMake fetches. Which of them are linked into th
     | asio | asio-1-24-0 | Boost Software License 1.0 (checked) | Only for sherpa's websocket server; expected unused in the JNI library. Confirm from the CI build (linked libraries). |
     | websocketpp | (version not checked) | expected BSD-3-Clause, NOT checked | same as asio. Confirm from the CI build. |
 
-B4. Android NDK libc++ (not shipped as a separate file)
-    CI run 52570976287 listed the APK contents: only libonnxruntime.so and libsherpa-onnx-jni.so
-    for each ABI. No libc++_shared.so is shipped. Static linkage of the C++ runtime into those libraries
-    is NOT ruled out (the shipped libraries are stripped). If it is confirmed, the NDK libc++ notice
-    (Apache-2.0 with LLVM exception) must be added here.
+B4. Android NDK libc++ (LLVM) — Apache-2.0 with LLVM exception
+    The upstream build scripts leave ANDROID_STL unset, so the NDK default (static
+    libc++) is linked into the native libraries. No libc++_shared.so is shipped.
+    Source: https://github.com/llvm/llvm-project (libcxx/LICENSE.TXT)
+
+A4. Vazirmatn v33.003 (Regular, Medium), the interface font
+    License: SIL Open Font License 1.1 (licenses/vazirmatn/OFL.txt). Unmodified.
+    Source: https://github.com/rastikerdar/vazirmatn
+    Use: APK (app/src/main/res/font/)
 
 C. ANDROID LIBRARIES (Gradle, compiled into the APK)
 ----------------------------------------------------
@@ -71,7 +75,6 @@ C2. androidx.appcompat:appcompat 1.7.1 — Apache-2.0 — APK
 C3. com.google.android.material:material 1.13.0 — Apache-2.0 — APK
 C4. Kotlin standard library (AGP built-in Kotlin) — Apache-2.0 (checked, JetBrains/kotlin LICENSE) — APK
 C5. junit:junit 4.13.2 — EPL-1.0 — Test
-C6. androidx.test:ext-junit 1.3.0, androidx.test.espresso:espresso-core 3.7.0 — Apache-2.0 — Test
 
 D. BUILD TOOLS (not shipped)
 ----------------------------
@@ -88,3 +91,100 @@ E2. Android system drawables (ic_btn_speak_now, ic_menu_send, ic_menu_close_clea
 F. CODE NOT USED
 -----------------
 Lame-Marine/aoide (Apache-2.0): not used. ampl0/goftar (GPL-3.0): not used; must not be used.
+
+
+===== Vazirmatn license =====
+
+Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.

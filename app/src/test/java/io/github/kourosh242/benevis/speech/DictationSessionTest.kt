@@ -4,6 +4,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -212,5 +213,14 @@ class DictationSessionTest {
         assertEquals(1 + 2 * 4800, out.size)
         assertEquals(1f, out[4800], 0f)
         assertEquals(0f, out[0], 0f)
+    }
+
+    @Test
+    fun hasSpeechTurnsTrueWithTheFirstSegment() {
+        val session = DictationSession(FakeSegmenter(), decoder = { "x" }, onDone = {})
+        assertFalse(session.hasSpeech)
+        session.feed(chunk(0))
+        assertTrue(session.hasSpeech)
+        session.cancel()
     }
 }

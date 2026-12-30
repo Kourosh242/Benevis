@@ -28,7 +28,17 @@ class BenevisAccessibilityService : AccessibilityService() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        bubble?.onScreenChanged()
+        val current = bubble ?: return
+        val night = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (night != current.nightMode && !current.busy) {
+            // Colors are resolved at inflation: rebuild for the new light or dark theme.
+            current.destroy()
+            bubble = BubbleController(this).also {
+                it.onWindowsChanged(keyboardOpen(), TextInserter.isPassword(focusedInput()))
+            }
+        } else {
+            current.onScreenChanged()
+        }
     }
 
     override fun onLowMemory() {
@@ -38,13 +48,14 @@ class BenevisAccessibilityService : AccessibilityService() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= TRIM_MEMORY_RUNNING_LOW) Recognition.releaseIfIdle()
+        // UI_HIDDEN only means an app screen closed; it is not memory pressure.
+        if (level >= TRIM_MEMORY_RUNNING_LOW && level != TRIM_MEMORY_UI_HIDDEN) Recognition.releaseIfIdle()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val controller = bubble ?: return
         // Hide on password fields; otherwise follow keyboard visibility.
-        val focused = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        val focused = focusedInput()
         val isPassword = TextInserter.isPassword(focused)
         controller.onWindowsChanged(keyboardOpen(), isPassword)
     }
@@ -66,9 +77,13 @@ class BenevisAccessibilityService : AccessibilityService() {
     fun keyboardOpen(): Boolean =
         windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
 
-    /** The focused editable node in the active window, if any. */
+    /**
+     * The node with input focus, searched in all windows: after the bubble is touched
+     * the "active" window is not necessarily the app being typed into.
+     */
     fun focusedInput(): AccessibilityNodeInfo? =
-        rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            ?: rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
 
     internal fun bubbleController(): BubbleController? = bubble
 

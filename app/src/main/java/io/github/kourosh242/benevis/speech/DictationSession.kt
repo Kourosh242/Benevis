@@ -40,6 +40,9 @@ class DictationSession(
     /** Number of segments not yet decoded (for diagnostics and tests). */
     val pendingSegments: Int get() = synchronized(lock) { pending }
 
+    /** True once at least one speech segment has been found. */
+    val hasSpeech: Boolean get() = synchronized(lock) { parts.isNotEmpty() }
+
     fun feed(samples: FloatArray) {
         synchronized(feedLock) {
             if (synchronized(lock) { cancelled || finishing }) return

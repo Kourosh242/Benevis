@@ -34,7 +34,7 @@ object MicLevelTester {
         recorder?.stop()
         recorder = null
         if (pathBActive) {
-            appContext?.let { MicForegroundService.stop(it) }
+            appContext?.let { MicForegroundService.stopLevelTest(it) }
             pathBActive = false
         }
     }

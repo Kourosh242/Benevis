@@ -1,31 +1,42 @@
 package io.github.kourosh242.benevis
 
+import android.Manifest
 import android.app.ActivityManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Button
-import android.widget.EditText
-import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 /**
  * Diagnostics screen. Must work WITHOUT loading the speech model:
  * device/ABI/RAM info, bubble test, microphone level (paths A and B),
  * fixed-sentence insertion, and the event log.
  */
-class DiagnosticsActivity : AppCompatActivity() {
+class DiagnosticsActivity : BaseActivity() {
 
-    private lateinit var logView: EditText
-    private lateinit var micLevelBar: ProgressBar
+    override val headerTitle = R.string.diagnostics_title
+
+    private lateinit var logView: TextView
+    private lateinit var micInk: InkStrokeView
 
     override fun onResume() {
         super.onResume()
         showModelTimes()
+        refreshLog()
+    }
+
+    override fun onStop() {
+        // The level test must never keep the microphone open in the background.
+        MicLevelTester.stop()
+        micInk.clear()
+        super.onStop()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,13 +44,20 @@ class DiagnosticsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_diagnostics)
 
         logView = findViewById(R.id.logView)
-        micLevelBar = findViewById(R.id.micLevelBar)
+        micInk = findViewById(R.id.micInk)
+        // The log scrolls inside the scrolling page.
+        logView.setOnTouchListener { v, _ ->
+            v.parent.requestDisallowInterceptTouchEvent(true)
+            false
+        }
 
         showDeviceInfo()
 
         findViewById<Button>(R.id.testBubbleButton).setOnClickListener {
             EventLog.add("diagnostics: bubble test requested")
-            BenevisAccessibilityService.requestBubbleTest(this)
+            if (!BenevisAccessibilityService.requestBubbleTest(this)) {
+                Toast.makeText(this, R.string.main_status_off, Toast.LENGTH_SHORT).show()
+            }
             refreshLog()
         }
 
@@ -106,13 +124,24 @@ class DiagnosticsActivity : AppCompatActivity() {
     private fun startMicLevelTest(pathB: Boolean) {
         // The actual capture runs in MicLevelTester; here we just start it and
         // poll the level. Kept model-free on purpose.
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 3001)
+            return
+        }
         MicLevelTester.start(this, pathB) { level ->
-            runOnUiThread { micLevelBar.progress = (level * 100).toInt() }
+            runOnUiThread { micInk.push(level) }
         }
         refreshLog()
     }
 
     private fun refreshLog() {
-        logView.setText(EventLog.snapshot())
+        logView.text = EventLog.snapshot()
+        // Newest entries are at the end.
+        logView.post {
+            val layout = logView.layout ?: return@post
+            logView.scrollTo(0, (layout.height - logView.height).coerceAtLeast(0))
+        }
     }
 }

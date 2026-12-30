@@ -11,20 +11,20 @@
     <string name="main_settings">تنظیمات</string>
     <string name="main_diagnostics">عیب‌یابی</string>
     <string name="main_about">درباره</string>
-    <string name="main_status_off">سرویس دسترسی خاموش است. برای فعال‌سازی، راه‌اندازی را انجام دهید.</string>
-    <string name="main_status_on">سرویس دسترسی فعال است.</string>
+    <string name="main_status_off">سرویس بنویس خاموش است</string>
+    <string name="main_status_on">بنویس آمادهٔ نوشتن است</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">راه‌اندازی بنویس</string>
-    <string name="onboarding_step1_title">۱. اجازهٔ میکروفون</string>
+    <string name="onboarding_step1_title">اجازهٔ میکروفون</string>
     <string name="onboarding_step1_body">بنویس برای شنیدن صدای شما به میکروفون نیاز دارد. صدا فقط روی گوشی پردازش می‌شود و هرگز ذخیره یا ارسال نمی‌شود.</string>
     <string name="onboarding_step1_button">درخواست اجازهٔ میکروفون</string>
-    <string name="onboarding_step2_title">۲. فعال‌سازی سرویس دسترسی</string>
+    <string name="onboarding_step2_title">روشن کردن سرویس دسترسی</string>
     <string name="onboarding_step2_body">برای نمایش حباب شناور کنار صفحه‌کلید، سرویس دسترسی بنویس را فعال کنید. این سرویس فقط برای نمایش حباب و درج متن استفاده می‌شود.</string>
     <string name="onboarding_step2_button">باز کردن تنظیمات دسترسی</string>
-    <string name="onboarding_step3_title">۳. اجازهٔ تنظیمات محدود (اندروید ۱۳ به بعد)</string>
+    <string name="onboarding_step3_title">تنظیمات محدود</string>
     <string name="onboarding_step3_body">در اندروید ۱۳ به بعد، برای فعال‌سازی سرویس دسترسی از خارج فروشگاه پلی باید گزینهٔ «اجازهٔ تنظیمات محدود» را برای بنویس فعال کنید: تنظیمات ← برنامه‌ها ← بنویس ← منوی سه‌نقطه ← اجازهٔ تنظیمات محدود.</string>
-    <string name="onboarding_step4_title">۴. تنظیمات باتری سامسونگ</string>
+    <string name="onboarding_step4_title">باتری سامسونگ</string>
     <string name="onboarding_step4_body">برای اینکه سامسونگ بنویس را در پس‌زمینه نبندد: تنظیمات ← باتری ← محدودیت‌های مصرف پس‌زمینه ← برنامه‌های همیشه فعال ← بنویس را اضافه کنید.</string>
     <string name="onboarding_done">تمام شد</string>
     <string name="onboarding_granted">انجام شد</string>
@@ -37,9 +37,6 @@
     <string name="settings_recording_path_b">مسیر ب: سرویس پیش‌زمینهٔ میکروفون</string>
     <string name="settings_threads">تعداد رشته‌های پردازش</string>
     <string name="settings_idle_timeout">مهلت آزاد شدن مدل (ثانیه)</string>
-    <string name="settings_language">زبان</string>
-    <string name="settings_language_fa">فارسی</string>
-    <string name="settings_language_en">English</string>
 
     <!-- Diagnostics -->
     <string name="diagnostics_title">عیب‌یابی</string>
@@ -62,14 +59,13 @@
     <!-- About -->
     <string name="about_title">دربارهٔ بنویس</string>
     <string name="about_version">نسخه</string>
-    <string name="about_licenses">مجوزها</string>
     <string name="about_third_party">مجوزهای شخص ثالث</string>
     <string name="about_notice">اطلاعیه</string>
 
     <!-- Bubble -->
     <string name="bubble_tap_to_speak">برای صحبت کردن لمس کنید</string>
     <string name="bubble_recording">در حال ضبط… برای درج، تیک را بزنید</string>
-    <string name="bubble_processing">در حال پردازش…</string>
+    <string name="bubble_processing">در حال نوشتن…</string>
     <string name="bubble_error_silent">صدایی شنیده نشد. دوباره تلاش کنید.</string>
     <string name="bubble_error_mic">میکروفون در دسترس نیست.</string>
     <string name="bubble_error_model">مدل گفتار بارگذاری نشد.</string>
@@ -81,17 +77,14 @@
     <string name="bubble_cancel">لغو</string>
 
     <!-- Insertion -->
-    <string name="insert_clipboard_message">متن تشخیص‌داده‌شده در حافظه کپی شد. آن را در محل مورد نظر بچسبانید.</string>
     <string name="insert_failed">درج متن ممکن نشد.</string>
 
     <!-- Foreground service notification -->
     <string name="mic_service_channel">ضبط صدا</string>
-    <string name="mic_service_notification">بنویس در حال ضبط صداست…</string>
+    <string name="mic_service_notification">بنویس آمادهٔ ضبط است</string>
 
     <!-- Misc -->
-    <string name="ok">تأیید</string>
     <string name="cancel">لغو</string>
-    <string name="retry">تلاش دوباره</string>
     <!-- Stage 3 -->
     <string name="bubble_loading">در حال آماده‌سازی مدل…</string>
     <string name="bubble_error_path_b">مسیر ب روشن نیست. ابتدا در تنظیمات مسیر ب را انتخاب کنید.</string>
@@ -100,6 +93,29 @@
     <string name="insert_focus_moved">فیلد متنی تغییر کرد؛ متن در حافظه کپی شد.</string>
     <string name="onboarding_step3_button">باز کردن تنظیمات برنامه</string>
     <string name="onboarding_step4_button">باز کردن تنظیمات باتری</string>
-    <string name="settings_path_b_permission">برای مسیر ب اجازهٔ میکروفون و اعلان لازم است. پس از اعطا، مسیر ب را دوباره انتخاب کنید.</string>
+    <string name="settings_path_b_permission">برای مسیر ب اجازهٔ میکروفون لازم است. پس از اعطا، مسیر ب را دوباره انتخاب کنید.</string>
     <string name="diagnostics_ms">%1$d میلی‌ثانیه</string>
+    <string name="back">بازگشت</string>
+    <string name="main_hero_caption">بگویید؛ همان‌جا که هستید نوشته می‌شود</string>
+    <string name="main_practice">دفتر تمرین</string>
+    <string name="main_practice_hint">اینجا بزنید، بعد دکمهٔ میکروفون کنار کیبورد را امتحان کنید</string>
+    <string name="main_setup_row">راهنمای راه‌اندازی</string>
+    <string name="onboarding_optional">در صورت نیاز</string>
+    <string name="onboarding_progress">%1$s از %2$s گام اصلی انجام شده</string>
+    <string name="settings_path_a_note">پیشنهادی؛ میکروفون فقط هنگام دیکته باز می‌شود</string>
+    <string name="settings_path_b_note">اگر مسیر الف صدا نمی‌گیرد؛ یک اعلان ثابت دارد</string>
+    <string name="settings_threads_note">بیشتر، سریع‌تر و پرمصرف‌تر</string>
+    <string name="settings_idle_note">بعد از این مدت بی‌کاری، مدل از حافظه آزاد می‌شود</string>
+    <string name="diagnostics_insert_hint">بعد از زدن دکمه، کادر متنی یک برنامه را باز کنید و تیک حباب را بزنید</string>
+    <string name="about_model_license">مدل گفتار این نسخه فقط برای استفادهٔ غیرتجاری است (CC BY-NC 4.0)</string>
+    <string name="history_title">تاریخچه</string>
+    <string name="history_empty">هنوز چیزی نگفته‌اید</string>
+    <string name="history_all">دیدن همه و مدیریت</string>
+    <string name="history_copy">کپی متن</string>
+    <string name="history_copied">کپی شد</string>
+    <string name="history_delete">حذف</string>
+    <string name="history_clear">پاک کردن همه</string>
+    <string name="history_clear_confirm">همهٔ تاریخچه پاک شود؟</string>
+    <string name="history_save">ذخیرهٔ متن‌های دیکته‌شده</string>
+    <string name="history_privacy">فقط روی همین گوشی می‌ماند، پشتیبان‌گیری ابری نمی‌شود و حداکثر ۱۰۰ مورد آخر نگه داشته می‌شود</string>
 </resources>

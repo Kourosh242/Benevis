@@ -1,6 +1,8 @@
 package io.github.kourosh242.benevis
 
+import android.annotation.SuppressLint
 import android.app.Notification
+import android.app.PendingIntent
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -12,11 +14,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 
-/**
- * Path B: foreground microphone service. Must be started while the app is
- * visible (Android 14+ forbids starting microphone FGS from the background).
- * Stage 1 uses it only for the Diagnostics microphone-level probe.
- */
 /** Receives audio from the foreground service while a dictation is active. */
 interface AudioSink {
     fun onSamples(samples: FloatArray)
@@ -24,6 +21,12 @@ interface AudioSink {
     fun onBlocked()
 }
 
+/**
+ * Path B: foreground microphone service. Must be started while the app is visible
+ * (Android 14+ forbids starting a microphone service from the background). The
+ * service stays up, but the microphone is open only while a dictation or the
+ * Diagnostics level test is attached.
+ */
 class MicForegroundService : Service() {
 
     private var recorder: AudioRecorder? = null
@@ -33,7 +36,12 @@ class MicForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         ensureChannel()
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setSmallIcon(R.drawable.ic_mic)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
             .setContentTitle(getString(R.string.mic_service_notification))
             .setOngoing(true)
             .build()
@@ -43,33 +51,49 @@ class MicForegroundService : Service() {
             notification,
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
         )
-        if (recorder == null) {
-            val rec = AudioRecorder()
-            rec.onLevel = { level ->
-                levelListener?.invoke(level)
-                sink?.onLevel(level)
-            }
-            rec.onSamples = { samples -> sink?.onSamples(samples) }
-            rec.onAllZero = { sink?.onBlocked() }
-            try {
-                rec.start()
-                recorder = rec
-                isRunning = true
-            } catch (e: Exception) {
-                EventLog.add("mic service: path B failed to start capture")
-                stopSelf()
-            }
-        }
+        instance = this
+        isRunning = true
+        updateCapture()
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
-        recorder?.stop()
-        recorder = null
+        // A dictation still attached must not keep waiting for audio.
+        sink?.onBlocked()
+        stopCapture()
+        instance = null
         isRunning = false
         sink = null
-        levelListener = null
         super.onDestroy()
+    }
+
+    /** Opens the microphone if something listens, closes it otherwise. Main thread. */
+    private fun updateCapture(): Boolean {
+        if (sink == null && levelListener == null) {
+            stopCapture()
+            return true
+        }
+        if (recorder != null) return true
+        val rec = AudioRecorder()
+        rec.onLevel = { level ->
+            levelListener?.invoke(level)
+            sink?.onLevel(level)
+        }
+        rec.onSamples = { samples -> sink?.onSamples(samples) }
+        rec.onAllZero = { sink?.onBlocked() }
+        return try {
+            rec.start()
+            recorder = rec
+            true
+        } catch (e: Exception) {
+            EventLog.add("mic service: path B failed to start capture")
+            false
+        }
+    }
+
+    private fun stopCapture() {
+        recorder?.stop()
+        recorder = null
     }
 
     private fun ensureChannel() {
@@ -95,13 +119,27 @@ class MicForegroundService : Service() {
         @Volatile
         private var sink: AudioSink? = null
 
-        /** True while the foreground service is capturing. */
+        @SuppressLint("StaticFieldLeak") // cleared in onDestroy
+        private var instance: MicForegroundService? = null
+
+        /** True while the foreground service is up (not necessarily capturing). */
         @Volatile
         var isRunning: Boolean = false
 
-        /** Receives the service audio while a dictation is active. Called on the capture thread. */
-        fun attachSink(newSink: AudioSink?) {
+        /**
+         * Receives the service audio while a dictation is active (called on the capture
+         * thread). Pass null to detach. Returns false if capture could not start.
+         */
+        fun attachSink(newSink: AudioSink?): Boolean {
+            val service = instance
+            if (newSink == null) {
+                // Stop first so the last chunk still reaches the old sink.
+                if (levelListener == null) service?.stopCapture()
+                sink = null
+                return true
+            }
             sink = newSink
+            return service?.updateCapture() ?: false
         }
 
         fun startForLevelTest(context: Context, onLevel: (Float) -> Unit) {
@@ -113,9 +151,14 @@ class MicForegroundService : Service() {
             EventLog.add("mic service: start requested")
         }
 
-        fun stop(context: Context) {
+        /** Ends the level test. The service stays up if path B is selected for dictation. */
+        fun stopLevelTest(context: Context) {
             levelListener = null
-            context.stopService(Intent(context, MicForegroundService::class.java))
+            if (Settings(context).recordingPath == 1) {
+                instance?.updateCapture()
+            } else {
+                context.stopService(Intent(context, MicForegroundService::class.java))
+            }
         }
     }
 }
