@@ -3,32 +3,35 @@ package io.github.kourosh242.benevis.speech
 import android.content.res.AssetManager
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
-import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
+import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
+import io.github.kourosh242.benevis.PersianText
 
 /**
- * Shenava Rizeh v1.0 (NeMo FastConformer CTC, int8) through sherpa-onnx, with Silero VAD.
- * The model files are read from the APK assets; nothing is copied to storage.
+ * Shenava Rizeh v1.6 (Zipformer2 transducer, int8) through sherpa-onnx, with Silero VAD.
+ * Files are read from the APK assets; nothing is copied to storage.
  *
- * Rizeh uses no per-feature normalization (normalize_type is empty), so none is set here.
+ * The Persian language is built into the encoder, so no language setting is passed.
+ * Decoding is modified beam search (4 paths), as in the upstream sherpa-onnx example.
+ * The decoded text passes through [PersianText] before it is returned.
  */
 class SherpaRizehEngine private constructor(
     private val assets: AssetManager,
     private val recognizer: OfflineRecognizer,
 ) : SpeechEngine {
 
-    override val name: String = "shenava-rizeh-v1.0-int8"
+    override val name: String = "shenava-rizeh-v1.6-int8"
 
     override fun decode(samples: FloatArray): String {
         val stream = recognizer.createStream()
         try {
             stream.acceptWaveform(samples, SAMPLE_RATE_HZ)
             recognizer.decode(stream)
-            return recognizer.getResult(stream).text.trim()
+            return PersianText.normalize(recognizer.getResult(stream).text)
         } finally {
             stream.release()
         }
@@ -49,13 +52,18 @@ class SherpaRizehEngine private constructor(
             val config = OfflineRecognizerConfig(
                 featConfig = FeatureConfig(sampleRate = SAMPLE_RATE_HZ, featureDim = 80, dither = 0f),
                 modelConfig = OfflineModelConfig(
-                    nemo = OfflineNemoEncDecCtcModelConfig(model = "$MODEL_DIR/model.int8.onnx"),
+                    transducer = OfflineTransducerModelConfig(
+                        encoder = "$MODEL_DIR/encoder.int8.onnx",
+                        decoder = "$MODEL_DIR/decoder.int8.onnx",
+                        joiner = "$MODEL_DIR/joiner.int8.onnx",
+                    ),
                     tokens = "$MODEL_DIR/tokens.txt",
                     numThreads = threads,
                     debug = false,
                     provider = "cpu",
                 ),
-                decodingMethod = "greedy_search",
+                decodingMethod = "modified_beam_search",
+                maxActivePaths = 4,
             )
             return SherpaRizehEngine(assets, OfflineRecognizer(assets, config))
         }
@@ -70,7 +78,7 @@ class SherpaRizehEngine private constructor(
                 threshold = 0.5f,
                 minSilenceDuration = 0.5f,
                 minSpeechDuration = 0.25f,
-                windowSize = VAD_WINDOW,
+                windowSize = 512,
                 maxSpeechDuration = 12f,
             ),
             sampleRate = SAMPLE_RATE_HZ,
@@ -81,12 +89,9 @@ class SherpaRizehEngine private constructor(
     }
 }
 
-private const val VAD_WINDOW = 512
-
 private class SherpaSegmenter(private val vad: Vad) : SegmentDetector {
     override fun accept(samples: FloatArray): List<FloatArray> {
-        // sherpa-onnx merges the decision of all windows in one call, so feed one at a time.
-        forEachWindow(samples, VAD_WINDOW) { vad.acceptWaveform(it) }
+        vad.acceptWaveform(samples)
         return drain()
     }
 
