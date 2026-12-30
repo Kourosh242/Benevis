@@ -91,9 +91,14 @@ class MicForegroundService : Service() {
         }
     }
 
-    private fun stopCapture() {
-        recorder?.stop()
+    private fun stopCapture(onStopped: (() -> Unit)? = null) {
+        val rec = recorder
         recorder = null
+        if (rec == null) {
+            onStopped?.invoke()
+        } else {
+            rec.stop(onStopped)
+        }
     }
 
     private fun ensureChannel() {
@@ -130,12 +135,20 @@ class MicForegroundService : Service() {
          * Receives the service audio while a dictation is active (called on the capture
          * thread). Pass null to detach. Returns false if capture could not start.
          */
-        fun attachSink(newSink: AudioSink?): Boolean {
+        fun attachSink(newSink: AudioSink?, onDetached: (() -> Unit)? = null): Boolean {
             val service = instance
             if (newSink == null) {
-                // Stop first so the last chunk still reaches the old sink.
-                if (levelListener == null) service?.stopCapture()
-                sink = null
+                // Stop first so the last chunk still reaches the old sink. The wait happens off
+                // the main thread; onDetached runs once the old sink can receive nothing more.
+                if (levelListener == null && service != null) {
+                    service.stopCapture {
+                        sink = null
+                        onDetached?.invoke()
+                    }
+                } else {
+                    sink = null
+                    onDetached?.invoke()
+                }
                 return true
             }
             sink = newSink
