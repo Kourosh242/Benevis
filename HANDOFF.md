@@ -5,8 +5,7 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 **Current stage: 4 of 4** (tests, debugging, preview releases). Stages 2 to 4 are **compiled, linted and unit-tested in CI**, never run on a phone, and no speech has been decoded. The owner tests on the phone using the preview releases.
 
 ## Releases and preview builds
-- `.github/workflows/android.yml`: the shared build (native, models, tests, lint, APKs). Also callable (`workflow_call`).
-- `.github/workflows/release.yml`: on push to `main` (or manual run on any branch) it calls the shared build and publishes a **pre-release** `preview-<short sha>` with all APKs and `.sha256` files. It keeps the five newest previews.
+- `.github/workflows/ci.yml` (single workflow, jobs in order `native` → `build` → `publish`): builds native libraries per ABI, then models, unit tests, lint, the three APKs and the APK report. `publish` runs only on a push to `main` with debug-signed APKs. It creates a **pre-release** `preview-<short sha>` with all APKs and `.sha256` files and keeps the five newest previews. Previously two workflows ran the same build on push to `main`; merged to save runner minutes.
 - APKs: `benevis-DEBUG-universal.apk` (both ABIs), `benevis-DEBUG-arm64-v8a.apk`, `benevis-DEBUG-armeabi-v7a.apk`. Produced by Gradle `splits.abi` (`isUniversalApk = true`). The split replaces `abiFilters`.
 - Signing: the preview uses no secrets, so the APKs are debug-signed.
 
@@ -51,7 +50,7 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 - Assets `NOTICE.txt`, `THIRD_PARTY_LICENSES.txt` — shown in About.
 
 ## How to build
-- In CI: `.github/workflows/android.yml` (push to `main` or manual dispatch). Logs: the Actions run page, step output. APK + SHA-256 are in the run artifact (3-day retention).
+- In CI: `.github/workflows/ci.yml` (push to `main`, pull requests to `main`, or manual dispatch). Logs: the Actions run page, step output. APK + SHA-256 are in the run artifact (3-day retention).
 - Locally (needs JDK 17 and an Android SDK with the components above): `./gradlew testDebugUnitTest lint assembleDebug`.
 - Signing: release signing reads `SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD` (env or `app/signing.properties`, which is git-ignored). Without them CI builds a debug APK named `*DEBUG-UNSIGNED-for-release*`.
 
@@ -117,7 +116,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 39 | Settings: path, threads, idle timeout | WNV — all three used by the engine and the path selection |
 | 40 | Diagnostics works without model: bubble test, mic level A/B, fixed sentence insert, device/ABI/RAM, load/decode times, event log with copy | WNV — load/decode times now show real values after a load |
 | 41 | Never log audio or recognized text | WNV (by construction; not reviewed further) |
-| 42 | CI on push main + dispatch, concurrency cancel | DV — CI runs on PRs and main; preview workflow `release.yml` added (WNV until its first run) |
+| 42 | CI on push main + dispatch, concurrency cancel | DV — CI runs on PRs and main; preview publish is the `publish` job in `ci.yml` (WNV until its first run) |
 | 43 | Release signing from secrets; never print | WNV |
 | 44 | Missing secrets → clearly labelled debug APK | DV — debug-signed fallback path ran in CI run 52553050216 (release signing path NOT run: no secrets) |
 | 45 | Private-plan economy: caching, 3-day artifact retention | DV — retention 3 days; native and model caches in use (runs 52569506327, 52570976287) |

@@ -41,7 +41,7 @@
 
 ### 📥 نصب
 
-**نسخهٔ پیش‌نمایش (Preview):** هر بار که کد به `main` برود، workflow با نام *Preview release* یک **Pre-release** با نام `preview-<کد کوتاه commit>` می‌سازد. جدیدترین نسخه همیشه بالای فهرست *Releases* است.
+**نسخهٔ پیش‌نمایش (Preview):** هر بار که کد به `main` برود، workflow با نام *CI and preview* (فایل `.github/workflows/ci.yml`) یک **Pre-release** با نام `preview-<کد کوتاه commit>` می‌سازد. جدیدترین نسخه همیشه بالای فهرست *Releases* است.
 
 1. صفحهٔ **Releases** مخزن را باز کنید و جدیدترین `preview-…` را انتخاب کنید.
 2. فایل APK مناسب را دانلود کنید (جدول زیر).
@@ -224,7 +224,7 @@ native/versions.env                               pinned versions and checksums
 scripts/                                          native build, native checks, model fetch
 licenses/                                         full third-party notices
 design/icon/                                      source artwork for the icon
-.github/workflows/android.yml                     CI
+.github/workflows/ci.yml                          CI, tests, APKs, preview release
 ```
 
 Main classes:
