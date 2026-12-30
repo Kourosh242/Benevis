@@ -225,6 +225,14 @@ class DictationController(
     /** Inserts into the same field if focus has not moved; otherwise copies to the clipboard. */
     private fun deliver(text: String) {
         val now = service.focusedInput()
+        try {
+            deliverTo(now, text)
+        } finally {
+            now.releaseCompat()
+        }
+    }
+
+    private fun deliverTo(now: AccessibilityNodeInfo?, text: String) {
         val sameField = target != null && FieldId.of(now) == target && !TextInserter.isPassword(now)
         if (sameField) {
             when (TextInserter.insert(service, now, text)) {

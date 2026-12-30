@@ -34,7 +34,9 @@ class BenevisAccessibilityService : AccessibilityService() {
             // Colors are resolved at inflation: rebuild for the new light or dark theme.
             current.destroy()
             bubble = BubbleController(this).also {
-                it.onWindowsChanged(keyboardOpen(), TextInserter.isPassword(focusedInput()))
+                val focused = focusedInput()
+                it.onWindowsChanged(keyboardOpen(), TextInserter.isPassword(focused))
+                focused.releaseCompat()
             }
         } else {
             current.onScreenChanged()
@@ -57,6 +59,7 @@ class BenevisAccessibilityService : AccessibilityService() {
         // Hide on password fields; otherwise follow keyboard visibility.
         val focused = focusedInput()
         val isPassword = TextInserter.isPassword(focused)
+        focused.releaseCompat()
         controller.onWindowsChanged(keyboardOpen(), isPassword)
     }
 
@@ -74,16 +77,28 @@ class BenevisAccessibilityService : AccessibilityService() {
     }
 
     /** True when an input-method (keyboard) window is on screen. */
-    fun keyboardOpen(): Boolean =
-        windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+    fun keyboardOpen(): Boolean {
+        val list = windows ?: return false
+        return try {
+            list.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        } finally {
+            list.releaseWindowsCompat()
+        }
+    }
 
     /**
      * The node with input focus, searched in all windows: after the bubble is touched
      * the "active" window is not necessarily the app being typed into.
      */
-    fun focusedInput(): AccessibilityNodeInfo? =
-        findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-            ?: rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+    fun focusedInput(): AccessibilityNodeInfo? {
+        findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.let { return it }
+        val root = rootInActiveWindow ?: return null
+        return try {
+            root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        } finally {
+            root.releaseCompat()
+        }
+    }
 
     internal fun bubbleController(): BubbleController? = bubble
 
