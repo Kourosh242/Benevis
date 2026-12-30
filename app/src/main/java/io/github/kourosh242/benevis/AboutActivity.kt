@@ -2,11 +2,12 @@ package io.github.kourosh242.benevis
 
 import android.os.Bundle
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
-class AboutActivity : AppCompatActivity() {
+class AboutActivity : BaseActivity() {
+
+    override val headerTitle = R.string.about_title
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,7 +20,7 @@ class AboutActivity : AppCompatActivity() {
             "?"
         }
         findViewById<TextView>(R.id.versionText).text =
-            getString(R.string.about_version) + " " + version
+            getString(R.string.about_version) + " " + localDigits(version)
 
         findViewById<TextView>(R.id.noticeText).text = readAsset("NOTICE.txt")
         findViewById<TextView>(R.id.thirdPartyText).text = readAsset("THIRD_PARTY_LICENSES.txt")

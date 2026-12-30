@@ -11,10 +11,16 @@ import io.github.kourosh242.benevis.speech.SpeechEngine
 import android.os.SystemClock
 
 /** Identifies a text field well enough to tell whether focus moved. */
-data class FieldId(val windowId: Int, val viewId: String?, val className: String?) {
+data class FieldId(
+    val windowId: Int,
+    val viewId: String?,
+    val className: String?,
+    /** Node hash: separates fields that share an id and class (web forms, lists). */
+    val nodeHash: Int,
+) {
     companion object {
         fun of(node: AccessibilityNodeInfo?): FieldId? =
-            node?.let { FieldId(it.windowId, it.viewIdResourceName, it.className?.toString()) }
+            node?.let { FieldId(it.windowId, it.viewIdResourceName, it.className?.toString(), it.hashCode()) }
     }
 }
 
@@ -44,7 +50,6 @@ class DictationController(
     private var session: DictationSession? = null
     private var recorder: AudioRecorder? = null
     private var usingPathB = false
-    private var sink: AudioSink? = null
 
     val busy: Boolean
         get() = sm.busy
@@ -121,17 +126,15 @@ class DictationController(
                 }
 
                 override fun onBlocked() {
-                    main.post { if (gen == sm.generation) abort(R.string.bubble_error_mic) }
+                    main.post { onMicLost(gen) }
                 }
             }
-            sink = s
             MicForegroundService.attachSink(s)
-            true
         } else {
             val rec = AudioRecorder()
             rec.onSamples = { samples -> sess.feed(samples) }
             rec.onLevel = { level -> main.post { if (gen == sm.generation) listener.onLevel(level) } }
-            rec.onAllZero = { main.post { if (gen == sm.generation) abort(R.string.bubble_error_mic) } }
+            rec.onAllZero = { main.post { onMicLost(gen) } }
             try {
                 rec.start()
                 recorder = rec
@@ -148,6 +151,17 @@ class DictationController(
         sm.recordingStarted(gen)
         listener.onState(BubbleController.State.RECORDING, service.getString(R.string.bubble_recording))
         EventLog.add("dictation: recording")
+    }
+
+    /** A call or another app took the microphone, or it failed. */
+    private fun onMicLost(gen: Int) {
+        if (gen != sm.generation) return
+        if (sm.phase == DictationPhase.RECORDING && session?.hasSpeech == true) {
+            EventLog.add("dictation: microphone lost; keeping what was said")
+            tick()
+        } else {
+            abort(R.string.bubble_error_mic)
+        }
     }
 
     private fun decodeTimed(engine: SpeechEngine, samples: FloatArray): String {
@@ -200,6 +214,8 @@ class DictationController(
                     EventLog.add("dictation: no speech recognized")
                     listener.onState(BubbleController.State.ERROR, service.getString(R.string.bubble_error_silent))
                 } else {
+                    // Saved first: whatever happens to the insertion, the words are kept.
+                    History.record(service, result.value)
                     deliver(result.value)
                 }
             }
@@ -231,7 +247,6 @@ class DictationController(
         recorder = null
         if (usingPathB) {
             MicForegroundService.attachSink(null)
-            sink = null
         }
     }
 
@@ -250,10 +265,14 @@ class DictationController(
         holderHeld = false
         val h = holder
         if (sess != null || wasHeld) {
-            Recognition.background {
-                if (sess != null) sess.awaitStopped(DECODE_STOP_TIMEOUT_MS)
+            // Own thread: waiting must not delay the next model load, and the engine
+            // must not be released while a native decode is still running.
+            Thread({
+                while (sess != null && !sess.awaitStopped(DECODE_STOP_POLL_MS)) {
+                    EventLog.add("dictation: waiting for the cancelled decode")
+                }
                 if (wasHeld) h?.giveBack()
-            }
+            }, "benevis-teardown").start()
         }
     }
 
@@ -269,6 +288,6 @@ class DictationController(
     }
 
     companion object {
-        private const val DECODE_STOP_TIMEOUT_MS = 15_000L
+        private const val DECODE_STOP_POLL_MS = 15_000L
     }
 }

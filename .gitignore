@@ -13,6 +13,14 @@ local.properties
 *.keystore
 *.jks
 signing.properties
+*.p12
+*.pfx
+*.pem
+*.b64
+
+# Local logs and temporary files
+*.log
+*.tmp
 
 # Native build outputs (built in CI from sherpa-onnx source)
 app/src/main/jniLibs/

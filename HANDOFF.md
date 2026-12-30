@@ -1,19 +1,17 @@
-# HANDOFF for the debugging agent
+# HANDOFF
 
 Read this first. It maps the code, explains how to build, and lists what is and is not verified.
 
-**Current stage: 4 of 4** (tests, debugging, preview releases). Stages 2 to 4 are **compiled, linted and unit-tested in CI**, never run on a phone, and no speech has been decoded. The owner tests on the phone using the preview releases.
+**Version 0.0.1.** A review, a debugging pass, an interface redesign and the history feature
+followed stage 4; see CHANGELOG.md. They are compiled against the Android 35 API jar (AndroidX replaced by
+stand-ins) and JVM-tested outside Gradle; **no Gradle build, lint or phone run has covered them**.
+The CI run numbers in the table below refer to earlier code.
 
 ## Releases and preview builds
-- `.github/workflows/ci.yml` (single workflow, jobs in order `native` → `build` → `publish`): builds native libraries per ABI, then models, unit tests, lint, the three APKs and the APK report. `publish` runs only on a push to `main` with debug-signed APKs. It creates a **pre-release** `preview-<short sha>` with all APKs and `.sha256` files and keeps the five newest previews. Previously two workflows ran the same build on push to `main`; merged to save runner minutes.
+- `.github/workflows/android.yml`: the shared build (native, models, tests, lint, APKs). Also callable (`workflow_call`).
+- `.github/workflows/release.yml`: on push to `main` (or manual run on any branch) it calls the shared build and publishes a **pre-release** `preview-<short sha>` with all APKs and `.sha256` files. It keeps the five newest previews.
 - APKs: `benevis-DEBUG-universal.apk` (both ABIs), `benevis-DEBUG-arm64-v8a.apk`, `benevis-DEBUG-armeabi-v7a.apk`. Produced by Gradle `splits.abi` (`isUniversalApk = true`). The split replaces `abiFilters`.
 - Signing: the preview uses no secrets, so the APKs are debug-signed.
-
-## Stage 4 tests and review
-- JVM tests added: `DictationStateMachineTest` (every transition, stale generations rejected after cancel), `EngineHolderTest` (load once, no release while held, idle timeout, timeout read live, failed load leaves no holder), `DictationSessionTest` (200 segments in order under random delays, feed after finish, cancel with queued work, mid-stream failure, join and padding edge cases), `TextSpliceTest`.
-- `DictationStateMachine` (pure) now drives `DictationController`. Late model loads, late decode results and late audio callbacks are rejected by generation.
-- Review of stage 3 code (by reading, before the CI run): fixed a Boolean-returning override, a nested companion interface, a private setter called from instance code, and a name clash in `Recognition`. These were compile-level issues; CI then passed.
-
 
 ## Pinned toolchain (checked against official sources)
 | Item | Value | Source checked |
@@ -31,17 +29,19 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 
 ## Architecture map (app/src/main/java/io/github/kourosh242/benevis)
 - `BenevisAccessibilityService` — main component. Keyboard detection via `windows` (`TYPE_INPUT_METHOD`), password hiding, owns the bubble, exposes `isEnabled`, `armTestInsert`, `requestBubbleTest`.
-- `BubbleController` — `TYPE_ACCESSIBILITY_OVERLAY` view (`view_bubble.xml`), non-focusable, drag with remembered position, states `IDLE/RECORDING/PROCESSING/ERROR` (only idle/error wired so far), test mode (tick inserts the armed sentence).
+- `BubbleController` — `TYPE_ACCESSIBILITY_OVERLAY` view (`view_bubble.xml`), non-focusable, drag with remembered position, states `IDLE/RECORDING/PROCESSING/ERROR`, test mode (tick inserts the armed sentence).
+- `InkStrokeView`, `NibDotsView`, `LevelHistory`, `Ui.kt` — the calligraphy stroke, processing dots, shared screen base and digit helpers.
+- `HistoryStore` (pure, JVM-tested), `History.kt`, `HistoryActivity` — saved dictations.
 - `TextInserter` — API 33+ `commitText`; API 29–32 `ACTION_SET_TEXT` with selection replacement; clipboard fallback. Password check.
 - `AudioRecorder` — path A capture, 16 kHz mono PCM16 → float, no disk writes, silent-capture detection.
 - `MicForegroundService` + `MicLevelTester` — path B and the Diagnostics level probe.
 - `EventLog` — bounded in-memory log (never audio or recognized text).
 - `Settings` — SharedPreferences (recording path, threads default 2, idle timeout, bubble position).
-- Activities: `MainActivity`, `OnboardingActivity`, `SettingsActivity`, `DiagnosticsActivity`, `AboutActivity`.
+- Activities: `MainActivity`, `OnboardingActivity`, `SettingsActivity`, `DiagnosticsActivity`, `HistoryActivity`, `AboutActivity`.
 - `app/src/main/java/com/k2fsa/sherpa/onnx/` — sherpa-onnx Kotlin API copied from v2.0.4 (package kept; JNI names depend on it).
 - `speech/SpeechEngine.kt` — engine and segmenter interfaces (engine is swappable).
 - `speech/SherpaRizehEngine.kt` — Shenava Rizeh (NeMo CTC int8) recognizer and Silero VAD (maxSpeechDuration 12 s), read from APK assets.
-- `Dictation.kt` — `DictationController`: one dictation from mic tap to insert/cancel. Phases IDLE → LOADING → RECORDING → PROCESSING. Tick inserts only if the focused field is the same one (window, view id, class); otherwise copies to the clipboard. Cancel and abort discard everything.
+- `Dictation.kt` — `DictationController`: one dictation from mic tap to insert/cancel. Phases IDLE → LOADING → RECORDING → PROCESSING. Tick inserts only if the focused field is the same one (window, view id, class, node); otherwise copies to the clipboard. Cancel and abort discard everything.
 - `Recognition.kt` — process-wide engine holder, load/decode timings for Diagnostics, background loading.
 - `TextSplice.kt` — pure splice of dictated text into existing text (selection, cursor, spacing), JVM-tested.
 - `speech/DictationSession.kt` — ordered, single-thread segment decoding; joins text once on finish; cancel discards late results; a decode failure means no partial text is inserted. Pure Kotlin, JVM-tested.
@@ -50,9 +50,9 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 - Assets `NOTICE.txt`, `THIRD_PARTY_LICENSES.txt` — shown in About.
 
 ## How to build
-- In CI: `.github/workflows/ci.yml` (push to `main`, pull requests to `main`, or manual dispatch). Logs: the Actions run page, step output. APK + SHA-256 are in the run artifact (3-day retention).
+- In CI: `.github/workflows/android.yml` (push to `main` or manual dispatch). Logs: the Actions run page, step output. APK + SHA-256 are in the run artifact (3-day retention). Release steps: RELEASE.md.
 - Locally (needs JDK 17 and an Android SDK with the components above): `./gradlew testDebugUnitTest lint assembleDebug`.
-- Signing: release signing reads `SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD` (env or `app/signing.properties`, which is git-ignored). Without them CI builds a debug APK named `*DEBUG-UNSIGNED-for-release*`.
+- Signing: release signing reads `SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD` (env or `app/signing.properties`, which is git-ignored). Without them, and on every pull request, CI builds a debug APK named `benevis-DEBUG-*.apk`.
 
 ## Where logs are
 - On the phone: Diagnostics screen, "event log" box with a copy button.
@@ -63,7 +63,8 @@ Read this first. It maps the code, explains how to build, and lists what is and 
 2. Test-insert from Diagnostics arms the bubble and inserts on tick in another app, because the Diagnostics screen itself holds focus.
 3. `isEnabled()` checks `ENABLED_ACCESSIBILITY_SERVICES` rather than a runtime flag.
 4. Sherpa Kotlin files copied as-is for now; trim later if needed.
-5. Speech engine: Shenava Rizeh v1.0 int8 (owner's decision). The owner states Apache-2.0. Third-party sources conflict (one reports CC BY-NC 4.0). Per owner instruction, the author was **not** contacted. The conflict stays open in NOTICE section 1 and in KNOWN_ISSUES. Koochik is not shipped.
+5. Speech engine: Shenava Rizeh v1.0 int8 (owner's decision). The model card in the pinned archive
+   states CC BY-NC 4.0, so APKs are non-commercial (NOTICE section 1). Koochik is not shipped.
 6. Gradle wrapper jar taken from the official v9.6.0 tag.
 8. Because CI logs cannot be downloaded from the development sandbox, a failing PR run posts the last 150 lines of the unit-test and lint output as a PR comment (`failure()` step). Build output only: no secrets, audio or recognized text.
 7. CI also runs on `pull_request` into `main` (in addition to push to `main` and manual dispatch). Without it a feature branch gets no build before merge. Costs Linux minutes; remove if the minute budget is tight.
@@ -97,9 +98,9 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 20 | Rotation handling | WNV — bubble clamped to the screen on configuration change (`onScreenChanged`); not run on a phone |
 | 21 | Bubble states idle/recording/processing/error | WNV — all four wired to `DictationController`; not run on a phone |
 | 22 | AudioRecord 16 kHz mono PCM16 → float, no disk | WNV — used by the dictation; no disk writes by code; not run |
-| 23 | Silent capture → error | WNV — all-zero for ~3 s → "microphone not available" and recording stops; not run |
+| 23 | Silent capture → error | WNV — all-zero for ~3 s: what was already said is kept and inserted, otherwise "microphone not available"; not run |
 | 24 | Path A (service recording) | WNV (unverified on the phone) |
-| 25 | Path B (foreground mic service), selectable in settings | WNV — started from Settings (visible activity), bubble attaches to it; not run |
+| 25 | Path B (foreground mic service), selectable in settings | WNV — service started from a visible screen; microphone open only while dictating or testing; not run |
 | 26 | Silero VAD, ~12 s max segments, padding, never drop speech | WNV — maxSpeechDuration 12 s and 0.3 s padding in code; VAD not run on audio |
 | 27 | Background recognition while recording; ordered join; flush on tick | WNV — segments decoded in order on one thread while recording; tick flushes and inserts once; JVM-tested |
 | 28 | No overall limit; bounded memory | ND (stage 3) |
@@ -116,7 +117,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 39 | Settings: path, threads, idle timeout | WNV — all three used by the engine and the path selection |
 | 40 | Diagnostics works without model: bubble test, mic level A/B, fixed sentence insert, device/ABI/RAM, load/decode times, event log with copy | WNV — load/decode times now show real values after a load |
 | 41 | Never log audio or recognized text | WNV (by construction; not reviewed further) |
-| 42 | CI on push main + dispatch, concurrency cancel | DV — CI runs on PRs and main; preview publish is the `publish` job in `ci.yml` (WNV until its first run) |
+| 42 | CI on push main + dispatch, concurrency cancel | DV — CI runs on PRs and main; preview workflow `release.yml` added (WNV until its first run) |
 | 43 | Release signing from secrets; never print | WNV |
 | 44 | Missing secrets → clearly labelled debug APK | DV — debug-signed fallback path ran in CI run 52553050216 (release signing path NOT run: no secrets) |
 | 45 | Private-plan economy: caching, 3-day artifact retention | DV — retention 3 days; native and model caches in use (runs 52569506327, 52570976287) |
@@ -124,7 +125,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 47 | APK + SHA-256 uploaded | DV — APK + SHA-256 uploaded as artifact benevis-apk-debug (3-day retention) in CI run 52553050216 |
 | 48 | APK size reported (<100 MB target) | DV — universal debug APK 93,085,017 bytes (run 52570976287; target <100 MB met, with little margin). Reported in the PR comment |
 | 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV — NOTICE and THIRD_PARTY_LICENSES rewritten with every file and origin; CI diff-checks the asset copies; ONNX Runtime full notices shipped in assets |
-| 50 | Shenava license conflict stated in NOTICE | WNV — stated with the three conflicting sources. Owner states Apache-2.0; conflict still open; author not contacted (owner instruction) |
+| 50 | Speech model license stated in NOTICE | DV — CC BY-NC 4.0, read from the model card inside the pinned archive |
 | 51 | Unit tests: text splicing, state machine, segment joining, cancel | DV — the JVM test classes listed in Stage 4 compile and pass in CI (see the run that adds them) |
 | 52 | README Persian + English (Play Protect, restricted settings, Auto Blocker) | DV — README rewritten (no CI check of text); install section points to preview releases |
 | 53 | Phone acceptance (bubble, mic, insert in apps, 10-min speech, 3 s target, airplane mode/lock/call/rotation) | ND — owner verifies on phone (not verified) |

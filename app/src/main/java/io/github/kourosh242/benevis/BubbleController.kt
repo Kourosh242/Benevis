@@ -1,16 +1,21 @@
 package io.github.kourosh242.benevis
 
+import android.annotation.SuppressLint
 import android.graphics.PixelFormat
+import android.view.HapticFeedbackConstants
+import android.os.SystemClock
+import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageButton
-import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import kotlin.math.abs
 
 /**
@@ -29,22 +34,28 @@ class BubbleController(private val service: BenevisAccessibilityService) {
     private val handler = Handler(Looper.getMainLooper())
     private val settings = Settings(service)
 
-    private val root: View = LayoutInflater.from(service).inflate(R.layout.view_bubble, null)
+    private val root: View = LayoutInflater.from(ContextThemeWrapper(service, R.style.Theme_Benevis))
+        .inflate(R.layout.view_bubble, null)
     private val micButton: ImageButton = root.findViewById(R.id.micButton)
     private val tickButton: ImageButton = root.findViewById(R.id.tickButton)
     private val cancelButton: ImageButton = root.findViewById(R.id.cancelButton)
-    private val levelBar: ProgressBar = root.findViewById(R.id.levelBar)
+    private val pill: View = root.findViewById(R.id.pill)
+    private val levelInk: InkStrokeView = root.findViewById(R.id.levelInk)
+    private val dots: View = root.findViewById(R.id.dots)
+    private val timerText: TextView = root.findViewById(R.id.timerText)
     private val errorText: TextView = root.findViewById(R.id.errorText)
 
+    // Absolute LEFT: x is a screen coordinate, also in the Persian (RTL) layout.
+    @SuppressLint("RtlHardcoded")
     private val params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        // No FLAG_LAYOUT_NO_LIMITS: the system keeps the bubble on screen when it widens.
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
         PixelFormat.TRANSLUCENT,
     ).apply {
-        gravity = Gravity.TOP or Gravity.START
+        gravity = Gravity.TOP or Gravity.LEFT
         x = if (settings.bubbleX == Int.MIN_VALUE) 0 else settings.bubbleX
         y = if (settings.bubbleY == Int.MIN_VALUE) 400 else settings.bubbleY
     }
@@ -53,24 +64,44 @@ class BubbleController(private val service: BenevisAccessibilityService) {
         override fun onState(state: State, message: String?) {
             setState(state, message)
             refreshVisibility()
+            // The keyboard may be closed by now; the user still has to see where the text went.
+            if (!shown && state == State.ERROR && message != null) {
+                Toast.makeText(service, message, Toast.LENGTH_LONG).show()
+            }
         }
 
         override fun onLevel(level: Float) {
-            levelBar.progress = (level * 100).toInt().coerceIn(0, 100)
+            levelInk.push(level)
         }
     })
 
     private var shown = false
+    private var recordingSince = 0L
+
+    /** Night flag the views were inflated with; the service rebuilds the bubble when it changes. */
+    val nightMode: Int = service.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+    val busy: Boolean get() = dictation.busy
+
+    private val timerRunnable = object : Runnable {
+        override fun run() {
+            val seconds = (SystemClock.elapsedRealtime() - recordingSince) / 1000
+            timerText.text = service.localDigits("%d:%02d".format(java.util.Locale.US, seconds / 60, seconds % 60))
+            handler.postDelayed(this, 500)
+        }
+    }
+    private var currentState = State.IDLE
+    private var currentMessage: String? = null
     private var keyboardVisible = false
     private var passwordField = false
     private var testMode = false
     private var pendingTestSentence: String? = null
     private val hideTestRunnable = Runnable { leaveTestMode() }
+    private val clearMessageRunnable = Runnable { setState(currentState) }
 
     init {
         setupDrag()
-        tickButton.setOnClickListener { onTick() }
-        cancelButton.setOnClickListener { onCancel() }
+        tickButton.setOnClickListener { haptic(it); onTick() }
+        cancelButton.setOnClickListener { haptic(it); onCancel() }
         setState(State.IDLE)
     }
 
@@ -96,7 +127,7 @@ class BubbleController(private val service: BenevisAccessibilityService) {
         if (shown) wm.updateViewLayout(root, params)
         settings.bubbleX = params.x
         settings.bubbleY = params.y
-        EventLog.add("bubble: moved inside the screen after a configuration change")
+        EventLog.add("bubble: position saved inside the screen")
     }
 
     fun showTestMode() {
@@ -124,12 +155,14 @@ class BubbleController(private val service: BenevisAccessibilityService) {
     private fun leaveTestMode() {
         testMode = false
         pendingTestSentence = null
+        if (!dictation.busy) setState(currentState, currentMessage)
         refreshVisibility()
         EventLog.add("bubble: test mode off")
     }
 
     private fun onMicTapped() {
         if (dictation.busy) return
+        haptic(micButton)
         dictation.start(service.focusedInput())
     }
 
@@ -159,25 +192,60 @@ class BubbleController(private val service: BenevisAccessibilityService) {
             TextInserter.Result.COPIED_TO_CLIPBOARD -> setState(State.ERROR, service.getString(R.string.bubble_copied))
             TextInserter.Result.FAILED -> setState(State.ERROR, service.getString(R.string.insert_failed))
         }
-        leaveTestMode()
+        leaveTestMode() // keeps the message, hides tick and cancel
     }
 
     private fun setState(newState: State, message: String? = null) {
+        val started = newState == State.RECORDING && currentState != State.RECORDING
+        currentState = newState
+        currentMessage = message
         val recording = newState == State.RECORDING
         val processing = newState == State.PROCESSING
-        micButton.visibility = if (recording || processing) View.GONE else View.VISIBLE
-        levelBar.visibility = if (recording) View.VISIBLE else View.GONE
-        tickButton.visibility = if (recording || (testMode && !processing)) View.VISIBLE else View.GONE
-        cancelButton.visibility =
-            if (recording || processing || testMode) View.VISIBLE else View.GONE
-        if (recording) levelBar.progress = 0
-        if (message.isNullOrEmpty()) {
+        fun show(view: View, visible: Boolean) {
+            view.visibility = if (visible) View.VISIBLE else View.GONE
+        }
+        show(micButton, !recording && !processing)
+        show(levelInk, recording)
+        show(timerText, recording)
+        show(dots, processing)
+        show(tickButton, recording || (testMode && !processing))
+        show(cancelButton, recording || processing || testMode)
+        // Idle is a single ink circle; everything else sits on a paper pill.
+        if (recording || processing || testMode) {
+            pill.setBackgroundResource(R.drawable.bg_pill)
+        } else {
+            pill.background = null
+        }
+
+        if (started) {
+            levelInk.clear()
+            recordingSince = SystemClock.elapsedRealtime()
+            handler.removeCallbacks(timerRunnable)
+            timerRunnable.run()
+            // The stroke and timer replace the text; screen readers still hear it.
+            if (message != null) root.announceForAccessibility(message)
+        }
+        if (!recording) handler.removeCallbacks(timerRunnable)
+
+        val visibleMessage = if (recording) null else message
+        if (visibleMessage.isNullOrEmpty()) {
             errorText.visibility = View.GONE
         } else {
-            errorText.text = message
+            errorText.text = visibleMessage
+            errorText.setTextColor(service.getColor(if (newState == State.ERROR) R.color.danger else R.color.ink))
             errorText.visibility = View.VISIBLE
         }
+        errorText.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         root.contentDescription = service.getString(R.string.bubble_content_desc)
+
+        handler.removeCallbacks(clearMessageRunnable)
+        if (!visibleMessage.isNullOrEmpty() && !processing) {
+            handler.postDelayed(clearMessageRunnable, MESSAGE_MS)
+        }
+    }
+
+    private fun haptic(view: View) {
+        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
 
     private fun refreshVisibility() {
@@ -212,13 +280,14 @@ class BubbleController(private val service: BenevisAccessibilityService) {
         var startX = 0
         var startY = 0
         var dragging = false
-        micButton.setOnTouchListener { _, ev ->
+        val drag = View.OnTouchListener { view, ev ->
             when (ev.action) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = ev.rawX
                     downY = ev.rawY
-                    startX = params.x
-                    startY = params.y
+                    val screen = service.resources.displayMetrics
+                    startX = params.x.coerceIn(0, (screen.widthPixels - root.width).coerceAtLeast(0))
+                    startY = params.y.coerceIn(0, (screen.heightPixels - root.height).coerceAtLeast(0))
                     dragging = false
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -233,20 +302,23 @@ class BubbleController(private val service: BenevisAccessibilityService) {
                 }
                 MotionEvent.ACTION_UP -> {
                     if (dragging) {
-                        settings.bubbleX = params.x
-                        settings.bubbleY = params.y
-                    } else {
-                        micButton.performClick()
+                        val width = service.resources.displayMetrics.widthPixels
+                        params.x = if (params.x + root.width / 2 < width / 2) 0 else width - root.width
+                        onScreenChanged()
+                    } else if (view === micButton) {
+                        view.performClick()
                     }
                 }
             }
             true
         }
+        for (view in listOf(micButton, pill, errorText)) view.setOnTouchListener(drag)
         micButton.setOnClickListener { onMicTapped() }
     }
 
     companion object {
         private const val TEST_MODE_MS = 60_000L
+        private const val MESSAGE_MS = 4_000L
         private const val TOUCH_SLOP = 12f
     }
 }

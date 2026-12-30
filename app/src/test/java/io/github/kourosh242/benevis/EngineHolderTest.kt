@@ -103,4 +103,18 @@ class EngineHolderTest {
         assertTrue(e.released)
         holder.shutdown()
     }
+
+    @Test
+    fun engineSurvivesUntilTheLastHolderGivesBack() {
+        val holder = EngineHolder({ FakeEngine(1) }, idleTimeoutMs = { 60_000L })
+        val e = holder.acquire() as FakeEngine
+        holder.acquire()
+        holder.giveBack()
+        holder.releaseIfIdle()
+        assertFalse(e.released)
+        holder.giveBack()
+        holder.releaseIfIdle()
+        assertTrue(e.released)
+        holder.shutdown()
+    }
 }

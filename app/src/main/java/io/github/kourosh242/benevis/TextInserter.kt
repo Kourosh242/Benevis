@@ -93,7 +93,16 @@ object TextInserter {
         return try {
             val inputMethod = service.getInputMethod() ?: return false
             val connection = inputMethod.currentInputConnection ?: return false
-            connection.commitText(text, 1, null)
+            val around = connection.getSurroundingText(1, 1, 0)
+            val padded = if (around == null) {
+                text
+            } else {
+                val all = around.text
+                val a = minOf(around.selectionStart, around.selectionEnd).coerceIn(0, all.length)
+                val z = maxOf(around.selectionStart, around.selectionEnd).coerceIn(a, all.length)
+                TextSplice.pad(all.substring(0, a), all.substring(z), text)
+            }
+            connection.commitText(padded, 1, null)
             true
         } catch (e: Exception) {
             false
@@ -103,10 +112,19 @@ object TextInserter {
     /** True if the node is a password field (bubble must hide/disable). */
     fun isPassword(node: AccessibilityNodeInfo?): Boolean {
         if (node == null) return false
-        val inputType = node.inputType
-        val masked = (inputType and EditorInfo.TYPE_MASK_CLASS) == EditorInfo.TYPE_CLASS_TEXT &&
-            (inputType and EditorInfo.TYPE_TEXT_VARIATION_PASSWORD) != 0
-        val visiblePassword = (inputType and EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) != 0
-        return node.isPassword || masked || visiblePassword
+        return node.isPassword || isPasswordInputType(node.inputType)
+    }
+
+    /** Input-type variations are values, not bit flags: compare the whole masked value. */
+    fun isPasswordInputType(inputType: Int): Boolean {
+        val variation = inputType and EditorInfo.TYPE_MASK_VARIATION
+        return when (inputType and EditorInfo.TYPE_MASK_CLASS) {
+            EditorInfo.TYPE_CLASS_TEXT ->
+                variation == EditorInfo.TYPE_TEXT_VARIATION_PASSWORD ||
+                    variation == EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                    variation == EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD
+            EditorInfo.TYPE_CLASS_NUMBER -> variation == EditorInfo.TYPE_NUMBER_VARIATION_PASSWORD
+            else -> false
+        }
     }
 }

@@ -21,15 +21,18 @@
 
 **بنویس** یک دکمهٔ شناور کنار صفحه‌کلید نشان می‌دهد. روی آن بزنید، فارسی بگویید، و با ✔️ متن را در کادر می‌نویسید یا با ✖️ لغو می‌کنید. همهٔ تشخیص گفتار روی خود گوشی انجام می‌شود. برنامه اینترنت ندارد و صدا را هیچ‌جا ذخیره یا ارسال نمی‌کند.
 
-> **وضعیت:** در حال توسعه. موتور تشخیص گفتار (Shenava Rizeh) در CI ساخته و بسته‌بندی می‌شود، ولی هنوز به حباب و ضبط صدا وصل نشده و هیچ متنی را هنوز تشخیص نمی‌دهد. روی گوشی آزمایش نشده است. وضعیت دقیق هر بخش در [HANDOFF.md](HANDOFF.md) و مشکلات باز در [KNOWN_ISSUES.md](KNOWN_ISSUES.md) آمده است.
+> **نسخهٔ 0.0.1 (آزمایشی).** ضبط، تشخیص گفتار و درج متن پیاده‌سازی شده‌اند. موتور و تنظیمات VAD روی کامپیوتر با همان مدل امتحان شده‌اند، ولی خود برنامه **هنوز روی گوشی آزمایش نشده است**. وضعیت دقیق در [HANDOFF.md](HANDOFF.md)، مشکلات باز در [KNOWN_ISSUES.md](KNOWN_ISSUES.md) و تغییرات در [CHANGELOG.md](CHANGELOG.md) آمده است.
+>
+> ⚠️ **فقط استفادهٔ غیرتجاری:** مدل گفتار داخل APK مجوز CC BY-NC 4.0 دارد.
 
-### ✨ ویژگی‌ها (هدف نسخهٔ اول)
+### ✨ ویژگی‌ها
 
 - 🫧 دکمهٔ شناور کنار کیبورد؛ قابل جابه‌جایی و یادآوری محل آن
 - 🎙️ ضبط با نشانگر سطح صدا؛ ✔️ درج، ✖️ لغو
 - 📝 درج متن در وسط متن موجود، نه فقط در انتهای آن
 - ♾️ بدون محدودیت کلمه یا زمان؛ گفتار طولانی به قطعات کوتاه تقسیم و هم‌زمان با ضبط شناخته می‌شود
 - 🔒 بدون اینترنت؛ صدا فقط در حافظه است و روی دیسک نوشته نمی‌شود
+- 🗒️ تاریخچهٔ متن‌های دیکته‌شده با کپی، حذف و امکان خاموش کردن؛ فقط روی گوشی
 - 🇮🇷 رابط کاربری فارسی (راست‌به‌چپ) و انگلیسی
 
 ### 📱 نیازمندی‌ها
@@ -41,7 +44,7 @@
 
 ### 📥 نصب
 
-**نسخهٔ پیش‌نمایش (Preview):** هر بار که کد به `main` برود، workflow با نام *CI and preview* (فایل `.github/workflows/ci.yml`) یک **Pre-release** با نام `preview-<کد کوتاه commit>` می‌سازد. جدیدترین نسخه همیشه بالای فهرست *Releases* است.
+**نسخهٔ پیش‌نمایش (Preview):** هر بار که کد به `main` برود، workflow با نام *Preview release* یک **Pre-release** با نام `preview-<کد کوتاه commit>` می‌سازد. جدیدترین نسخه همیشه بالای فهرست *Releases* است.
 
 1. صفحهٔ **Releases** مخزن را باز کنید و جدیدترین `preview-…` را انتخاب کنید.
 2. فایل APK مناسب را دانلود کنید (جدول زیر).
@@ -116,19 +119,21 @@
 something in Persian, then press ✔️ to insert the text or ✖️ to cancel. Recognition runs
 entirely on the phone. The app has no `INTERNET` permission and never writes or sends audio.
 
-> **Status:** in development. The speech engine (Shenava Rizeh, sherpa-onnx) builds and is
-> packaged by CI, but it is not yet connected to the bubble or the microphone, so the app
-> cannot transcribe speech yet. Nothing has been tested on a phone. See
-> [HANDOFF.md](HANDOFF.md) for the status of each requirement and [KNOWN_ISSUES.md](KNOWN_ISSUES.md)
-> for open problems.
+> **Version 0.0.1 (test build).** Recording, recognition and text insertion are implemented.
+> The model and VAD settings were tried on a computer, but the app itself has **not been tested
+> on a phone**. See [HANDOFF.md](HANDOFF.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and
+> [CHANGELOG.md](CHANGELOG.md).
+>
+> ⚠️ **Non-commercial use only:** the speech model inside the APK is licensed CC BY-NC 4.0.
 
-### ✨ Planned features (first release)
+### ✨ Features
 
 - 🫧 Floating bubble beside the keyboard; draggable, remembers its position
 - 🎙️ Recording with a live level meter; ✔️ inserts, ✖️ cancels
 - 📝 Text is inserted at the cursor, including in the middle of existing text
 - ♾️ No word or time limit; long speech is split into segments and recognized while you talk
 - 🔒 No network access; audio stays in memory only
+- 🗒️ History of dictated text with copy, delete and an off switch; stays on the phone
 - 🇮🇷 Persian interface (right-to-left) by default, English strings included
 
 ### 📱 Requirements
@@ -224,7 +229,7 @@ native/versions.env                               pinned versions and checksums
 scripts/                                          native build, native checks, model fetch
 licenses/                                         full third-party notices
 design/icon/                                      source artwork for the icon
-.github/workflows/ci.yml                          CI, tests, APKs, preview release
+.github/workflows/android.yml                     CI
 ```
 
 Main classes:
@@ -233,7 +238,8 @@ Main classes:
 - `BubbleController`: the bubble view and its states.
 - `TextInserter`: inserts text, by Android version, with a clipboard fallback.
 - `AudioRecorder`: 16 kHz mono capture converted to float samples. Never written to disk.
-- `MicForegroundService`: the alternative recording path, run as a foreground service.
+- `MicForegroundService`: the alternative recording path (path B), a foreground service that opens
+  the microphone only while dictating or testing.
 - `DiagnosticsActivity`: device information, microphone test, test insertion, event log.
 - `SherpaRizehEngine`: loads the Rizeh recognizer and Silero VAD from the APK assets.
 - `DictationSession`: decodes segments in order on one background thread and joins them.
@@ -242,6 +248,8 @@ Main classes:
 
 - No `INTERNET` permission. CI fails if it appears in the merged manifest.
 - Audio is kept in memory and discarded after it is recognized.
+- Dictated text is saved to the in-app history (newest 100, unencrypted in the app's private
+  storage, excluded from cloud backup). It can be turned off or deleted on the History screen.
 - The event log records states and timings. It never records audio or recognized text.
 
 ## 📜 Licenses
@@ -250,9 +258,12 @@ Main classes:
 - The speech model, third-party libraries and their attributions: [NOTICE](NOTICE) and
   [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES). The app shows them on the About screen.
 - Apache-2.0 covers only the Benevis code. The model and native libraries keep their own licenses.
-- **Open:** the Shenava Rizeh license conflict is not resolved. See NOTICE, section 1.
+- **The speech model (Shenava Rizeh) is CC BY-NC 4.0.** The APK must not be used or
+  distributed commercially. See NOTICE, section 1.
 
 ## 🤝 Contributing and issues
 
 Known problems and open decisions: [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 Architecture, build details and requirement status: [HANDOFF.md](HANDOFF.md).
+Test strategy and the on-phone checklist: [TESTING.md](TESTING.md).
+Releasing: [RELEASE.md](RELEASE.md). Security reports: [SECURITY.md](SECURITY.md).

@@ -51,4 +51,10 @@ class TextSpliceTest {
         assertEquals("abc", r.text)
         assertEquals(1, r.cursor)
     }
+
+    @Test
+    fun `pads a committed text from its neighbours`() {
+        assertEquals(" دو", TextSplice.pad("یک", "", "دو"))
+        assertEquals("دو ", TextSplice.pad("یک ", "سه", "دو"))
+    }
 }

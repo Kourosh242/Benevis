@@ -3,122 +3,32 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/deviceInfo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-        <TextView
-            android:id="@+id/abiInfo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-        <TextView
-            android:id="@+id/ramInfo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-        <TextView
-            android:id="@+id/modelLoadInfo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-        <TextView
-            android:id="@+id/decodeInfo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-        <Button
-            android:id="@+id/testBubbleButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/diagnostics_test_bubble" />
-
-        <TextView
-            android:id="@+id/micLevelLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/diagnostics_mic_level"
-            android:textAppearance="?attr/textAppearanceTitleSmall" />
-
-        <ProgressBar
-            android:id="@+id/micLevelBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/pathAButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/diagnostics_path_a" />
-
-            <Button
-                android:id="@+id/pathBButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/diagnostics_path_b" />
-
-        </LinearLayout>
-
-        <Button
-            android:id="@+id/insertTestButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/diagnostics_insert_test" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/diagnostics_log"
-            android:textAppearance="?attr/textAppearanceTitleSmall" />
-
-        <EditText
-            android:id="@+id/logView"
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:layout_marginTop="4dp"
-            android:background="@android:color/transparent"
-            android:fontFamily="monospace"
-            android:gravity="top"
-            android:inputType="none"
-            android:textSize="11sp" />
-
-        <Button
-            android:id="@+id/copyLogButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/diagnostics_copy_log" />
-
-    </LinearLayout>
+<LinearLayout style="@style/Column">
+<include layout="@layout/header" />
+<LinearLayout style="@style/Card">
+<TextView style="@style/Text.Body" android:id="@+id/deviceInfo" android:layout_marginTop="4dp" android:textDirection="locale" />
+<TextView style="@style/Text.Body" android:id="@+id/abiInfo" android:layout_marginTop="4dp" android:textDirection="locale" />
+<TextView style="@style/Text.Body" android:id="@+id/ramInfo" android:layout_marginTop="4dp" android:textDirection="locale" />
+<TextView style="@style/Text.Body" android:id="@+id/modelLoadInfo" android:layout_marginTop="4dp" android:textDirection="locale" />
+<TextView style="@style/Text.Body" android:id="@+id/decodeInfo" android:layout_marginTop="4dp" android:textDirection="locale" />
+</LinearLayout>
+<LinearLayout style="@style/Card">
+<TextView style="@style/Text.Heading" android:text="@string/diagnostics_mic_level" />
+<io.github.kourosh242.benevis.InkStrokeView android:id="@+id/micInk" android:layout_width="match_parent" android:layout_height="72dp" android:layout_marginTop="8dp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+<android.widget.Button style="@style/Button.Quiet" android:id="@+id/pathAButton" android:text="@string/diagnostics_path_a" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="6dp" />
+<android.widget.Button style="@style/Button.Quiet" android:id="@+id/pathBButton" android:text="@string/diagnostics_path_b" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" />
+</LinearLayout>
+</LinearLayout>
+<LinearLayout style="@style/Card">
+<android.widget.Button style="@style/Button.Quiet" android:id="@+id/testBubbleButton" android:text="@string/diagnostics_test_bubble" android:layout_marginTop="0dp" />
+<android.widget.Button style="@style/Button.Quiet" android:id="@+id/insertTestButton" android:text="@string/diagnostics_insert_test" />
+<TextView style="@style/Text.Caption" android:text="@string/diagnostics_insert_hint" />
+</LinearLayout>
+<LinearLayout style="@style/Card">
+<TextView style="@style/Text.Heading" android:text="@string/diagnostics_log" />
+<TextView android:id="@+id/logView" android:layout_width="match_parent" android:layout_height="200dp" android:layout_marginTop="8dp" android:layoutDirection="ltr" android:textDirection="ltr" android:fontFamily="monospace" android:textSize="11sp" android:textColor="@color/ink_secondary" android:textIsSelectable="true" android:scrollbars="vertical" android:gravity="bottom|start" />
+<android.widget.Button style="@style/Button.Quiet" android:id="@+id/copyLogButton" android:text="@string/diagnostics_copy_log" />
+</LinearLayout>
+</LinearLayout>
 </ScrollView>

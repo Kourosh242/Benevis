@@ -23,9 +23,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionName = "0.0.1"
     }
 
     buildTypes {
@@ -51,8 +49,8 @@ android {
                     this.keyPassword = keyPassword
                 }
             }
-            // If the signing secrets are absent, the release build falls back
-            // to the debug keystore. CI labels such an APK clearly.
+            // Without the signing secrets the release APK is unsigned. CI then
+            // builds the debug variant instead and labels it.
         }
         debug {
             applicationIdSuffix = ".debug"
@@ -96,6 +94,4 @@ dependencies {
     implementation("com.google.android.material:material:1.13.0")
 
     testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test.ext:junit:1.3.0")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
 }

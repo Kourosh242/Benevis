@@ -9,11 +9,12 @@ import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : BaseActivity() {
+
+    override val headerTitle = R.string.settings_title
 
     private lateinit var settings: Settings
     private lateinit var pathGroup: RadioGroup
@@ -34,31 +35,44 @@ class SettingsActivity : AppCompatActivity() {
         val threadsSeek = findViewById<SeekBar>(R.id.threadsSeek)
         val threadsValue = findViewById<TextView>(R.id.threadsValue)
         threadsSeek.progress = (settings.threadCount - 1).coerceIn(0, 6)
-        threadsValue.text = settings.threadCount.toString()
+        threadsValue.text = localDigits(settings.threadCount.toString())
         threadsSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val value = progress + 1
-                threadsValue.text = value.toString()
+                threadsValue.text = localDigits(value.toString())
                 if (fromUser) settings.threadCount = value
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                // A loaded model keeps its old thread count until it is released.
+                Recognition.releaseIfIdle()
+            }
         })
 
         val idleSeek = findViewById<SeekBar>(R.id.idleSeek)
         val idleValue = findViewById<TextView>(R.id.idleValue)
-        // SeekBar maps 0..10 -> 10..120 seconds in 10s steps.
-        idleSeek.progress = ((settings.idleTimeoutSeconds - 10) / 10).coerceIn(0, 10)
-        idleValue.text = settings.idleTimeoutSeconds.toString()
+        // SeekBar maps 0..11 -> 10..120 seconds in 10s steps.
+        idleSeek.progress = ((settings.idleTimeoutSeconds - 10) / 10).coerceIn(0, 11)
+        idleValue.text = localDigits(settings.idleTimeoutSeconds.toString())
         idleSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val value = 10 + progress * 10
-                idleValue.text = value.toString()
+                idleValue.text = localDigits(value.toString())
                 if (fromUser) settings.idleTimeoutSeconds = value
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
             override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
         })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Path B stays selected across restarts but its service does not survive them.
+        if (settings.recordingPath == 1 && !MicForegroundService.isRunning &&
+            hasPermission(Manifest.permission.RECORD_AUDIO)
+        ) {
+            ContextCompat.startForegroundService(this, Intent(this, MicForegroundService::class.java))
+        }
     }
 
     /**
@@ -70,13 +84,13 @@ class SettingsActivity : AppCompatActivity() {
             requestPermissions(Manifest.permission.RECORD_AUDIO)
             return
         }
-        if (Build.VERSION.SDK_INT >= 33 && !hasPermission(Manifest.permission.POST_NOTIFICATIONS)) {
-            requestPermissions(Manifest.permission.POST_NOTIFICATIONS)
-            return
-        }
         settings.recordingPath = 1
         ContextCompat.startForegroundService(this, Intent(this, MicForegroundService::class.java))
         EventLog.add("recording path = 1 (foreground service started from settings)")
+        // Optional: the service runs without it, only its notification stays hidden.
+        if (Build.VERSION.SDK_INT >= 33 && !hasPermission(Manifest.permission.POST_NOTIFICATIONS)) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_PERMISSION)
+        }
     }
 
     private fun selectPathA() {

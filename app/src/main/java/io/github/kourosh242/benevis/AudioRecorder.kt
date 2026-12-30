@@ -25,7 +25,7 @@ class AudioRecorder {
     /** Called with the current peak level in [0, 1] for UI meters. */
     var onLevel: ((Float) -> Unit)? = null
 
-    /** Called once when about 3 s of all-zero audio arrive: the microphone is blocked or muted. */
+    /** Called when about 3 s of all-zero audio arrive, or when reading fails. */
     var onAllZero: (() -> Unit)? = null
 
     @SuppressLint("MissingPermission")
@@ -47,6 +47,13 @@ class AudioRecorder {
             rec.release()
             throw IllegalStateException("AudioRecord not initialized")
         }
+        try {
+            rec.startRecording()
+            check(rec.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "AudioRecord did not start" }
+        } catch (e: IllegalStateException) {
+            rec.release()
+            throw e
+        }
         record = rec
         running.set(true)
         thread = Thread({ captureLoop(rec) }, "benevis-audio").apply {
@@ -57,12 +64,17 @@ class AudioRecorder {
     }
 
     private fun captureLoop(rec: AudioRecord) {
-        rec.startRecording()
         val shortBuf = ShortArray(BUFFER_SAMPLES)
         var silentChunks = 0
         while (running.get()) {
             val read = rec.read(shortBuf, 0, shortBuf.size)
-            if (read <= 0) continue
+            if (read < 0) {
+                // A dead or revoked recorder keeps failing: stop instead of spinning.
+                EventLog.add("audio: read error $read")
+                onAllZero?.invoke()
+                break
+            }
+            if (read == 0) continue
             val samples = FloatArray(read)
             var peak = 0f
             var allZero = true

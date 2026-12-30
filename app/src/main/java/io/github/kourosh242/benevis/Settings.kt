@@ -23,6 +23,11 @@ class Settings(context: Context) {
         get() = prefs.getInt(KEY_IDLE_TIMEOUT, 60)
         set(value) = prefs.edit().putInt(KEY_IDLE_TIMEOUT, value).apply()
 
+    /** Whether finished dictations are kept in the history. */
+    var historyEnabled: Boolean
+        get() = prefs.getBoolean(KEY_HISTORY, true)
+        set(value) = prefs.edit().putBoolean(KEY_HISTORY, value).apply()
+
     /** Bubble position (px), remembered across sessions. */
     var bubbleX: Int
         get() = prefs.getInt(KEY_BUBBLE_X, Int.MIN_VALUE)
@@ -37,6 +42,7 @@ class Settings(context: Context) {
         private const val KEY_RECORDING_PATH = "recording_path"
         private const val KEY_THREADS = "threads"
         private const val KEY_IDLE_TIMEOUT = "idle_timeout"
+        private const val KEY_HISTORY = "history_enabled"
         private const val KEY_BUBBLE_X = "bubble_x"
         private const val KEY_BUBBLE_Y = "bubble_y"
     }

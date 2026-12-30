@@ -70,7 +70,7 @@ class SherpaRizehEngine private constructor(
                 threshold = 0.5f,
                 minSilenceDuration = 0.5f,
                 minSpeechDuration = 0.25f,
-                windowSize = 512,
+                windowSize = VAD_WINDOW,
                 maxSpeechDuration = 12f,
             ),
             sampleRate = SAMPLE_RATE_HZ,
@@ -81,9 +81,12 @@ class SherpaRizehEngine private constructor(
     }
 }
 
+private const val VAD_WINDOW = 512
+
 private class SherpaSegmenter(private val vad: Vad) : SegmentDetector {
     override fun accept(samples: FloatArray): List<FloatArray> {
-        vad.acceptWaveform(samples)
+        // sherpa-onnx merges the decision of all windows in one call, so feed one at a time.
+        forEachWindow(samples, VAD_WINDOW) { vad.acceptWaveform(it) }
         return drain()
     }
 
