@@ -135,7 +135,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 49 | Download the APK for the installed ABI only; SHA-256, size and trusted-host checks | WNV — ABI and checksum rules JVM-tested; download not run |
 | 50 | Verify the APK before install: same package, newer versionCode, same signing certificate, same ABI | WNV — signature and ABI checks use PackageManager and the installed APK; needs a release-signed build on the phone to test |
 | 52 | Bubble: tap starts recording at once; model stays loaded while the bubble is shown; idle timer after it hides | WNV — `EngineHolderTest` (pin, non-blocking load, retry after failure); not run on phone |
-| 53 | UI: main screen = history + general settings only; general settings hub; no in-app log | WNV — layouts parse; Kotlin references checked; CI build pending |
+| 53 | UI: main screen = history + general settings only; general settings hub; no in-app log | DV — CI build passed on fb3bc99 (unit tests, lint, APKs); look not checked on a phone |
 | 51 | Install through the system installer (FileProvider, ACTION_VIEW), user confirms; "allow installs" page when needed | WNV — FileProvider limited to `cache/updates/` (`update_paths.xml`, ProjectGuard-tested) |
 | 48 | APK size reported (<100 MB target) | DV — universal debug APK 93,085,017 bytes (run 52570976287; target <100 MB met, with little margin). Reported in the PR comment |
 | 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV — NOTICE and THIRD_PARTY_LICENSES rewritten with every file and origin; CI diff-checks the asset copies; ONNX Runtime full notices shipped in assets |
@@ -143,3 +143,17 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 51 | Unit tests: text splicing, state machine, segment joining, cancel | DV — the JVM test classes listed in Stage 4 compile and pass in CI (see the run that adds them) |
 | 52 | README Persian + English (Play Protect, restricted settings, Auto Blocker) | DV — README rewritten (no CI check of text); install section points to preview releases |
 | 53 | Phone acceptance (bubble, mic, insert in apps, 10-min speech, 3 s target, airplane mode/lock/call/rotation) | ND — owner verifies on phone (not verified) |
+
+## Update round: review, design and dark mode
+
+| # | Item | Status |
+|---|---|---|
+| 54 | Download byte path: `copyAndHash`, `declaredLengthAcceptable` (G2) | DV — `DownloadTest` in CI; HTTP and file glue still manual (test plan G2) |
+| 55 | Version gate: `scripts/check-release-version.sh` (G6) | WNV — tested on a scratch repo; manual gate in RELEASE.md until a release workflow exists |
+| 56 | Security decision for an APK (`UpdatePolicy.rejectReason`, `digestMatches`) | DV — `SecurityBoundaryTest` in CI |
+| 57 | Feed/cancel race (`DictationSession`) | DV — stress test `cancelRacingFeedNeverThrowsOrDelivers` in CI; code path reviewed (`feedLock`) |
+| 58 | Design passes (unslop) on all screens; status dot as the one accent; 4 px grid | WNV — layouts parse, references checked; look not checked on a phone; design record in `docs/DESIGN.md` |
+| 59 | Dark mode and light/dark/system switch on the main screen (`AppTheme`, `BenevisApp`, `Settings.themeMode`) | DV — CI build passed on `fb3bc99` after a lint fix (`app:tint`); look not checked on a phone |
+| 60 | Bubble follows the system theme, not the in-app choice | Known limitation; see docs/DESIGN.md |
+| 61 | Bubble 20-second wait (model release while the bubble is visible) | WNV — fix in code (`Recognition.keepLoaded`); not measured on a phone |
+| 62 | Release gate (owner merges; no tag or Release until the owner says so) | ND — owner decision |

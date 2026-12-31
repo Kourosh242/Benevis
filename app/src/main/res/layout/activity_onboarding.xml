@@ -8,7 +8,7 @@
 <TextView style="@style/Text.Caption" android:id="@+id/progressText" />
 <LinearLayout style="@style/Card" android:id="@+id/card1">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-<ImageView android:id="@+id/step1Dot" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_nib_off" android:importantForAccessibility="no" />
+<View android:id="@+id/step1Dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="12dp" android:background="@drawable/bg_dot_off" android:importantForAccessibility="no" />
 <TextView style="@style/Text.Heading" android:text="@string/onboarding_step1_title" android:layout_width="0dp" android:layout_weight="1" />
 <TextView style="@style/Text.Caption" android:id="@+id/step1Status" android:layout_width="wrap_content" android:layout_marginTop="0dp" />
 </LinearLayout>
@@ -17,7 +17,7 @@
 </LinearLayout>
 <LinearLayout style="@style/Card" android:id="@+id/card2">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-<ImageView android:id="@+id/step2Dot" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_nib_off" android:importantForAccessibility="no" />
+<View android:id="@+id/step2Dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="12dp" android:background="@drawable/bg_dot_off" android:importantForAccessibility="no" />
 <TextView style="@style/Text.Heading" android:text="@string/onboarding_step2_title" android:layout_width="0dp" android:layout_weight="1" />
 <TextView style="@style/Text.Caption" android:id="@+id/step2Status" android:layout_width="wrap_content" android:layout_marginTop="0dp" />
 </LinearLayout>
@@ -26,7 +26,7 @@
 </LinearLayout>
 <LinearLayout style="@style/Card" android:id="@+id/card3">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-<ImageView android:id="@+id/step3Dot" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_nib_off" android:importantForAccessibility="no" />
+<View android:id="@+id/step3Dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="12dp" android:background="@drawable/bg_dot_off" android:importantForAccessibility="no" />
 <TextView style="@style/Text.Heading" android:text="@string/onboarding_step3_title" android:layout_width="0dp" android:layout_weight="1" />
 <TextView style="@style/Text.Caption" android:text="@string/onboarding_optional" android:layout_width="wrap_content" android:layout_marginTop="0dp" />
 </LinearLayout>
@@ -35,7 +35,7 @@
 </LinearLayout>
 <LinearLayout style="@style/Card" android:id="@+id/card4">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-<ImageView android:id="@+id/step4Dot" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_nib_off" android:importantForAccessibility="no" />
+<View android:id="@+id/step4Dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="12dp" android:background="@drawable/bg_dot_off" android:importantForAccessibility="no" />
 <TextView style="@style/Text.Heading" android:text="@string/onboarding_step4_title" android:layout_width="0dp" android:layout_weight="1" />
 <TextView style="@style/Text.Caption" android:text="@string/onboarding_optional" android:layout_width="wrap_content" android:layout_marginTop="0dp" />
 </LinearLayout>

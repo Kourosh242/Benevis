@@ -38,3 +38,9 @@
 - Preview releases are debug-signed. Installing over an older preview needs the same key.
 - The universal APK was 114,246,003 bytes in the PR #2 build report (the 93 MB figure is out of date).
 - Update check limits: GitHub anonymous API allows 60 requests per hour per IP. The check reads the newest 30 releases only. If none has an APK for this build's ABI, it reports "no release".
+
+## Reviewed: feed and cancel (DictationSession)
+
+- Feed, finish and cancel take the same `feedLock`, so a segment cannot be submitted after cancel. A decode that ends late sees `cancelled` and drops its result.
+- A JVM stress test (`cancelRacingFeedNeverThrowsOrDelivers`) runs feeding and cancel on two threads. It runs in CI. It is not a proof, and it has not been run on a phone.
+

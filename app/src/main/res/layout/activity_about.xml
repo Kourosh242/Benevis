@@ -16,11 +16,11 @@
 </LinearLayout>
 <LinearLayout style="@style/Card">
 <TextView style="@style/Text.Heading" android:text="@string/about_notice" />
-<TextView style="@style/Text.Caption" android:id="@+id/noticeText" android:layoutDirection="ltr" android:textDirection="ltr" android:textSize="12sp" />
+<TextView style="@style/Text.Caption" android:id="@+id/noticeText" android:layoutDirection="ltr" android:textDirection="ltr" android:textSize="13sp" />
 </LinearLayout>
 <LinearLayout style="@style/Card">
 <TextView style="@style/Text.Heading" android:text="@string/about_third_party" />
-<TextView style="@style/Text.Caption" android:id="@+id/thirdPartyText" android:layoutDirection="ltr" android:textDirection="ltr" android:textSize="12sp" />
+<TextView style="@style/Text.Caption" android:id="@+id/thirdPartyText" android:layoutDirection="ltr" android:textDirection="ltr" android:textSize="13sp" />
 </LinearLayout>
 </LinearLayout>
 </ScrollView>
