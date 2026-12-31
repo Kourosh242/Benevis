@@ -59,6 +59,13 @@ The CI run numbers in the table below refer to earlier code.
 - On the phone: Diagnostics screen, "event log" box with a copy button.
 - In CI: step logs. The workflow never prints secrets.
 
+## Update channel (GitHub only)
+- Release assets must be named `benevis-release-<universal|arm64-v8a|armeabi-v7a>.apk` with a `.sha256` file next to each. CI already produces these names when the release signing secrets exist.
+- The updater ignores drafts, pre-releases, `preview-<sha>` tags and tags that are not `vX.Y.Z`.
+- Each release must bump `versionCode` in `app/build.gradle.kts`. Android refuses an install with the same or a lower versionCode, and the updater checks this first.
+- The update only works when the installed app and the new APK are signed with the same key. A debug-signed install cannot update to a release-signed build, and the reverse. The first update path therefore needs release signing secrets set in GitHub.
+- The update check is never run in the background. The user taps it in Settings.
+
 ## Decisions taken
 1. Kotlin comes from AGP built-in Kotlin. The separate Kotlin Android plugin is forbidden since AGP 9.0 and was removed.
 2. Test-insert from Diagnostics arms the bubble and inserts on tick in another app, because the Diagnostics screen itself holds focus.
@@ -67,6 +74,7 @@ The CI run numbers in the table below refer to earlier code.
 5. Speech engine: Shenava Rizeh v1.6 (owner's choice). The v1.6 model card and the export's LICENSE say GPL-3.0-or-later. The owner decided: Benevis is licensed GPL-3.0-or-later (replacing the earlier Apache-2.0), so the model and the app match. The conflict record stays in NOTICE section 1 and KNOWN_ISSUES. Koochik is not shipped. Do not send any permission request to the model author.
 6. Gradle wrapper jar taken from the official v9.6.0 tag.
 8. Because CI logs cannot be downloaded from the development sandbox, a failing PR run posts the last 150 lines of the unit-test and lint output as a PR comment (`failure()` step). Build output only: no secrets, audio or recognized text.
+9. Network (owner decision, GitHub-only distribution, no Play for now). The app stays offline except the Settings "Check for updates" entry. The merged manifest now declares INTERNET and REQUEST_INSTALL_PACKAGES, because one universal APK cannot grant INTERNET to one screen only. Enforcement: all network APIs live in `app/src/main/java/.../update/` (`ProjectGuardTest.networkCodeStaysInTheUpdatePackage` and a CI grep); CI also allows only the listed permissions. The update check reads the GitHub releases list, downloads the APK matching the installed ABI, verifies SHA-256, size, package name, versionCode, signing certificate and ABI, then opens the system installer (the user confirms). Do not add other network calls.
 7. CI also runs on `pull_request` into `main` (in addition to push to `main` and manual dispatch). Without it a feature branch gets no build before merge. Costs Linux minutes; remove if the minute budget is tight.
 
 ## Requirement table
@@ -112,7 +120,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 34 | Target-field tracking; focus-moved → clipboard + notify | WNV — compared by window, view id and class; message shown on the bubble |
 | 35 | Hide/disable bubble on password fields | WNV — bubble hidden; a dictation in progress is aborted when a password field gets focus |
 | 36 | Permissions: RECORD_AUDIO; FGS/FGS_MICROPHONE/POST_NOTIFICATIONS | WNV |
-| 37 | No INTERNET; CI check on merged manifest | DV — merged-manifest INTERNET check passed in CI runs 52553050216 and 52570976287 |
+| 37 | Offline except the update check; network code confined to `update/`; CI permission allowlist | WNV — superseded the earlier "no INTERNET" check (decision 9); the new CI step and the ProjectGuard test run on the next CI run |
 | 38 | Onboarding: mic, accessibility, restricted settings, Samsung battery | WNV — four steps with buttons (restricted settings opens app details; battery opens battery-optimisation settings) |
 | 39 | Settings: path, threads, idle timeout | WNV — all three used by the engine and the path selection |
 | 40 | Diagnostics works without model: bubble test, mic level A/B, fixed sentence insert, device/ABI/RAM, load/decode times, event log with copy | WNV — load/decode times now show real values after a load |
@@ -123,6 +131,10 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 45 | Private-plan economy: caching, 3-day artifact retention | DV — retention 3 days; native and model caches in use (runs 52569506327, 52570976287) |
 | 46 | Unit tests + lint in CI | DV — unit tests (EventLogTest) and lint passed in CI run 52553050216 |
 | 47 | APK + SHA-256 uploaded | DV — APK + SHA-256 uploaded as artifact benevis-apk-debug (3-day retention) in CI run 52553050216 |
+| 48 | Settings "Check for updates": reads GitHub releases (tag, draft/prerelease, assets), offers only a newer version | WNV — `UpdatePolicy` and `GithubReleases` JVM-tested; the network call is not run in CI |
+| 49 | Download the APK for the installed ABI only; SHA-256, size and trusted-host checks | WNV — ABI and checksum rules JVM-tested; download not run |
+| 50 | Verify the APK before install: same package, newer versionCode, same signing certificate, same ABI | WNV — signature and ABI checks use PackageManager and the installed APK; needs a release-signed build on the phone to test |
+| 51 | Install through the system installer (FileProvider, ACTION_VIEW), user confirms; "allow installs" page when needed | WNV — FileProvider limited to `cache/updates/` (`update_paths.xml`, ProjectGuard-tested) |
 | 48 | APK size reported (<100 MB target) | DV — universal debug APK 93,085,017 bytes (run 52570976287; target <100 MB met, with little margin). Reported in the PR comment |
 | 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV — NOTICE and THIRD_PARTY_LICENSES rewritten with every file and origin; CI diff-checks the asset copies; ONNX Runtime full notices shipped in assets |
 | 50 | Speech model license stated in NOTICE | DV — v1.6 says GPL-3.0-or-later (model card and LICENSE file in the pinned export). Owner decided Benevis is GPL-3.0-or-later; conflict resolved, record kept in NOTICE section 1 |

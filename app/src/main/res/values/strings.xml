@@ -118,4 +118,26 @@
     <string name="history_clear_confirm">همهٔ تاریخچه پاک شود؟</string>
     <string name="history_save">ذخیرهٔ متن‌های دیکته‌شده</string>
     <string name="history_privacy">فقط روی همین گوشی می‌ماند، پشتیبان‌گیری ابری نمی‌شود و حداکثر ۱۰۰ مورد آخر نگه داشته می‌شود</string>
+    <string name="settings_update_title">به‌روزرسانی</string>
+    <string name="settings_update_note">فقط این بخش به اینترنت دسترسی دارد: فهرست انتشارهای GitHub را می‌خواند و فایل را فقط وقتی شما بخواهید دانلود می‌کند. بقیهٔ برنامه کاملاً آفلاین است.</string>
+    <string name="update_check">بررسی به‌روزرسانی</string>
+    <string name="update_install">دانلود و نصب</string>
+    <string name="update_allow_install">باز کردن اجازهٔ نصب</string>
+    <string name="update_checking">در حال بررسی…</string>
+    <string name="update_status_idle">نسخهٔ نصب‌شده: %1$s</string>
+    <string name="update_status_uptodate">نسخهٔ شما به‌روز است (%1$s).</string>
+    <string name="update_status_available">نسخهٔ %1$s موجود است. برای دانلود و نصب، دکمه را بزنید.</string>
+    <string name="update_status_downloading">در حال دانلود و بررسی فایل…</string>
+    <string name="update_status_installer">نصب‌کنندهٔ سیستم باز شد. برای تأیید، آن را دنبال کنید.</string>
+    <string name="update_status_permission">برای نصب، اجازهٔ نصب برنامه از «بنویس» لازم است. اجازه را بدهید و به اینجا برگردید.</string>
+    <string name="update_err_network">اتصال به اینترنت برقرار نشد یا GitHub در دسترس نبود.</string>
+    <string name="update_err_no_release">انتشار رسمی مناسب این نوع برنامه پیدا نشد.</string>
+    <string name="update_err_checksum">بررسی SHA-256 فایل ناموفق بود؛ فایل حذف شد.</string>
+    <string name="update_err_size">اندازهٔ فایل با اطلاعات انتشار یکی نیست؛ فایل حذف شد.</string>
+    <string name="update_err_not_this_app">فایل دانلودی متعلق به بنویس نیست.</string>
+    <string name="update_err_version">این فایل جدیدتر از نسخهٔ نصب‌شده نیست.</string>
+    <string name="update_err_signature">امضای فایل با نسخهٔ نصب‌شده یکی نیست؛ نصب انجام نشد.</string>
+    <string name="update_err_variant">فایل دانلودی با نوع این برنامه (معماری پردازنده) یکی نیست.</string>
+    <string name="update_err_generic">به‌روزرسانی انجام نشد.</string>
+    <string name="about_network">بنویس در حالت عادی به اینترنت وصل نمی‌شود. تنها استثنا «بررسی به‌روزرسانی» در تنظیمات است که فقط با زدن دکمه انجام می‌شود.</string>
 </resources>

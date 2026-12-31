@@ -118,4 +118,26 @@
     <string name="history_clear_confirm">Delete the whole history?</string>
     <string name="history_save">Save dictated text</string>
     <string name="history_privacy">Stays on this phone, is left out of cloud backup, and keeps the newest 100 items</string>
+    <string name="settings_update_title">Updates</string>
+    <string name="settings_update_note">Only this section uses the internet: it reads the list of GitHub releases and downloads a file only when you ask. The rest of the app is fully offline.</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_allow_install">Allow installing</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_status_idle">Installed version: %1$s</string>
+    <string name="update_status_uptodate">You are up to date (%1$s).</string>
+    <string name="update_status_available">Version %1$s is available. Tap the button to download and install it.</string>
+    <string name="update_status_downloading">Downloading and checking the file…</string>
+    <string name="update_status_installer">The system installer is open. Follow it to confirm.</string>
+    <string name="update_status_permission">To install, Benevis needs permission to install apps. Grant it, then come back here.</string>
+    <string name="update_err_network">Could not connect to the internet, or GitHub was unavailable.</string>
+    <string name="update_err_no_release">No official release was found for this build type.</string>
+    <string name="update_err_checksum">The SHA-256 check of the file failed; the file was deleted.</string>
+    <string name="update_err_size">The file size does not match the release; the file was deleted.</string>
+    <string name="update_err_not_this_app">The downloaded file is not Benevis.</string>
+    <string name="update_err_version">This file is not newer than the installed version.</string>
+    <string name="update_err_signature">The file is signed differently from the installed app; nothing was installed.</string>
+    <string name="update_err_variant">The downloaded file does not match this app\'s CPU build.</string>
+    <string name="update_err_generic">The update did not finish.</string>
+    <string name="about_network">Benevis works offline. The only exception is \'Check for updates\' in Settings, which uses the internet only when you tap it.</string>
 </resources>

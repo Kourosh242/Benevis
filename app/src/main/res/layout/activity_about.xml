@@ -12,6 +12,7 @@
 </LinearLayout>
 <TextView style="@style/Text.Caption" android:id="@+id/versionText" />
 <TextView style="@style/Text.Body" android:text="@string/about_model_license" />
+<TextView style="@style/Text.Body" android:text="@string/about_network" android:layout_marginTop="8dp" />
 </LinearLayout>
 <LinearLayout style="@style/Card">
 <TextView style="@style/Text.Heading" android:text="@string/about_notice" />
