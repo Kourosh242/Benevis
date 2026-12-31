@@ -109,7 +109,7 @@ object UpdateChecker {
             throw UpdateException(UpdateException.Code.SIZE)
         }
         val actual = digest.digest().joinToString("") { "%02x".format(it) }
-        if (actual != expected) {
+        if (!UpdatePolicy.digestMatches(expected, actual)) {
             partial.delete()
             throw UpdateException(UpdateException.Code.CHECKSUM)
         }

@@ -54,17 +54,19 @@ internal object SafeHttp {
     }
 
     /** Reads at most [limit] bytes as UTF-8. Fails if the body is longer. */
-    fun readText(conn: HttpURLConnection, limit: Int): String {
-        conn.inputStream.use { input ->
-            val out = java.io.ByteArrayOutputStream()
-            val buf = ByteArray(8192)
-            while (true) {
-                val n = input.read(buf)
-                if (n < 0) break
-                if (out.size() + n > limit) throw IOException("response larger than $limit bytes")
-                out.write(buf, 0, n)
-            }
-            return out.toString(Charsets.UTF_8.name())
+    fun readText(conn: HttpURLConnection, limit: Int): String =
+        conn.inputStream.use { readLimited(it, limit) }
+
+    /** Reads the whole stream as UTF-8, failing as soon as it passes [limit] bytes. */
+    fun readLimited(input: java.io.InputStream, limit: Int): String {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            if (out.size() + n > limit) throw IOException("response larger than $limit bytes")
+            out.write(buf, 0, n)
         }
+        return out.toString(Charsets.UTF_8.name())
     }
 }

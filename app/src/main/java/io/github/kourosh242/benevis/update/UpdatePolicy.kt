@@ -138,6 +138,39 @@ object UpdatePolicy {
             .maxByOrNull { it.version }
     }
 
+    /**
+     * Facts read from an APK, kept free of Android types so the decision can be tested.
+     * [certificates] are hex-encoded signing certificates.
+     */
+    data class ApkFacts(
+        val packageName: String,
+        val versionCode: Long,
+        val certificates: List<String>,
+        val variant: String?,
+    )
+
+    /**
+     * The security decision for a downloaded APK. Returns the reason to refuse it, or null when it
+     * may be handed to the system installer. The system installer still asks the user to confirm.
+     */
+    fun rejectReason(
+        installed: ApkFacts,
+        downloaded: ApkFacts,
+        expectedVariant: String,
+    ): UpdateException.Code? {
+        if (downloaded.packageName != installed.packageName) return UpdateException.Code.NOT_THIS_APP
+        if (downloaded.versionCode <= installed.versionCode) return UpdateException.Code.VERSION
+        if (downloaded.certificates.isEmpty() || downloaded.certificates != installed.certificates) {
+            return UpdateException.Code.SIGNATURE
+        }
+        if (downloaded.variant != expectedVariant) return UpdateException.Code.VARIANT
+        return null
+    }
+
+    /** Compares the expected digest with the computed one. Both are hex; case does not matter. */
+    fun digestMatches(expected: String?, actualHex: String): Boolean =
+        expected != null && expected.isNotEmpty() && expected.lowercase() == actualHex.lowercase()
+
     /** True only when the candidate is strictly newer than the installed version name. */
     fun isNewer(candidate: Candidate, installedVersionName: String): Boolean {
         val installed = Version.parse(installedVersionName) ?: return false

@@ -32,7 +32,6 @@
     <string name="settings_threads">Processing threads</string>
     <string name="settings_idle_timeout">Model idle timeout (seconds)</string>
 
-    <!-- Diagnostics -->
 
     <!-- About -->
     <string name="about_title">About Benevis</string>

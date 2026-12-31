@@ -35,7 +35,6 @@ The CI run numbers in the table below refer to earlier code.
 - `TextInserter` — API 33+ `commitText`; API 29–32 `ACTION_SET_TEXT` with selection replacement; clipboard fallback. Password check.
 - `AudioRecorder` — path A capture, 16 kHz mono PCM16 → float, no disk writes, silent-capture detection.
 - `MicForegroundService` — path B (foreground microphone service).
-- `EventLog` — bounded in-memory log (never audio or recognized text).
 - `Settings` — SharedPreferences (recording path, threads default 2, idle timeout, bubble position).
 - Activities: `MainActivity` (history and general settings only), `GeneralSettingsActivity` (setup guide, settings, update check, about), `OnboardingActivity`, `SettingsActivity`, `UpdateActivity`, `HistoryActivity`, `AboutActivity`.
 - `app/src/main/java/com/k2fsa/sherpa/onnx/` — sherpa-onnx Kotlin API copied from v2.0.4 (package kept; JNI names depend on it).
@@ -130,7 +129,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 43 | Release signing from secrets; never print | WNV |
 | 44 | Missing secrets → clearly labelled debug APK | DV — debug-signed fallback path ran in CI run 52553050216 (release signing path NOT run: no secrets) |
 | 45 | Private-plan economy: caching, 3-day artifact retention | DV — retention 3 days; native and model caches in use (runs 52569506327, 52570976287) |
-| 46 | Unit tests + lint in CI | DV — unit tests (EventLogTest) and lint passed in CI run 52553050216 |
+| 46 | Unit tests + lint in CI | DV — unit tests and lint passed in CI run 52553050216 (EventLogTest was later removed with the event log) |
 | 47 | APK + SHA-256 uploaded | DV — APK + SHA-256 uploaded as artifact benevis-apk-debug (3-day retention) in CI run 52553050216 |
 | 48 | General settings → "Check for updates": reads GitHub releases (tag, draft/prerelease, assets), offers only a newer version | WNV — `UpdatePolicy` and `GithubReleases` JVM-tested; the network call is not run in CI |
 | 49 | Download the APK for the installed ABI only; SHA-256, size and trusted-host checks | WNV — ABI and checksum rules JVM-tested; download not run |

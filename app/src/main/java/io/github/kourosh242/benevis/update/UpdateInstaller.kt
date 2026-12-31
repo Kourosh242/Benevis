@@ -37,15 +37,12 @@ object UpdateInstaller {
         val archive = pm.getPackageArchiveInfo(apk.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
             ?: throw UpdateException(UpdateException.Code.BAD_RESPONSE)
 
-        if (archive.packageName != context.packageName) throw UpdateException(UpdateException.Code.NOT_THIS_APP)
-        if (archive.longVersionCode <= installed.longVersionCode) {
-            throw UpdateException(UpdateException.Code.VERSION)
-        }
-        if (certificates(archive) != certificates(installed) || certificates(archive).isEmpty()) {
-            throw UpdateException(UpdateException.Code.SIGNATURE)
-        }
-        val variant = UpdatePolicy.variantOf(zipEntries(apk))
-        if (variant != expectedVariant) throw UpdateException(UpdateException.Code.VARIANT)
+        val reason = UpdatePolicy.rejectReason(
+            installed = facts(installed, variant = null),
+            downloaded = facts(archive, UpdatePolicy.variantOf(zipEntries(apk))),
+            expectedVariant = expectedVariant,
+        )
+        if (reason != null) throw UpdateException(reason)
     }
 
     /** The ABI variant of the installed app, read from its own APK. Null if unknown. */
@@ -74,10 +71,14 @@ object UpdateInstaller {
     }
 
     @Suppress("DEPRECATION")
-    private fun certificates(info: PackageInfo): List<List<Byte>> {
-        val signing = info.signingInfo ?: return emptyList()
-        val signers = signing.apkContentsSigners ?: return emptyList()
-        return signers.map { it.toByteArray().toList() }
+    private fun facts(info: PackageInfo, variant: String?): UpdatePolicy.ApkFacts {
+        val signers = info.signingInfo?.apkContentsSigners.orEmpty()
+        return UpdatePolicy.ApkFacts(
+            packageName = info.packageName,
+            versionCode = info.longVersionCode,
+            certificates = signers.map { s -> s.toByteArray().joinToString("") { "%02x".format(it) } },
+            variant = variant,
+        )
     }
 
     private fun zipEntries(apk: File): List<String> =

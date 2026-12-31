@@ -32,7 +32,6 @@
     <string name="settings_threads">تعداد رشته‌های پردازش</string>
     <string name="settings_idle_timeout">مهلت آزاد شدن مدل (ثانیه)</string>
 
-    <!-- Diagnostics -->
 
     <!-- About -->
     <string name="about_title">دربارهٔ بنویس</string>
