@@ -1,7 +1,0 @@
-# Shell scripts and gradlew break with CRLF line endings on CI runners.
-* text=auto eol=lf
-*.bat text eol=crlf
-*.jar binary
-*.png binary
-*.ttf binary
-*.onnx binary
