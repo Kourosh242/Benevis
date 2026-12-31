@@ -105,7 +105,7 @@
     <string name="update_err_checksum">بررسی SHA-256 فایل ناموفق بود؛ فایل حذف شد.</string>
     <string name="update_err_size">اندازهٔ فایل با اطلاعات انتشار یکی نیست؛ فایل حذف شد.</string>
     <string name="update_err_not_this_app">فایل دانلودی متعلق به بنویس نیست.</string>
-    <string name="update_err_version">این فایل جدیدتر از نسخهٔ نصب‌شده نیست.</string>
+    <string name="update_err_version">شمارهٔ ساخت این فایل از نسخهٔ نصب‌شده بالاتر نیست. انتشار باید شمارهٔ ساخت (versionCode) بالاتری داشته باشد.</string>
     <string name="update_err_signature">امضای فایل با نسخهٔ نصب‌شده یکی نیست؛ نصب انجام نشد.</string>
     <string name="update_err_variant">فایل دانلودی با نوع این برنامه (معماری پردازنده) یکی نیست.</string>
     <string name="update_err_generic">به‌روزرسانی انجام نشد.</string>

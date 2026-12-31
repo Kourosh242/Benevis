@@ -2,6 +2,8 @@ package io.github.kourosh242.benevis.update
 
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.security.MessageDigest
 
 /** Reads the public GitHub release list and downloads the matching APK. Network use stays in this package. */
@@ -68,6 +70,7 @@ object UpdateChecker {
         partial.delete()
 
         val digest = MessageDigest.getInstance("SHA-256")
+        val limit = minOf(UpdatePolicy.MAX_APK_BYTES, candidate.apk.size)
         var total = 0L
         val conn = try {
             SafeHttp.get(candidate.apk.url, "application/octet-stream") { UpdatePolicy.isTrustedReleaseUrl(it) }
@@ -75,24 +78,11 @@ object UpdateChecker {
             throw UpdateException(UpdateException.Code.NETWORK, e)
         }
         try {
-            val declared = conn.contentLengthLong
-            if (declared >= 0 && declared != candidate.apk.size) {
+            if (!UpdatePolicy.declaredLengthAcceptable(conn.contentLengthLong, candidate.apk.size)) {
                 throw UpdateException(UpdateException.Code.SIZE)
             }
-            conn.inputStream.use { input ->
-                partial.outputStream().use { out ->
-                    val buf = ByteArray(BUFFER)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        total += n
-                        if (total > UpdatePolicy.MAX_APK_BYTES || total > candidate.apk.size) {
-                            throw UpdateException(UpdateException.Code.SIZE)
-                        }
-                        digest.update(buf, 0, n)
-                        out.write(buf, 0, n)
-                    }
-                }
+            total = conn.inputStream.use { input ->
+                partial.outputStream().use { out -> copyAndHash(input, out, digest, limit) }
             }
         } catch (e: IOException) {
             partial.delete()
@@ -119,6 +109,24 @@ object UpdateChecker {
             throw UpdateException(UpdateException.Code.IO)
         }
         return target
+    }
+
+    /**
+     * Copies [input] to [out] and feeds every byte to [digest]. Stops with a SIZE error as soon as
+     * more than [limit] bytes arrive. Returns the number of bytes copied. Pure, so it can be tested.
+     */
+    internal fun copyAndHash(input: InputStream, out: OutputStream, digest: MessageDigest, limit: Long): Long {
+        val buf = ByteArray(BUFFER)
+        var total = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            total += n
+            if (total > limit) throw UpdateException(UpdateException.Code.SIZE)
+            digest.update(buf, 0, n)
+            out.write(buf, 0, n)
+        }
+        return total
     }
 
     private fun fetchChecksum(candidate: UpdatePolicy.Candidate): String {

@@ -167,6 +167,10 @@ object UpdatePolicy {
         return null
     }
 
+    /** The server may declare a length; if it does, it must match the release. -1 means unknown. */
+    fun declaredLengthAcceptable(declared: Long, expected: Long): Boolean =
+        declared < 0 || declared == expected
+
     /** Compares the expected digest with the computed one. Both are hex; case does not matter. */
     fun digestMatches(expected: String?, actualHex: String): Boolean =
         expected != null && expected.isNotEmpty() && expected.lowercase() == actualHex.lowercase()

@@ -105,7 +105,7 @@
     <string name="update_err_checksum">The SHA-256 check of the file failed; the file was deleted.</string>
     <string name="update_err_size">The file size does not match the release; the file was deleted.</string>
     <string name="update_err_not_this_app">The downloaded file is not Benevis.</string>
-    <string name="update_err_version">This file is not newer than the installed version.</string>
+    <string name="update_err_version">This build number (versionCode) is not higher than the installed one. The release needs a higher versionCode.</string>
     <string name="update_err_signature">The file is signed differently from the installed app; nothing was installed.</string>
     <string name="update_err_variant">The downloaded file does not match this app\'s CPU build.</string>
     <string name="update_err_generic">The update did not finish.</string>
