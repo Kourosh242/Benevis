@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
@@ -10,9 +11,9 @@
 <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="8dp" android:src="@drawable/ic_nib" android:importantForAccessibility="no" />
 </LinearLayout>
 <LinearLayout android:id="@+id/themeSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="2dp" android:background="@drawable/bg_segment">
-<ImageButton android:id="@+id/themeDark" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_moon" android:tint="@color/segment_icon" android:background="@drawable/bg_segment_item" android:contentDescription="@string/theme_dark" />
-<ImageButton android:id="@+id/themeLight" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_sun" android:tint="@color/segment_icon" android:background="@drawable/bg_segment_item" android:contentDescription="@string/theme_light" />
-<ImageButton android:id="@+id/themeSystem" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_device" android:tint="@color/segment_icon" android:background="@drawable/bg_segment_item" android:contentDescription="@string/theme_system" />
+<ImageButton android:id="@+id/themeDark" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_moon" app:tint="@color/segment_icon" android:background="@drawable/bg_segment_item" android:contentDescription="@string/theme_dark" />
+<ImageButton android:id="@+id/themeLight" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_sun" app:tint="@color/segment_icon" android:background="@drawable/bg_segment_item" android:contentDescription="@string/theme_light" />
+<ImageButton android:id="@+id/themeSystem" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_device" app:tint="@color/segment_icon" android:background="@drawable/bg_segment_item" android:contentDescription="@string/theme_system" />
 </LinearLayout>
 </LinearLayout>
 <TextView style="@style/Text.Body" android:text="@string/main_subtitle" android:layout_marginTop="4dp" />
