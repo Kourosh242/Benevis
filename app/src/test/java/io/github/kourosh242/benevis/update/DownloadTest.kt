@@ -80,4 +80,22 @@ class DownloadTest {
         assertFalse(UpdatePolicy.declaredLengthAcceptable(115_000_001, 115_000_000))
         assertFalse(UpdatePolicy.declaredLengthAcceptable(0, 115_000_000))
     }
+
+    @Test
+    fun stopsWhenTheWorkerIsInterrupted() {
+        Thread.currentThread().interrupt()
+        try {
+            UpdateChecker.copyAndHash(
+                java.io.ByteArrayInputStream(ByteArray(10)),
+                java.io.ByteArrayOutputStream(),
+                java.security.MessageDigest.getInstance("SHA-256"),
+                100L,
+            )
+            org.junit.Assert.fail("expected the copy to stop")
+        } catch (e: UpdateException) {
+            assertEquals(UpdateException.Code.IO, e.code)
+        } finally {
+            Thread.interrupted() // clear the flag for later tests
+        }
+    }
 }

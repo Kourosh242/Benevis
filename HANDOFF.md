@@ -8,8 +8,8 @@ stand-ins) and JVM-tested outside Gradle; **no Gradle build, lint or phone run h
 The CI run numbers in the table below refer to earlier code.
 
 ## Releases and preview builds
-- `.github/workflows/android.yml`: the shared build (native, models, tests, lint, APKs). Also callable (`workflow_call`).
-- `.github/workflows/release.yml`: on push to `main` (or manual run on any branch) it calls the shared build and publishes a **pre-release** `preview-<short sha>` with all APKs and `.sha256` files. It keeps the five newest previews.
+- `.github/workflows/ci.yml`: one workflow with the jobs `native` → `build` → `publish`.
+- `publish` runs on a push to `main` with debug-signed APKs and creates a **pre-release** `preview-<short sha>`. It keeps the five newest previews.
 - APKs: `benevis-DEBUG-universal.apk` (both ABIs), `benevis-DEBUG-arm64-v8a.apk`, `benevis-DEBUG-armeabi-v7a.apk`. Produced by Gradle `splits.abi` (`isUniversalApk = true`). The split replaces `abiFilters`.
 - Signing: the preview uses no secrets, so the APKs are debug-signed.
 
@@ -28,8 +28,8 @@ The CI run numbers in the table below refer to earlier code.
 | ONNX Runtime | 1.28.2 (`onnxruntime-android-1.28.2.zip`, 33,765,715 bytes) | sherpa build script defaults; release listing. SHA-256 `01518867…aff4d` from the GitHub API digest, pinned in `native/versions.env`; **the download itself is not yet verified in CI** |
 
 ## Architecture map (app/src/main/java/io/github/kourosh242/benevis)
-- `BenevisAccessibilityService` — main component. Keyboard detection via `windows` (`TYPE_INPUT_METHOD`), password hiding, owns the bubble, exposes `isEnabled`, `armTestInsert`, `requestBubbleTest`.
-- `BubbleController` — `TYPE_ACCESSIBILITY_OVERLAY` view (`view_bubble.xml`), non-focusable, drag with remembered position, states `IDLE/RECORDING/PROCESSING/ERROR`, test mode (tick inserts the armed sentence).
+- `BenevisAccessibilityService` — main component. Keyboard detection via `windows` (`TYPE_INPUT_METHOD`), password hiding, owns the bubble, exposes `isEnabled`.
+- `BubbleController` — `TYPE_ACCESSIBILITY_OVERLAY` view (`view_bubble.xml`), non-focusable, drag with remembered position, states `IDLE/RECORDING/PROCESSING/ERROR`.
 - `InkStrokeView`, `NibDotsView`, `LevelHistory`, `Ui.kt` — the calligraphy stroke, processing dots, shared screen base and digit helpers.
 - `HistoryStore` (pure, JVM-tested), `History.kt`, `HistoryActivity` — saved dictations.
 - `TextInserter` — API 33+ `commitText`; API 29–32 `ACTION_SET_TEXT` with selection replacement; clipboard fallback. Password check.
@@ -50,7 +50,7 @@ The CI run numbers in the table below refer to earlier code.
 - Assets `NOTICE.txt`, `THIRD_PARTY_LICENSES.txt` — shown in About.
 
 ## How to build
-- In CI: `.github/workflows/android.yml` (push to `main` or manual dispatch). Logs: the Actions run page, step output. APK + SHA-256 are in the run artifact (3-day retention). Release steps: RELEASE.md.
+- In CI: `.github/workflows/ci.yml` (push to `main` or manual dispatch). Logs: the Actions run page, step output. APK + SHA-256 are in the run artifact (3-day retention). Release steps: RELEASE.md.
 - Locally (needs JDK 17 and an Android SDK with the components above): `./gradlew testDebugUnitTest lint assembleDebug`.
 - Signing: release signing reads `SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD` (env or `app/signing.properties`, which is git-ignored). Without them, and on every pull request, CI builds a debug APK named `benevis-DEBUG-*.apk`.
 
@@ -96,8 +96,8 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 10 | Copy only needed Kotlin API files, package kept | DV — copied files compile in CI run 52553050216 (behaviour not run) |
 | 11 | 16 KB LOAD alignment check (readelf) on arm64 | DV — check passed for every arm64 library, native outputs and inside the APK (run 52570976287) |
 | 12 | Native build cache keyed by tag/NDK/ABI/flags | DV — cache keyed as specified; a later run restored it and skipped the sherpa build (run 52569506327) |
-| 13 | Model download + SHA-256 verify (CI) | DV for v1.0 (run 52570976287). For v1.6: encoder/decoder/joiner pinned; tokens.txt NOT pinned, so fetch-models fails until set. WNV |
-| 14 | Offline recognizer `OfflineNemoEncDecCtcModelConfig`, no per-feature normalization | Compiles in CI (run 52570976287); recognition NOT run (no decode executed anywhere) |
+| 13 | Model download + SHA-256 verify (CI) | DV for v1.0 (run 52570976287). For v1.6 all four files are pinned, tokens.txt on first use (see KNOWN_ISSUES). WNV |
+| 14 | Offline recognizer (Zipformer2 transducer, modified beam search) | WNV — not run on a phone |
 | 15 | Engine behind interface (for Koochik later) | Compiles in CI; the interface has one implementation |
 | 16 | AccessibilityService as main component | WNV |
 | 17 | Bubble as `TYPE_ACCESSIBILITY_OVERLAY`, no SYSTEM_ALERT_WINDOW | WNV |
@@ -125,7 +125,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 39 | Settings: path, threads, idle timeout | WNV — all three used by the engine and the path selection |
 | 40 | Diagnostics screen | REMOVED — screen, event log and test hooks deleted (UI redesign) |
 | 41 | Never log audio or recognized text | WNV (by construction; not reviewed further) |
-| 42 | CI on push main + dispatch, concurrency cancel | DV — CI runs on PRs and main; preview workflow `release.yml` added (WNV until its first run) |
+| 42 | CI on push main + dispatch, concurrency cancel | DV — CI runs on PRs and main; previews are published by the `publish` job (WNV) |
 | 43 | Release signing from secrets; never print | WNV |
 | 44 | Missing secrets → clearly labelled debug APK | DV — debug-signed fallback path ran in CI run 52553050216 (release signing path NOT run: no secrets) |
 | 45 | Private-plan economy: caching, 3-day artifact retention | DV — retention 3 days; native and model caches in use (runs 52569506327, 52570976287) |
@@ -154,6 +154,6 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 57 | Feed/cancel race (`DictationSession`) | DV — stress test `cancelRacingFeedNeverThrowsOrDelivers` in CI; code path reviewed (`feedLock`) |
 | 58 | Design passes (unslop) on all screens; status dot as the one accent; 4 px grid | WNV — layouts parse, references checked; look not checked on a phone; design record in `docs/DESIGN.md` |
 | 59 | Dark mode and light/dark/system switch on the main screen (`AppTheme`, `BenevisApp`, `Settings.themeMode`) | DV — CI build passed on `fb3bc99` after a lint fix (`app:tint`); look not checked on a phone |
-| 60 | Bubble follows the system theme, not the in-app choice | Known limitation; see docs/DESIGN.md |
+| 60 | Bubble follows the in-app theme choice | WNV; see docs/DESIGN.md |
 | 61 | Bubble 20-second wait (model release while the bubble is visible) | WNV — fix in code (`Recognition.keepLoaded`); not measured on a phone |
 | 62 | Release gate (owner merges; no tag or Release until the owner says so) | ND — owner decision |

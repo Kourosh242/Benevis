@@ -1,5 +1,6 @@
 package io.github.kourosh242.benevis
 
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
@@ -27,6 +28,7 @@ class UpdateActivity : BaseActivity() {
     private var installedVersion: String = ""
     /** A verified APK waiting for the user to allow installs from Benevis. */
     private var waitingForInstallPermission: File? = null
+    private var inForeground = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,17 +46,21 @@ class UpdateActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        // The user may come back from the "allow installs" page with permission granted.
-        val waiting = waitingForInstallPermission
-        if (waiting != null) {
-            if (!waiting.exists()) {
-                // A newer check replaced the file; the user starts again from the button.
-                waitingForInstallPermission = null
-                showIdleStatus()
-            } else if (UpdateInstaller.canInstall(this)) {
-                startInstaller(waiting)
-            }
+        inForeground = true
+        // A download that ended in the background, or a return from the "allow installs" page.
+        val waiting = waitingForInstallPermission ?: return
+        if (waiting.exists()) {
+            onVerified(waiting)
+        } else {
+            // A newer check replaced the file; the user starts again from the button.
+            waitingForInstallPermission = null
+            showIdleStatus()
         }
+    }
+
+    override fun onPause() {
+        inForeground = false
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -83,7 +89,13 @@ class UpdateActivity : BaseActivity() {
             val outcome: Any = try {
                 val variant = UpdateInstaller.installedVariant(app)
                     ?: throw UpdateException(UpdateException.Code.VARIANT)
-                UpdateChecker.check(variant, version)
+                val result = UpdateChecker.check(variant, version)
+                // A test build has another package name and key: refuse before a long download.
+                val debuggable = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+                if (debuggable && result is UpdateChecker.Result.Available) {
+                    throw UpdateException(UpdateException.Code.DEBUG_BUILD)
+                }
+                result
             } catch (e: UpdateException) {
                 e
             } catch (e: Exception) {
@@ -148,6 +160,11 @@ class UpdateActivity : BaseActivity() {
     }
 
     private fun onVerified(apk: File) {
+        // Android blocks starting the installer from the background: wait for onResume.
+        if (!inForeground) {
+            waitingForInstallPermission = apk
+            return
+        }
         if (UpdateInstaller.canInstall(this)) {
             startInstaller(apk)
         } else {
@@ -180,6 +197,7 @@ class UpdateActivity : BaseActivity() {
             UpdateException.Code.SIGNATURE -> R.string.update_err_signature
             UpdateException.Code.VARIANT -> R.string.update_err_variant
             UpdateException.Code.IO -> R.string.update_err_generic
+            UpdateException.Code.DEBUG_BUILD -> R.string.update_err_debug_build
         }
         updateStatus.setText(message)
         // Back to a fresh check: the next tap must not reuse a failed download.

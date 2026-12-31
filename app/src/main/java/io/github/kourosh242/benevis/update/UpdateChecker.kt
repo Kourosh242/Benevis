@@ -65,6 +65,8 @@ object UpdateChecker {
     fun download(candidate: UpdatePolicy.Candidate, dir: File): File {
         val expected = fetchChecksum(candidate)
         dir.mkdirs()
+        // Checked first, so a full disk is not reported as a network failure.
+        if (dir.usableSpace < candidate.apk.size) throw UpdateException(UpdateException.Code.IO)
         val target = File(dir, candidate.apk.name)
         val partial = File(dir, candidate.apk.name + ".part")
         partial.delete()
@@ -119,6 +121,8 @@ object UpdateChecker {
         val buf = ByteArray(BUFFER)
         var total = 0L
         while (true) {
+            // Leaving the update screen interrupts the worker: stop using the network.
+            if (Thread.currentThread().isInterrupted) throw UpdateException(UpdateException.Code.IO)
             val n = input.read(buf)
             if (n < 0) break
             total += n
@@ -160,5 +164,6 @@ class UpdateException(val code: UpdateException.Code, cause: Throwable? = null) 
         VERSION,
         SIGNATURE,
         VARIANT,
+        DEBUG_BUILD,
     }
 }

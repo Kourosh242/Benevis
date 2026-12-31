@@ -12,6 +12,7 @@ import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.TextView
@@ -36,8 +37,19 @@ class BubbleController(private val service: BenevisAccessibilityService) {
     private val handler = Handler(Looper.getMainLooper())
     private val settings = Settings(service)
 
-    private val root: View = LayoutInflater.from(ContextThemeWrapper(service, R.style.Theme_Benevis))
-        .inflate(R.layout.view_bubble, null)
+    /** Night flag the views were inflated with; the service rebuilds the bubble when it changes. */
+    val nightMode: Int = AppTheme.nightFlags(service)
+
+    private val themed = ContextThemeWrapper(service, R.style.Theme_Benevis).apply {
+        applyOverrideConfiguration(
+            Configuration().apply {
+                fontScale = 0f // keep the system font size
+                uiMode = nightMode
+            },
+        )
+    }
+
+    private val root: View = LayoutInflater.from(themed).inflate(R.layout.view_bubble, null)
     private val micButton: ImageButton = root.findViewById(R.id.micButton)
     private val tickButton: ImageButton = root.findViewById(R.id.tickButton)
     private val cancelButton: ImageButton = root.findViewById(R.id.cancelButton)
@@ -80,8 +92,7 @@ class BubbleController(private val service: BenevisAccessibilityService) {
     private var shown = false
     private var recordingSince = 0L
 
-    /** Night flag the views were inflated with; the service rebuilds the bubble when it changes. */
-    val nightMode: Int = service.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+    private var screenWidth = service.resources.displayMetrics.widthPixels
     val busy: Boolean get() = dictation.busy
 
     private val timerRunnable = object : Runnable {
@@ -98,6 +109,7 @@ class BubbleController(private val service: BenevisAccessibilityService) {
     private val clearMessageRunnable = Runnable { setState(currentState) }
 
     init {
+        root.layoutDirection = service.uiLayoutDirection()
         setupDrag()
         tickButton.setOnClickListener { haptic(it); dictation.tick() }
         cancelButton.setOnClickListener { haptic(it); dictation.cancel() }
@@ -116,6 +128,12 @@ class BubbleController(private val service: BenevisAccessibilityService) {
         val metrics = service.resources.displayMetrics
         val maxX = (metrics.widthPixels - root.width).coerceAtLeast(0)
         val maxY = (metrics.heightPixels - root.height).coerceAtLeast(0)
+        if (metrics.widthPixels != screenWidth) {
+            // Rotated: stay against the same edge instead of floating mid-screen.
+            val onRight = params.x + root.width / 2 >= screenWidth / 2
+            screenWidth = metrics.widthPixels
+            params.x = if (onRight) maxX else 0
+        }
         params.x = params.x.coerceIn(0, maxX)
         params.y = params.y.coerceIn(0, maxY)
         if (shown) wm.updateViewLayout(root, params)
@@ -174,7 +192,7 @@ class BubbleController(private val service: BenevisAccessibilityService) {
             errorText.visibility = View.GONE
         } else {
             errorText.text = visibleMessage
-            errorText.setTextColor(service.getColor(if (newState == State.ERROR) R.color.danger else R.color.ink))
+            errorText.setTextColor(themed.getColor(if (newState == State.ERROR) R.color.danger else R.color.ink))
             errorText.visibility = View.VISIBLE
         }
         errorText.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
@@ -220,6 +238,7 @@ class BubbleController(private val service: BenevisAccessibilityService) {
         var startX = 0
         var startY = 0
         var dragging = false
+        val slop = ViewConfiguration.get(service).scaledTouchSlop
         val drag = View.OnTouchListener { view, ev ->
             when (ev.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -233,19 +252,19 @@ class BubbleController(private val service: BenevisAccessibilityService) {
                 MotionEvent.ACTION_MOVE -> {
                     val dx = ev.rawX - downX
                     val dy = ev.rawY - downY
-                    if (dragging || abs(dx) > TOUCH_SLOP || abs(dy) > TOUCH_SLOP) {
+                    if (dragging || abs(dx) > slop || abs(dy) > slop) {
                         dragging = true
                         params.x = startX + dx.toInt()
                         params.y = startY + dy.toInt()
                         if (shown) wm.updateViewLayout(root, params)
                     }
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     if (dragging) {
                         val width = service.resources.displayMetrics.widthPixels
                         params.x = if (params.x + root.width / 2 < width / 2) 0 else width - root.width
                         onScreenChanged()
-                    } else if (view === micButton) {
+                    } else if (ev.action == MotionEvent.ACTION_UP && view === micButton) {
                         view.performClick()
                     }
                 }
@@ -258,6 +277,5 @@ class BubbleController(private val service: BenevisAccessibilityService) {
 
     companion object {
         private const val MESSAGE_MS = 4_000L
-        private const val TOUCH_SLOP = 12f
     }
 }

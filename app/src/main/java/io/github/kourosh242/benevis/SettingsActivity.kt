@@ -68,12 +68,7 @@ class SettingsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Path B stays selected across restarts but its service does not survive them.
-        if (settings.recordingPath == 1 && !MicForegroundService.isRunning &&
-            hasPermission(Manifest.permission.RECORD_AUDIO)
-        ) {
-            ContextCompat.startForegroundService(this, Intent(this, MicForegroundService::class.java))
-        }
+        MicForegroundService.startIfSelected(this)
     }
 
     /**
@@ -114,7 +109,18 @@ class SettingsActivity : BaseActivity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_PERMISSION) {
+        // Denied for good: Android shows no dialog any more, so open the app's settings.
+        if (requestCode == REQ_PERMISSION &&
+            permissions.firstOrNull() == Manifest.permission.RECORD_AUDIO &&
+            grantResults.firstOrNull() == PackageManager.PERMISSION_DENIED &&
+            !ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.RECORD_AUDIO)
+        ) {
+            startActivity(
+                Intent(
+                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:$packageName"),
+                ),
+            )
         }
     }
 

@@ -42,6 +42,7 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        MicForegroundService.startIfSelected(this)
         updateThemeSwitch()
         updateServiceStatus()
         History.onChanged = ::showRecent

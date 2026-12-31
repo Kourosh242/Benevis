@@ -4,8 +4,8 @@
 
 | Layer | Covers | Where |
 |---|---|---|
-| Unit (JVM) | dictation state machine, segment pipeline, engine lifetime, text insertion, password types, VAD windowing, event log | `app/src/test` |
-| Project guards (JVM) | service config, bubble theme, no network, string parity, license copies | `ProjectGuardTest` |
+| Unit (JVM) | dictation state machine, segment pipeline, engine lifetime, text insertion, password types, VAD windowing, update rules | `app/src/test` |
+| Project guards (JVM) | service config, bubble theme, network only in `update/`, string parity, license copies | `ProjectGuardTest` |
 | Manual, on a phone | everything that needs Android: service, bubble, microphone, insertion | checklist below |
 
 Run: `./gradlew testDebugUnitTest lint`
@@ -30,7 +30,7 @@ Android; testing them needs instrumented tests on a device or emulator.
 - [ ] دیکتهٔ ۳ دقیقه‌ای با مکث: متنی گم نشود
 - [ ] عوض کردن کادر پیش از پایان: متن به کلیپ‌بورد برود
 
-- [ ] متن دیکته در «تاریخچه» بیاید (هم از برنامه‌های دیگر، هم از «دفتر تمرین»)؛ کپی و حذف کار کند
+- [ ] متن دیکته در «تاریخچه» بیاید (از برنامه‌های مختلف)؛ کپی و حذف کار کند
 - [ ] با خاموش بودن «ذخیره»، چیزی اضافه نشود
 
 ### ۳. امنیت و میکروفون
@@ -44,7 +44,7 @@ Android; testing them needs instrumented tests on a device or emulator.
 - [ ] کشیدن حباب (حتی هنگام ضبط) و چسبیدن به لبه، چرخاندن صفحه
 - [ ] خط مرکبی با صدا حرکت کند و زمان‌سنج بشمارد
 - [ ] تم روشن و تیره، از جمله عوض کردن تم وقتی حباب دیده می‌شود
-- [ ] «دفتر تمرین» در صفحهٔ اصلی
+- [ ] تم انتخاب‌شده در برنامه روی حباب هم اعمال شود
 - [ ] صفحه‌ها زیر نوار وضعیت یا نوار عنوان نروند
 - [ ] بعد از ری‌استارت گوشی، مسیر انتخاب‌شده کار کند
 - [ ] بعد از ۱۰ دیکتهٔ پشت‌سرهم، بدون کرش

@@ -1,5 +1,6 @@
 package io.github.kourosh242.benevis
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
@@ -8,10 +9,12 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 
 /** Receives audio from the foreground service while a dictation is active. */
 interface AudioSink {
@@ -28,6 +31,7 @@ interface AudioSink {
 class MicForegroundService : Service() {
 
     private var recorder: AudioRecorder? = null
+    private var recorderSink: AudioSink? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -67,20 +71,22 @@ class MicForegroundService : Service() {
 
     /** Opens the microphone if something listens, closes it otherwise. Main thread. */
     private fun updateCapture(): Boolean {
-        if (sink == null) {
+        val target = sink
+        if (target == null) {
             stopCapture()
             return true
         }
-        if (recorder != null) return true
+        if (recorder != null && recorderSink === target) return true
+        stopCapture()
+        // Each recorder keeps its own sink: its last chunk can never reach a newer dictation.
         val rec = AudioRecorder()
-        rec.onLevel = { level ->
-            sink?.onLevel(level)
-        }
-        rec.onSamples = { samples -> sink?.onSamples(samples) }
-        rec.onAllZero = { sink?.onBlocked() }
+        rec.onLevel = { level -> target.onLevel(level) }
+        rec.onSamples = { samples -> target.onSamples(samples) }
+        rec.onAllZero = { target.onBlocked() }
         return try {
             rec.start()
             recorder = rec
+            recorderSink = target
             true
         } catch (e: Exception) {
             false
@@ -90,6 +96,7 @@ class MicForegroundService : Service() {
     private fun stopCapture(onStopped: (() -> Unit)? = null) {
         val rec = recorder
         recorder = null
+        recorderSink = null
         if (rec == null) {
             onStopped?.invoke()
         } else {
@@ -125,23 +132,27 @@ class MicForegroundService : Service() {
         var isRunning: Boolean = false
 
         /**
+         * Path B stays selected across restarts but its service does not survive them.
+         * Call from a visible screen only (Android 14+).
+         */
+        fun startIfSelected(context: Context) {
+            if (isRunning || Settings(context).recordingPath != 1) return
+            val mic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+            if (mic != PackageManager.PERMISSION_GRANTED) return
+            ContextCompat.startForegroundService(context, Intent(context, MicForegroundService::class.java))
+        }
+
+        /**
          * Receives the service audio while a dictation is active (called on the capture
          * thread). Pass null to detach. Returns false if capture could not start.
          */
         fun attachSink(newSink: AudioSink?, onDetached: (() -> Unit)? = null): Boolean {
             val service = instance
             if (newSink == null) {
-                // Stop first so the last chunk still reaches the old sink. The wait happens off
-                // the main thread; onDetached runs once the old sink can receive nothing more.
-                if (service != null) {
-                    service.stopCapture {
-                        sink = null
-                        onDetached?.invoke()
-                    }
-                } else {
-                    sink = null
-                    onDetached?.invoke()
-                }
+                // Detach at once; the running recorder still holds the old sink for its last
+                // chunk. onDetached runs once that sink can receive nothing more.
+                sink = null
+                if (service != null) service.stopCapture(onDetached ?: {}) else onDetached?.invoke()
                 return true
             }
             sink = newSink

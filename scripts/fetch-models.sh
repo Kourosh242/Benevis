@@ -26,6 +26,10 @@ fetch() {
     echo "::error::No SHA-256 pinned for $(basename "$out") in native/versions.env; refusing to use it."
     exit 1
   fi
+  # A cached file from another revision (or a damaged one) is downloaded again.
+  if [ -f "$out" ] && ! echo "$sha  $out" | sha256sum -c - >/dev/null 2>&1; then
+    rm -f "$out"
+  fi
   if [ ! -f "$out" ]; then
     curl -fL --retry 3 -o "$out.part" "$url"
     mv "$out.part" "$out"

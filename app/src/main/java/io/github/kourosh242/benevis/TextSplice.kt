@@ -19,8 +19,11 @@ object TextSplice {
             val c = selStart.coerceIn(0, existing.length)
             return Result(existing, c)
         }
-        val start = selStart.coerceIn(0, existing.length)
-        val end = selEnd.coerceIn(start, existing.length)
+        val anchor = selStart.coerceIn(0, existing.length)
+        // A backward selection reports its end before its start; a negative end means none.
+        val focus = if (selEnd < 0) anchor else selEnd.coerceIn(0, existing.length)
+        val start = minOf(anchor, focus)
+        val end = maxOf(anchor, focus)
         val before = existing.substring(0, start)
         val after = existing.substring(end)
         val lead = leading(before)

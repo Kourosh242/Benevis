@@ -9,7 +9,7 @@
 - [ ] For a signed build: the four signing secrets are set and the keystore is backed up offline
 
 ## Ship
-- [ ] Run *Android build* by hand on `main` (signed when the secrets exist)
+- [ ] Run *CI and preview* by hand on `main` (signed when the secrets exist)
 - [ ] Download the artifact within 3 days and compare the `.sha256` files
 - [ ] Install on one phone and repeat section 1 of TESTING.md
 - [ ] Create the GitHub release with the APKs, checksums and the CHANGELOG entry

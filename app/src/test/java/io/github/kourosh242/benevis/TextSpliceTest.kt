@@ -34,6 +34,12 @@ class TextSpliceTest {
     }
 
     @Test
+    fun replacesABackwardSelection() {
+        val r = TextSplice.splice("یک دو سه", 5, 2, "چهار")
+        assertEquals("یک چهار سه", r.text)
+    }
+
+    @Test
     fun doesNotDoubleSpaceBeforeWhitespace() {
         val r = TextSplice.splice("سلام ", 5, 5, "دنیا")
         assertEquals("سلام دنیا", r.text)

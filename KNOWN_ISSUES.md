@@ -31,7 +31,7 @@
 
 ## Screens
 - The redesigned screens and bubble have not been seen on a device or emulator.
-- The language strings in resources are unused: the app follows the system language.
+- The app follows the system language: English on an English phone, Persian otherwise.
 
 ## Build
 - NDK and Build Tools are installed on every CI run (no cache).

@@ -62,6 +62,8 @@
 2. اگر نسخهٔ تازه‌ای موجود باشد، **دانلود و نصب** را بزنید. فایل با SHA-256 بررسی می‌شود و سپس نصب‌کنندهٔ اندروید باز می‌شود.
 3. اگر لازم بود، اجازهٔ «نصب برنامه‌های ناشناس» را برای بنویس بدهید و به برنامه برگردید.
 
+نسخه‌های آزمایشی DEBUG از داخل برنامه به‌روز نمی‌شوند؛ آن‌ها را حذف و نسخهٔ رسمی را نصب کنید.
+
 بنویس خودش را بی‌صدا به‌روز نمی‌کند؛ همیشه خودتان نصب را تأیید می‌کنید. GitHub مثل هر وب‌سایت دیگری نشانی اینترنتی گوشی شما را در این درخواست می‌بیند.
 
 ### ⚠️ مشکل‌های رایج
@@ -122,6 +124,8 @@ Speech recognition runs entirely on your phone. Benevis works offline. Your voic
 1. In Benevis, go to **General settings → Check for updates**.
 2. If a newer version exists, tap **Download and install**. The file is checked with SHA-256, then Android's installer opens.
 3. If asked, allow installing apps for Benevis, then return to the app.
+
+The DEBUG test builds cannot update themselves; uninstall them and install an official release.
 
 Benevis never updates itself silently; you always confirm the installation. Like any website, GitHub sees your phone's internet address in this request.
 

@@ -64,7 +64,7 @@
     <string name="cancel">لغو</string>
     <!-- Stage 3 -->
     <string name="bubble_loading">در حال آماده‌سازی مدل…</string>
-    <string name="bubble_error_path_b">مسیر ب روشن نیست. ابتدا در تنظیمات مسیر ب را انتخاب کنید.</string>
+    <string name="bubble_error_path_b">سرویس مسیر ب روشن نیست. برنامهٔ بنویس را یک بار باز کنید.</string>
     <string name="bubble_error_password">در فیلد رمز نمی‌توان ضبط کرد.</string>
     <string name="bubble_error_recognition">تشخیص گفتار ناموفق بود؛ چیزی درج نشد.</string>
     <string name="insert_focus_moved">فیلد متنی تغییر کرد؛ متن در حافظه کپی شد.</string>
@@ -109,6 +109,7 @@
     <string name="update_err_signature">امضای فایل با نسخهٔ نصب‌شده یکی نیست؛ نصب انجام نشد.</string>
     <string name="update_err_variant">فایل دانلودی با نوع این برنامه (معماری پردازنده) یکی نیست.</string>
     <string name="update_err_generic">به‌روزرسانی انجام نشد.</string>
+    <string name="update_err_debug_build">این نسخه آزمایشی است و از داخل برنامه به‌روز نمی‌شود. تاریخچه را در صورت نیاز کپی کنید، برنامه را حذف کنید و نسخهٔ رسمی را نصب کنید.</string>
     <string name="about_network">بنویس در حالت عادی به اینترنت وصل نمی‌شود. تنها استثنا «بررسی برای به‌روزرسانی» در تنظیمات کلی است که فقط با زدن دکمه انجام می‌شود.</string>
     <string name="general_title">تنظیمات کلی</string>
     <string name="general_setup">راهنمای راه‌اندازی</string>

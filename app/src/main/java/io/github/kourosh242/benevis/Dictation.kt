@@ -49,6 +49,7 @@ class DictationController(
     private var session: DictationSession? = null
     private var recorder: AudioRecorder? = null
     private var usingPathB = false
+    private var micLost = false
 
     val busy: Boolean
         get() = sm.busy
@@ -69,6 +70,7 @@ class DictationController(
         val gen = sm.beginLoading() ?: return
         target = FieldId.of(focused)
         holder = h
+        micLost = false
         listener.onState(BubbleController.State.PROCESSING, service.getString(R.string.bubble_loading))
 
         Recognition.background {
@@ -149,12 +151,12 @@ class DictationController(
 
     /** A call or another app took the microphone, or it failed. */
     private fun onMicLost(gen: Int) {
-        if (gen != sm.generation) return
-        if (sm.phase == DictationPhase.RECORDING && session?.hasSpeech == true) {
-            tick()
-        } else {
-            abort(R.string.bubble_error_mic)
-        }
+        // Only a recording can lose its microphone; a late callback must not stop the decoding.
+        if (gen != sm.generation || sm.phase != DictationPhase.RECORDING) return
+        // Finish even mid-sentence, so speech not yet cut into a segment is kept.
+        // An empty result is then reported as a microphone error.
+        micLost = true
+        tick()
     }
 
     /** Mic tapped again, or tick pressed: stop capture and insert once everything is decoded. */
@@ -194,7 +196,8 @@ class DictationController(
             }
             is DictationResult.Text -> {
                 if (result.value.isEmpty()) {
-                    listener.onState(BubbleController.State.ERROR, service.getString(R.string.bubble_error_silent))
+                    val message = if (micLost) R.string.bubble_error_mic else R.string.bubble_error_silent
+                    listener.onState(BubbleController.State.ERROR, service.getString(message))
                 } else {
                     // Saved first: whatever happens to the insertion, the words are kept.
                     History.record(service, result.value)
@@ -227,7 +230,9 @@ class DictationController(
             }
         } else {
             TextInserter.copyToClipboard(service, text)
-            listener.onState(BubbleController.State.ERROR, service.getString(R.string.insert_focus_moved))
+            // With no field known at the start, nothing "moved": just say it was copied.
+            val message = if (target == null) R.string.bubble_copied else R.string.insert_focus_moved
+            listener.onState(BubbleController.State.ERROR, service.getString(message))
         }
     }
 

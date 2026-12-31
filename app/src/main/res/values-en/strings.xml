@@ -64,7 +64,7 @@
     <string name="cancel">Cancel</string>
     <!-- Stage 3 -->
     <string name="bubble_loading">Preparing the model…</string>
-    <string name="bubble_error_path_b">Path B is not running. Select path B in Settings first.</string>
+    <string name="bubble_error_path_b">Path B is not running. Open the Benevis app once.</string>
     <string name="bubble_error_password">Recording is not allowed in password fields.</string>
     <string name="bubble_error_recognition">Recognition failed; nothing was inserted.</string>
     <string name="insert_focus_moved">The text field changed; the text was copied to the clipboard.</string>
@@ -109,6 +109,7 @@
     <string name="update_err_signature">The file is signed differently from the installed app; nothing was installed.</string>
     <string name="update_err_variant">The downloaded file does not match this app\'s CPU build.</string>
     <string name="update_err_generic">The update did not finish.</string>
+    <string name="update_err_debug_build">This is a test build and cannot update itself. Copy any history you need, uninstall it and install the official release.</string>
     <string name="about_network">Benevis works offline. The only exception is \'Check for updates\' under General settings, which uses the internet only when you tap it.</string>
     <string name="general_title">General settings</string>
     <string name="general_setup">Setup guide</string>

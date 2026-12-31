@@ -14,7 +14,11 @@ fun toPersianDigits(text: String): String =
 
 /** [text] with the digits of the interface language. */
 fun Context.localDigits(text: String): String =
-    if (resources.configuration.locales[0].language == "en") text else toPersianDigits(text)
+    if (resources.getBoolean(R.bool.persian_ui)) toPersianDigits(text) else text
+
+/** Follows the language of the strings, also on a phone set to neither Persian nor English. */
+fun Context.uiLayoutDirection(): Int =
+    if (resources.getBoolean(R.bool.persian_ui)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
 
 /** One screen has one primary action; the others stay quiet. */
 fun Button.emphasize(primary: Boolean) {
@@ -29,10 +33,14 @@ abstract class BaseActivity : AppCompatActivity() {
     protected open val headerTitle: Int = 0
 
     override fun setContentView(layoutResID: Int) {
+        window.decorView.layoutDirection = uiLayoutDirection()
         super.setContentView(layoutResID)
         findViewById<View>(android.R.id.content).setOnApplyWindowInsetsListener { v, insets ->
             if (Build.VERSION.SDK_INT >= 30) {
-                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+                val bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or
+                        WindowInsets.Type.displayCutout(),
+                )
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             } else {
                 @Suppress("DEPRECATION")

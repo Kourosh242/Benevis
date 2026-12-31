@@ -32,18 +32,19 @@ class BenevisAccessibilityService : AccessibilityService() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         val current = bubble ?: return
-        val night = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        if (night != current.nightMode && !current.busy) {
-            // Colors are resolved at inflation: rebuild for the new light or dark theme.
-            current.destroy()
-            bubble = BubbleController(this).also {
-                val focused = focusedInput()
-                it.onWindowsChanged(keyboardOpen(), TextInserter.isPassword(focused))
-                focused.releaseCompat()
-            }
+        if (!current.busy && current.nightMode != AppTheme.nightFlags(this)) {
+            refreshVisibility()
         } else {
             current.onScreenChanged()
         }
+    }
+
+    /** Colors are resolved at inflation: rebuild the bubble for a new light or dark theme. */
+    private fun rebuildBubbleIfThemeChanged() {
+        val current = bubble ?: return
+        if (current.busy || current.nightMode == AppTheme.nightFlags(this)) return
+        current.destroy()
+        bubble = BubbleController(this)
     }
 
     override fun onLowMemory() {
@@ -60,16 +61,20 @@ class BenevisAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (bubble == null) return
         // Content changes arrive many times a second while typing. Check once things settle.
-        handler.removeCallbacks(refreshRunnable)
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
-            handler.postDelayed(refreshRunnable, CONTENT_DEBOUNCE_MS)
+            // Not postponed again: a screen that keeps changing must not starve the check.
+            if (!handler.hasCallbacks(refreshRunnable)) {
+                handler.postDelayed(refreshRunnable, CONTENT_DEBOUNCE_MS)
+            }
         } else {
+            handler.removeCallbacks(refreshRunnable)
             refreshVisibility()
         }
     }
 
     /** Hide on password fields; otherwise follow keyboard visibility. */
     private fun refreshVisibility() {
+        rebuildBubbleIfThemeChanged()
         val controller = bubble ?: return
         val focused = focusedInput()
         val isPassword = TextInserter.isPassword(focused)
