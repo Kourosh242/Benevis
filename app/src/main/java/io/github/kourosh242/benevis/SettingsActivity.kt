@@ -19,6 +19,7 @@ class SettingsActivity : BaseActivity() {
     private lateinit var settings: Settings
     private lateinit var pathGroup: RadioGroup
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
@@ -86,7 +87,6 @@ class SettingsActivity : BaseActivity() {
         }
         settings.recordingPath = 1
         ContextCompat.startForegroundService(this, Intent(this, MicForegroundService::class.java))
-        EventLog.add("recording path = 1 (foreground service started from settings)")
         // Optional: the service runs without it, only its notification stays hidden.
         if (Build.VERSION.SDK_INT >= 33 && !hasPermission(Manifest.permission.POST_NOTIFICATIONS)) {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_PERMISSION)
@@ -96,7 +96,6 @@ class SettingsActivity : BaseActivity() {
     private fun selectPathA() {
         settings.recordingPath = 0
         stopService(Intent(this, MicForegroundService::class.java))
-        EventLog.add("recording path = 0")
     }
 
     private fun hasPermission(permission: String): Boolean =
@@ -116,7 +115,6 @@ class SettingsActivity : BaseActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_PERMISSION) {
-            EventLog.add("settings: permission result received; choose path B again if granted")
         }
     }
 

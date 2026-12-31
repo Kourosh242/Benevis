@@ -28,7 +28,6 @@ object History {
         try {
             store(context).add(text, System.currentTimeMillis())
         } catch (e: IOException) {
-            EventLog.add("history: could not save")
             return
         }
         onChanged?.invoke()

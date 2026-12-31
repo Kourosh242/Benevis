@@ -80,6 +80,40 @@ class DictationSessionTest {
         assertEquals(DictationResult.Failed, result)
     }
 
+    /**
+     * Feeding on the recording thread while another thread cancels. Feed must never throw,
+     * onDone must never run, and the decode thread must stop.
+     */
+    @Test
+    fun cancelRacingFeedNeverThrowsOrDelivers() {
+        repeat(30) {
+            var delivered = 0
+            val session = DictationSession(
+                segmenter = FakeSegmenter(),
+                decoder = { Thread.sleep(0, 200_000); "x" },
+                onDone = { synchronized(this) { delivered++ } },
+            )
+            val failure = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
+            val feeder = Thread {
+                try {
+                    for (i in 0 until 400) session.feed(chunk(i))
+                } catch (t: Throwable) {
+                    failure.set(t)
+                }
+            }
+            feeder.start()
+            Thread.sleep(2)
+            session.cancel()
+            feeder.join(10_000)
+            assertFalse("feeder still running", feeder.isAlive)
+            assertEquals(null, failure.get())
+            session.finish() // ignored after cancel
+            assertTrue(session.awaitStopped(5_000))
+            Thread.sleep(20)
+            assertEquals(0, synchronized(this) { delivered })
+        }
+    }
+
     @Test
     fun cancelDiscardsLateResults() {
         val gate = CountDownLatch(1)

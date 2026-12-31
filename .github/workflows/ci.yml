@@ -204,19 +204,39 @@ jobs:
         if: steps.signing.outputs.mode == 'debug'
         run: ./gradlew --no-daemon assembleDebug
 
-      - name: Check merged manifest has no INTERNET permission
+      - name: Check permissions and that network use stays in the update check
         run: |
-          set -e
+          set -euo pipefail
+          # Every permission the merged manifest may request. INTERNET is only for the
+          # update check; the code check below keeps it there.
+          allowed=" android.permission.RECORD_AUDIO android.permission.FOREGROUND_SERVICE android.permission.FOREGROUND_SERVICE_MICROPHONE android.permission.POST_NOTIFICATIONS android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES "
           found=0
           while IFS= read -r m; do
             found=1
-            if grep -q 'android.permission.INTERNET' "$m"; then
-              echo "::error::INTERNET permission found in merged manifest: $m"
-              exit 1
-            fi
+            perms=$(grep -o 'android:name="android\.permission\.[A-Z_]*"' "$m" | sed 's/android:name="//; s/"$//' | sort -u | tr '\n' ' ')
+            for p in $perms; do
+              case "$allowed" in
+                *" $p "*) ;;
+                *) echo "::error::unexpected permission $p in merged manifest $m"; exit 1 ;;
+              esac
+            done
+            for need in android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES; do
+              case " $perms " in
+                *" $need "*) ;;
+                *) echo "::error::$need missing from merged manifest $m"; exit 1 ;;
+              esac
+            done
+            echo "Permissions in $m: $perms"
           done < <(find app/build -path '*merged_manifest*' -name AndroidManifest.xml)
           if [ "$found" -eq 0 ]; then echo "::error::No merged manifest found"; exit 1; fi
-          echo "OK: no INTERNET permission in merged manifests"
+
+          # Network APIs may only be used inside the update package.
+          hits=$(grep -rEn 'java\.net\.|HttpURLConnection|HttpsURLConnection|openConnection\(|javax\.net|okhttp|WebView' app/src/main/java --include='*.kt' | grep -v '/update/' || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::network API used outside the update package"; exit 1
+          fi
+          echo "OK: permissions allowed; network code only in the update package"
 
       - name: Collect APKs, SHA-256, and check each APK's contents
         id: apk

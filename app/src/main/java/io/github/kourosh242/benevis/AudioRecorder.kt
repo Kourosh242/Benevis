@@ -60,7 +60,6 @@ class AudioRecorder {
             isDaemon = true
             start()
         }
-        EventLog.add("audio: capture started (path A)")
     }
 
     private fun captureLoop(rec: AudioRecord) {
@@ -70,7 +69,6 @@ class AudioRecorder {
             val read = rec.read(shortBuf, 0, shortBuf.size)
             if (read < 0) {
                 // A dead or revoked recorder keeps failing: stop instead of spinning.
-                EventLog.add("audio: read error $read")
                 onAllZero?.invoke()
                 break
             }
@@ -89,7 +87,6 @@ class AudioRecorder {
             if (allZero) {
                 silentChunks++
                 if (silentChunks == SILENT_THRESHOLD) {
-                    EventLog.add("audio: silent/all-zero capture detected")
                     onAllZero?.invoke()
                 }
             } else {
@@ -104,7 +101,6 @@ class AudioRecorder {
             // ignore
         }
         rec.release()
-        EventLog.add("audio: capture stopped")
     }
 
     /**

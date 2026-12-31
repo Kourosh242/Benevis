@@ -1,43 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
 <LinearLayout style="@style/Column" android:focusableInTouchMode="true">
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="24dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="32dp">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
 <TextView style="@style/Text.Display" android:text="@string/main_title" android:layout_width="wrap_content" />
 <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="8dp" android:src="@drawable/ic_nib" android:importantForAccessibility="no" />
 </LinearLayout>
-<TextView style="@style/Text.Body" android:text="@string/main_subtitle" android:layout_marginTop="0dp" />
-<LinearLayout style="@style/Card">
-<io.github.kourosh242.benevis.InkStrokeView android:id="@+id/heroInk" android:layout_width="match_parent" android:layout_height="96dp" android:layout_marginTop="8dp" />
-<TextView style="@style/Text.Caption" android:text="@string/main_hero_caption" android:gravity="center" />
+<LinearLayout android:id="@+id/themeSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="2dp" android:background="@drawable/bg_segment">
+<ImageButton android:id="@+id/themeDark" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_moon" app:tint="@color/segment_icon" android:background="@drawable/bg_segment_item" android:contentDescription="@string/theme_dark" />
+<ImageButton android:id="@+id/themeLight" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_sun" app:tint="@color/segment_icon" android:background="@drawable/bg_segment_item" android:contentDescription="@string/theme_light" />
+<ImageButton android:id="@+id/themeSystem" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_device" app:tint="@color/segment_icon" android:background="@drawable/bg_segment_item" android:contentDescription="@string/theme_system" />
 </LinearLayout>
-<LinearLayout style="@style/Card" android:id="@+id/statusCard">
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-<ImageView android:id="@+id/statusDot" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_nib_off" android:importantForAccessibility="no" />
-<TextView style="@style/Text.Heading" android:id="@+id/status" android:text="@string/main_status_off" android:layout_width="0dp" android:layout_weight="1" />
 </LinearLayout>
-<android.widget.Button style="@style/Button.Primary" android:id="@+id/onboardingButton" android:text="@string/main_onboarding" />
-</LinearLayout>
-<LinearLayout style="@style/Card" android:id="@+id/practiceCard" android:visibility="gone">
-<TextView style="@style/Text.Heading" android:text="@string/main_practice" />
-<EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minLines="3" android:padding="12dp" android:gravity="top|start" android:background="@drawable/bg_message" android:hint="@string/main_practice_hint" android:textSize="15sp" android:inputType="textMultiLine" android:autofillHints="" android:importantForAutofill="no" />
-</LinearLayout>
-<LinearLayout style="@style/Card" android:id="@+id/historyCard">
+<TextView style="@style/Text.Body" android:text="@string/main_subtitle" android:layout_marginTop="4dp" />
+<LinearLayout style="@style/Card" android:id="@+id/historyCard" android:layout_marginTop="32dp">
 <TextView style="@style/Text.Heading" android:text="@string/history_title" />
 <TextView style="@style/Text.Body" android:id="@+id/historyEmpty" android:text="@string/history_empty" android:visibility="gone" />
 <LinearLayout android:id="@+id/historyList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 <android.widget.Button style="@style/Button.Quiet" android:id="@+id/allHistoryButton" android:text="@string/history_all" />
 </LinearLayout>
-<LinearLayout style="@style/Card" android:padding="0dp" android:paddingTop="4dp" android:paddingBottom="4dp">
-<TextView style="@style/Row" android:id="@+id/setupRow" android:text="@string/main_setup_row" android:drawableStart="@drawable/ic_setup" android:drawableEnd="@drawable/ic_chevron" />
-<View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="56dp" android:background="@color/line" />
-<TextView style="@style/Row" android:id="@+id/settingsButton" android:text="@string/main_settings" android:drawableStart="@drawable/ic_tune" android:drawableEnd="@drawable/ic_chevron" />
-<View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="56dp" android:background="@color/line" />
-<TextView style="@style/Row" android:id="@+id/diagnosticsButton" android:text="@string/main_diagnostics" android:drawableStart="@drawable/ic_pulse" android:drawableEnd="@drawable/ic_chevron" />
-<View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="56dp" android:background="@color/line" />
-<TextView style="@style/Row" android:id="@+id/aboutButton" android:text="@string/main_about" android:drawableStart="@drawable/ic_info" android:drawableEnd="@drawable/ic_chevron" />
+<LinearLayout style="@style/Card" android:id="@+id/generalRow" android:padding="0dp" android:foreground="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:layout_marginTop="16dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+<TextView style="@style/Text.Heading" android:text="@string/general_title" />
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
+<View android:id="@+id/serviceDot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="8dp" android:background="@drawable/bg_dot_off" android:importantForAccessibility="no" />
+<TextView style="@style/Text.Caption" android:id="@+id/serviceStatus" android:layout_marginTop="0dp" />
+</LinearLayout>
+</LinearLayout>
+<ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron" android:importantForAccessibility="no" />
+</LinearLayout>
 </LinearLayout>
 </LinearLayout>
 </ScrollView>

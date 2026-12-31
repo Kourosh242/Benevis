@@ -34,7 +34,6 @@ object TextInserter {
         // 1) API 33+ input-method path.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (commitViaInputMethod(service, text)) {
-                EventLog.add("insert: commitText (API33+)")
                 return Result.INSERTED
             }
         }
@@ -67,14 +66,12 @@ object TextInserter {
                     cursor,
                 )
                 node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, selArgs)
-                EventLog.add("insert: ACTION_SET_TEXT")
                 return Result.INSERTED
             }
         }
 
         // 3) Clipboard fallback.
         copyToClipboard(service, text)
-        EventLog.add("insert: clipboard fallback")
         return Result.COPIED_TO_CLIPBOARD
     }
 

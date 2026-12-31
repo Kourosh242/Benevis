@@ -4,13 +4,26 @@
 
 First test version. Not yet run on a phone.
 
+### Added
+- In-app update check under General settings. It is the only network use: it reads the GitHub
+  release list, downloads the APK for the installed ABI, checks SHA-256, size, package name,
+  version, signing certificate and ABI, and then opens the system installer.
+- Light, dark and system theme, chosen at the top of the main screen.
+- General settings screen: setup guide, settings, update check and about.
+
+### Changed
+- Main screen shows history and a link to General settings only.
+- Diagnostics screen, its event log and the bubble test mode were removed.
+
 ### Fixed
 - The accessibility service received no events (`packageNames=""`), so the bubble never appeared.
 - The bubble was inflated without the app theme (crash when the service connected).
 - Ordinary fields (URL bar, web and long-message fields) were treated as password fields.
-- Microphone: stayed open after leaving Diagnostics; always open in path B; a failed or
-  revoked recorder spun or crashed; path B was lost after a restart, was blocked without the
-  notification permission, and could be stopped by the Diagnostics test.
+- Microphone: stayed open after dictation ended; always open in path B; a failed or
+  revoked recorder spun or crashed; path B was lost after a restart and was blocked without the
+  notification permission.
+- The bubble waited about 20 seconds after the model was released while it was still shown.
+  The model now stays loaded while the bubble is visible (not yet checked on a phone).
 - A lost microphone (for example a phone call) threw away what had already been said.
 - Text insertion: wrong or missing focused field after touching the bubble; two fields with the
   same id were treated as one; no space between dictations on Android 13+.

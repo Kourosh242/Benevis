@@ -86,6 +86,9 @@ C2. androidx.appcompat:appcompat 1.7.1 — Apache-2.0 — APK
 C3. com.google.android.material:material 1.13.0 — Apache-2.0 — APK
 C4. Kotlin standard library (AGP built-in Kotlin) — Apache-2.0 (checked, JetBrains/kotlin LICENSE) — APK
 C5. junit:junit 4.13.2 — EPL-1.0 — Test
+C6. org.json:json 20240303 — Public Domain (MvnRepository and Maven Central license field;
+    upstream switched to public domain in 20220924) — Test. Used only by unit tests on the JVM;
+    not in the APK.
 
 D. BUILD TOOLS (not shipped)
 ----------------------------
@@ -98,6 +101,9 @@ E. PROJECT ASSETS
 E1. Launcher icon, layouts, strings — written for Benevis, GPL-3.0-or-later.
 E2. Android system drawables (ic_btn_speak_now, ic_menu_send, ic_menu_close_clear_cancel) — from the
     Android platform (AOSP), not redistributed.
+
+E3. Screen design rules — unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 —
+    github.com/heydamir/unslop. Rules applied, no files copied. See NOTICE section 8.
 
 F. CODE NOT USED
 -----------------

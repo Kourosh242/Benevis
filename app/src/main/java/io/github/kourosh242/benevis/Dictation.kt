@@ -8,7 +8,6 @@ import io.github.kourosh242.benevis.speech.DictationSession
 import io.github.kourosh242.benevis.speech.EngineHolder
 import io.github.kourosh242.benevis.speech.SegmentDetector
 import io.github.kourosh242.benevis.speech.SpeechEngine
-import android.os.SystemClock
 
 /** Identifies a text field well enough to tell whether focus moved. */
 data class FieldId(
@@ -64,7 +63,6 @@ class DictationController(
         usingPathB = settings.recordingPath == 1
         if (usingPathB && !MicForegroundService.isRunning) {
             listener.onState(BubbleController.State.ERROR, service.getString(R.string.bubble_error_path_b))
-            EventLog.add("dictation: path B not running")
             return
         }
         val h = Recognition.init(service)
@@ -72,7 +70,6 @@ class DictationController(
         target = FieldId.of(focused)
         holder = h
         listener.onState(BubbleController.State.PROCESSING, service.getString(R.string.bubble_loading))
-        EventLog.add("dictation: start (path ${if (usingPathB) "B" else "A"})")
 
         Recognition.background {
             val prepared = try {
@@ -101,7 +98,6 @@ class DictationController(
         val engine = p.engine
         val seg = p.segmenter
         if (engine == null || seg == null) {
-            EventLog.add("dictation: model not ready (${p.error?.javaClass?.simpleName})")
             if (engine != null) holder?.giveBack()
             abort(R.string.bubble_error_model)
             return
@@ -110,7 +106,7 @@ class DictationController(
         segmenter = seg
         val sess = DictationSession(
             segmenter = seg,
-            decoder = { samples -> decodeTimed(engine, samples) },
+            decoder = { samples -> engine.decode(samples) },
             onDone = { result -> main.post { onDone(gen, result) } },
         )
         session = sess
@@ -140,7 +136,6 @@ class DictationController(
                 recorder = rec
                 true
             } catch (e: Exception) {
-                EventLog.add("dictation: capture failed to start")
                 false
             }
         }
@@ -150,25 +145,16 @@ class DictationController(
         }
         sm.recordingStarted(gen)
         listener.onState(BubbleController.State.RECORDING, service.getString(R.string.bubble_recording))
-        EventLog.add("dictation: recording")
     }
 
     /** A call or another app took the microphone, or it failed. */
     private fun onMicLost(gen: Int) {
         if (gen != sm.generation) return
         if (sm.phase == DictationPhase.RECORDING && session?.hasSpeech == true) {
-            EventLog.add("dictation: microphone lost; keeping what was said")
             tick()
         } else {
             abort(R.string.bubble_error_mic)
         }
-    }
-
-    private fun decodeTimed(engine: SpeechEngine, samples: FloatArray): String {
-        val start = SystemClock.elapsedRealtime()
-        val text = engine.decode(samples)
-        Recognition.recordDecodeMs(SystemClock.elapsedRealtime() - start)
-        return text
     }
 
     /** Mic tapped again, or tick pressed: stop capture and insert once everything is decoded. */
@@ -178,13 +164,11 @@ class DictationController(
         // Finish only after the microphone has stopped, so the last words are included.
         stopCapture { sess?.finish() }
         listener.onState(BubbleController.State.PROCESSING, service.getString(R.string.bubble_processing))
-        EventLog.add("dictation: tick")
     }
 
     /** Cancel from the user, or the field disappeared. Discards everything, including late results. */
     fun cancel() {
         if (!sm.busy) return
-        EventLog.add("dictation: cancel")
         teardown()
         listener.onState(BubbleController.State.IDLE, service.getString(R.string.bubble_cancelled))
     }
@@ -193,7 +177,6 @@ class DictationController(
     fun abort(messageRes: Int) {
         teardown()
         listener.onState(BubbleController.State.ERROR, service.getString(messageRes))
-        EventLog.add("dictation: aborted")
     }
 
     /** Password field got focus: never record there. */
@@ -207,12 +190,10 @@ class DictationController(
         releaseResources(sess)
         when (result) {
             is DictationResult.Failed -> {
-                EventLog.add("dictation: decode failed; nothing inserted")
                 listener.onState(BubbleController.State.ERROR, service.getString(R.string.bubble_error_recognition))
             }
             is DictationResult.Text -> {
                 if (result.value.isEmpty()) {
-                    EventLog.add("dictation: no speech recognized")
                     listener.onState(BubbleController.State.ERROR, service.getString(R.string.bubble_error_silent))
                 } else {
                     // Saved first: whatever happens to the insertion, the words are kept.
@@ -246,7 +227,6 @@ class DictationController(
             }
         } else {
             TextInserter.copyToClipboard(service, text)
-            EventLog.add("dictation: focus moved; copied to clipboard")
             listener.onState(BubbleController.State.ERROR, service.getString(R.string.insert_focus_moved))
         }
     }
@@ -281,7 +261,6 @@ class DictationController(
             // must not be released while a native decode is still running.
             Thread({
                 while (sess != null && !sess.awaitStopped(DECODE_STOP_POLL_MS)) {
-                    EventLog.add("dictation: waiting for the cancelled decode")
                 }
                 if (wasHeld) h?.giveBack()
             }, "benevis-teardown").start()

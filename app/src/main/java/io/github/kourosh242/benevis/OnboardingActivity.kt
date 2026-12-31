@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.view.View
-import android.widget.ImageView
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
@@ -100,7 +99,7 @@ class OnboardingActivity : BaseActivity() {
     private fun showStep(statusId: Int, dotId: Int, done: Boolean) {
         findViewById<TextView>(statusId)
             .setText(if (done) R.string.onboarding_granted else R.string.onboarding_pending)
-        findViewById<ImageView>(dotId).setImageResource(if (done) R.drawable.ic_nib else R.drawable.ic_nib_off)
+        findViewById<View>(dotId).setBackgroundResource(if (done) R.drawable.bg_dot_on else R.drawable.bg_dot_off)
     }
 
     companion object {

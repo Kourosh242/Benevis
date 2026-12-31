@@ -37,7 +37,7 @@ class DictationSession(
     private var delivered = false
     private var cancelled = false
 
-    /** Number of segments not yet decoded (for diagnostics and tests). */
+    /** Number of segments not yet decoded (for tests). */
     val pendingSegments: Int get() = synchronized(lock) { pending }
 
     /** True once at least one speech segment has been found. */

@@ -20,7 +20,9 @@
 
 **بنویس** یک دکمهٔ شناور کنار صفحه‌کلید نشان می‌دهد. روی آن بزنید و فارسی بگویید. با ✔️ متن در کادر نوشته می‌شود و با ✖️ لغو می‌شود.
 
-تشخیص گفتار کاملاً روی خود گوشی انجام می‌شود. برنامه اینترنت ندارد و صدا جایی ذخیره یا فرستاده نمی‌شود.
+تشخیص گفتار کاملاً روی خود گوشی انجام می‌شود و بنویس در حالت عادی به اینترنت وصل نمی‌شود. صدا جایی ذخیره یا فرستاده نمی‌شود.
+
+**تنها استثنا: بررسی به‌روزرسانی.** فقط وقتی شما در «تنظیمات کلی» گزینهٔ «بررسی برای به‌روزرسانی» را بزنید، برنامه فهرست انتشارهای GitHub را می‌خواند و، اگر خودتان تأیید کنید، فایل نسخهٔ تازه را دانلود می‌کند. هیچ داده‌ای از متن یا صدای شما فرستاده نمی‌شود.
 
 > 🧪 این نسخه آزمایشی است و هنوز روی همهٔ گوشی‌ها امتحان نشده. اگر مشکلی دیدید، آن را گزارش کنید.
 
@@ -54,6 +56,14 @@
 3. APK را باز کنید و نصب را تأیید کنید.
 4. بنویس را باز کنید و مراحل راه‌اندازی را دنبال کنید: اجازهٔ میکروفون، فعال‌سازی سرویس دسترسی و تنظیمات.
 
+### 🔄 به‌روزرسانی
+
+1. در بنویس، **تنظیمات کلی ← بررسی برای به‌روزرسانی** را بزنید.
+2. اگر نسخهٔ تازه‌ای موجود باشد، **دانلود و نصب** را بزنید. فایل با SHA-256 بررسی می‌شود و سپس نصب‌کنندهٔ اندروید باز می‌شود.
+3. اگر لازم بود، اجازهٔ «نصب برنامه‌های ناشناس» را برای بنویس بدهید و به برنامه برگردید.
+
+بنویس خودش را بی‌صدا به‌روز نمی‌کند؛ همیشه خودتان نصب را تأیید می‌کنید. GitHub مثل هر وب‌سایت دیگری نشانی اینترنتی گوشی شما را در این درخواست می‌بیند.
+
 ### ⚠️ مشکل‌های رایج
 
 - **Google Play Protect** هشدار می‌دهد: بنویس از Google Play نصب نشده است. اگر فایل را از همین صفحه گرفته‌اید، گزینهٔ «نصب در هر صورت» را بزنید.
@@ -71,7 +81,9 @@
 
 **Benevis** shows a floating button next to your keyboard. Tap it and speak Persian. Tick ✔️ to write the text into the field, or cross ✖️ to cancel.
 
-Speech recognition runs entirely on your phone. The app has no internet permission, and your voice is never stored or sent anywhere.
+Speech recognition runs entirely on your phone. Benevis works offline. Your voice is never stored or sent anywhere.
+
+**The only exception is the update check.** Only when you tap "Check for updates" under General settings does the app read the list of GitHub releases and, if you confirm, download the new version. No text or voice data is sent.
 
 > 🧪 This is a test version. It has not been tried on every phone yet. If something breaks, please report it.
 
@@ -104,6 +116,14 @@ Speech recognition runs entirely on your phone. The app has no internet permissi
 
 3. Open the APK and confirm the installation.
 4. Open Benevis and follow the setup: microphone permission, accessibility service, and settings.
+
+### 🔄 Updates
+
+1. In Benevis, go to **General settings → Check for updates**.
+2. If a newer version exists, tap **Download and install**. The file is checked with SHA-256, then Android's installer opens.
+3. If asked, allow installing apps for Benevis, then return to the app.
+
+Benevis never updates itself silently; you always confirm the installation. Like any website, GitHub sees your phone's internet address in this request.
 
 ### ⚠️ Common problems
 

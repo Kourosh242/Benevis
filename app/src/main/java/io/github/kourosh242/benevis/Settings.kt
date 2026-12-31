@@ -28,6 +28,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean(KEY_HISTORY, true)
         set(value) = prefs.edit().putBoolean(KEY_HISTORY, value).apply()
 
+    /** Light, dark or system. See [AppTheme]. */
+    var themeMode: String
+        get() = prefs.getString(KEY_THEME, AppTheme.SYSTEM) ?: AppTheme.SYSTEM
+        set(value) = prefs.edit().putString(KEY_THEME, value).apply()
+
     /** Bubble position (px), remembered across sessions. */
     var bubbleX: Int
         get() = prefs.getInt(KEY_BUBBLE_X, Int.MIN_VALUE)
@@ -45,5 +50,6 @@ class Settings(context: Context) {
         private const val KEY_HISTORY = "history_enabled"
         private const val KEY_BUBBLE_X = "bubble_x"
         private const val KEY_BUBBLE_Y = "bubble_y"
+        private const val KEY_THEME = "theme_mode"
     }
 }

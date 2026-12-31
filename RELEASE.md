@@ -3,8 +3,9 @@
 ## Before
 - [ ] CI is green on `main`: unit tests, lint, `INTERNET` check, APK contents
 - [ ] On-phone checklist in TESTING.md passed, section 1 first
-- [ ] Model license accepted: CC BY-NC 4.0, so no commercial distribution (NOTICE section 1)
+- [ ] Model license: Shenava Rizeh v1.6 is GPL-3.0-or-later; the app is GPL-3.0-or-later (NOTICE section 1)
 - [ ] CHANGELOG, `versionName` and `versionCode` are right
+- [ ] `scripts/check-release-version.sh vX.Y.Z` passes (tag = versionName, versionCode higher than the last release). Run it on a clone with all tags fetched.
 - [ ] For a signed build: the four signing secrets are set and the keystore is backed up offline
 
 ## Ship

@@ -35,8 +35,36 @@ class ProjectGuardTest {
     }
 
     @Test
-    fun manifestRequestsNoNetwork() {
-        assertFalse(read("src/main/AndroidManifest.xml").contains("android.permission.INTERNET"))
+    fun manifestNetworkPermissionIsOnlyForTheUpdateCheck() {
+        // INTERNET is declared for the update check. The rest of the app must not use it:
+        // see networkCodeStaysInTheUpdatePackage.
+        val manifest = read("src/main/AndroidManifest.xml")
+        assertTrue(manifest.contains("android.permission.INTERNET"))
+        assertTrue(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        assertFalse(manifest.contains("usesCleartextTraffic"))
+    }
+
+    @Test
+    fun networkCodeStaysInTheUpdatePackage() {
+        val networkApis = listOf(
+            "java.net.", "HttpURLConnection", "HttpsURLConnection", "openConnection(",
+            "javax.net", "okhttp", "WebView", "java.net.Socket", "DatagramSocket",
+        )
+        val root = File("src/main/java/io/github/kourosh242/benevis")
+        val offenders = root.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .filterNot { it.path.contains("${File.separator}update${File.separator}") }
+            .filter { file -> networkApis.any { file.readText().contains(it) } }
+            .map { it.name }
+            .toList()
+        assertEquals(emptyList<String>(), offenders)
+    }
+
+    @Test
+    fun updateFileProviderSharesOnlyTheUpdateFolder() {
+        val paths = read("src/main/res/xml/update_paths.xml")
+        assertTrue(paths.contains("cache-path"))
+        assertFalse(paths.contains("root-path") || paths.contains("external-path") || paths.contains("files-path"))
     }
 
     @Test

@@ -7,12 +7,6 @@
     <!-- Main screen -->
     <string name="main_title">Benevis</string>
     <string name="main_subtitle">Offline Persian voice typing</string>
-    <string name="main_onboarding">Start setup</string>
-    <string name="main_settings">Settings</string>
-    <string name="main_diagnostics">Diagnostics</string>
-    <string name="main_about">About</string>
-    <string name="main_status_off">Benevis is off</string>
-    <string name="main_status_on">Benevis is ready to write</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">Benevis setup</string>
@@ -38,23 +32,6 @@
     <string name="settings_threads">Processing threads</string>
     <string name="settings_idle_timeout">Model idle timeout (seconds)</string>
 
-    <!-- Diagnostics -->
-    <string name="diagnostics_title">Diagnostics</string>
-    <string name="diagnostics_device">Device</string>
-    <string name="diagnostics_abi">ABI</string>
-    <string name="diagnostics_ram">RAM</string>
-    <string name="diagnostics_model_load">Model load time</string>
-    <string name="diagnostics_decode">Decode time</string>
-    <string name="diagnostics_test_bubble">Test bubble</string>
-    <string name="diagnostics_mic_level">Microphone level</string>
-    <string name="diagnostics_path_a">Path A</string>
-    <string name="diagnostics_path_b">Path B</string>
-    <string name="diagnostics_insert_test">Insert test sentence with tick</string>
-    <string name="diagnostics_log">Event log</string>
-    <string name="diagnostics_copy_log">Copy log</string>
-    <string name="diagnostics_log_copied">Log copied</string>
-    <string name="diagnostics_not_loaded">Not loaded</string>
-    <string name="diagnostics_test_sentence">This is a test sentence from Benevis.</string>
 
     <!-- About -->
     <string name="about_title">About Benevis</string>
@@ -94,19 +71,13 @@
     <string name="onboarding_step3_button">Open app settings</string>
     <string name="onboarding_step4_button">Open battery settings</string>
     <string name="settings_path_b_permission">Path B needs the microphone permission. Grant it, then choose path B again.</string>
-    <string name="diagnostics_ms">%1$d ms</string>
     <string name="back">Back</string>
-    <string name="main_hero_caption">Speak, and it is written where you are</string>
-    <string name="main_practice">Practice page</string>
-    <string name="main_practice_hint">Tap here, then try the mic button by the keyboard</string>
-    <string name="main_setup_row">Setup guide</string>
     <string name="onboarding_optional">If needed</string>
     <string name="onboarding_progress">%1$s of %2$s main steps done</string>
     <string name="settings_path_a_note">Recommended. The mic opens only while you dictate</string>
     <string name="settings_path_b_note">Use if path A hears nothing. Shows a lasting notification</string>
     <string name="settings_threads_note">More is faster and uses more power</string>
     <string name="settings_idle_note">The model leaves memory after this idle time</string>
-    <string name="diagnostics_insert_hint">Then open a text field in any app and tap the tick on the bubble</string>
     <string name="about_model_license">The speech model (Shenava Rizeh v1.6) is GPL-3.0-or-later. Benevis is released under the same license (see NOTICE section 1).</string>
     <string name="history_title">History</string>
     <string name="history_empty">Nothing dictated yet</string>
@@ -118,4 +89,35 @@
     <string name="history_clear_confirm">Delete the whole history?</string>
     <string name="history_save">Save dictated text</string>
     <string name="history_privacy">Stays on this phone, is left out of cloud backup, and keeps the newest 100 items</string>
+    <string name="settings_update_note">Only this section uses the internet: it reads the list of GitHub releases and downloads a file only when you ask. The rest of the app is fully offline.</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_allow_install">Allow installing</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_status_idle">Installed version: %1$s</string>
+    <string name="update_status_uptodate">You are up to date (%1$s).</string>
+    <string name="update_status_available">Version %1$s is available. Tap the button to download and install it.</string>
+    <string name="update_status_downloading">Downloading and checking the file…</string>
+    <string name="update_status_installer">The system installer is open. Follow it to confirm.</string>
+    <string name="update_status_permission">To install, Benevis needs permission to install apps. Grant it, then come back here.</string>
+    <string name="update_err_network">Could not connect to the internet, or GitHub was unavailable.</string>
+    <string name="update_err_no_release">No official release was found for this build type.</string>
+    <string name="update_err_checksum">The SHA-256 check of the file failed; the file was deleted.</string>
+    <string name="update_err_size">The file size does not match the release; the file was deleted.</string>
+    <string name="update_err_not_this_app">The downloaded file is not Benevis.</string>
+    <string name="update_err_version">This build number (versionCode) is not higher than the installed one. The release needs a higher versionCode.</string>
+    <string name="update_err_signature">The file is signed differently from the installed app; nothing was installed.</string>
+    <string name="update_err_variant">The downloaded file does not match this app\'s CPU build.</string>
+    <string name="update_err_generic">The update did not finish.</string>
+    <string name="about_network">Benevis works offline. The only exception is \'Check for updates\' under General settings, which uses the internet only when you tap it.</string>
+    <string name="general_title">General settings</string>
+    <string name="general_setup">Setup guide</string>
+    <string name="general_settings">Settings</string>
+    <string name="general_update">Check for updates</string>
+    <string name="general_about">About</string>
+    <string name="general_service_on">Accessibility service is on</string>
+    <string name="general_service_off">Accessibility service is off. Open the setup guide.</string>
+    <string name="theme_dark">Dark mode</string>
+    <string name="theme_light">Light mode</string>
+    <string name="theme_system">Follow system</string>
 </resources>

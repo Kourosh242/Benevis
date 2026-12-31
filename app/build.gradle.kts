@@ -94,4 +94,6 @@ dependencies {
     implementation("com.google.android.material:material:1.13.0")
 
     testImplementation("junit:junit:4.13.2")
+    // The JVM test runner has no Android org.json; this is the real implementation.
+    testImplementation("org.json:json:20240303")
 }

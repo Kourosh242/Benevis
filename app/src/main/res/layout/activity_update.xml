@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+<LinearLayout style="@style/Column">
+<include layout="@layout/header" />
+<LinearLayout style="@style/Card">
+<TextView style="@style/Text.Body" android:text="@string/settings_update_note" android:layout_marginTop="0dp" />
+<TextView style="@style/Text.Heading" android:id="@+id/updateStatus" android:layout_marginTop="16dp" android:textSize="15sp" android:textFontWeight="400" />
+<android.widget.Button style="@style/Button.Primary" android:id="@+id/updateButton" android:text="@string/update_check" />
+</LinearLayout>
+</LinearLayout>
+</ScrollView>

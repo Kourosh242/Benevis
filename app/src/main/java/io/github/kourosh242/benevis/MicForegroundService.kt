@@ -12,7 +12,6 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import androidx.core.content.ContextCompat
 
 /** Receives audio from the foreground service while a dictation is active. */
 interface AudioSink {
@@ -24,8 +23,7 @@ interface AudioSink {
 /**
  * Path B: foreground microphone service. Must be started while the app is visible
  * (Android 14+ forbids starting a microphone service from the background). The
- * service stays up, but the microphone is open only while a dictation or the
- * Diagnostics level test is attached.
+ * service stays up, but the microphone is open only while a dictation is attached.
  */
 class MicForegroundService : Service() {
 
@@ -69,14 +67,13 @@ class MicForegroundService : Service() {
 
     /** Opens the microphone if something listens, closes it otherwise. Main thread. */
     private fun updateCapture(): Boolean {
-        if (sink == null && levelListener == null) {
+        if (sink == null) {
             stopCapture()
             return true
         }
         if (recorder != null) return true
         val rec = AudioRecorder()
         rec.onLevel = { level ->
-            levelListener?.invoke(level)
             sink?.onLevel(level)
         }
         rec.onSamples = { samples -> sink?.onSamples(samples) }
@@ -86,7 +83,6 @@ class MicForegroundService : Service() {
             recorder = rec
             true
         } catch (e: Exception) {
-            EventLog.add("mic service: path B failed to start capture")
             false
         }
     }
@@ -119,9 +115,6 @@ class MicForegroundService : Service() {
         private const val NOTIFICATION_ID = 1
 
         @Volatile
-        private var levelListener: ((Float) -> Unit)? = null
-
-        @Volatile
         private var sink: AudioSink? = null
 
         @SuppressLint("StaticFieldLeak") // cleared in onDestroy
@@ -140,7 +133,7 @@ class MicForegroundService : Service() {
             if (newSink == null) {
                 // Stop first so the last chunk still reaches the old sink. The wait happens off
                 // the main thread; onDetached runs once the old sink can receive nothing more.
-                if (levelListener == null && service != null) {
+                if (service != null) {
                     service.stopCapture {
                         sink = null
                         onDetached?.invoke()
@@ -153,25 +146,6 @@ class MicForegroundService : Service() {
             }
             sink = newSink
             return service?.updateCapture() ?: false
-        }
-
-        fun startForLevelTest(context: Context, onLevel: (Float) -> Unit) {
-            levelListener = onLevel
-            ContextCompat.startForegroundService(
-                context,
-                Intent(context, MicForegroundService::class.java),
-            )
-            EventLog.add("mic service: start requested")
-        }
-
-        /** Ends the level test. The service stays up if path B is selected for dictation. */
-        fun stopLevelTest(context: Context) {
-            levelListener = null
-            if (Settings(context).recordingPath == 1) {
-                instance?.updateCapture()
-            } else {
-                context.stopService(Intent(context, MicForegroundService::class.java))
-            }
         }
     }
 }

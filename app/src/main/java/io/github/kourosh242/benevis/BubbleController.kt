@@ -1,14 +1,14 @@
 package io.github.kourosh242.benevis
 
 import android.annotation.SuppressLint
-import android.graphics.PixelFormat
-import android.view.HapticFeedbackConstants
-import android.os.SystemClock
 import android.content.res.Configuration
+import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ContextThemeWrapper
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -22,9 +22,11 @@ import kotlin.math.abs
  * Floating bubble. Uses TYPE_ACCESSIBILITY_OVERLAY, which needs no
  * SYSTEM_ALERT_WINDOW permission. Non-focusable, so the keyboard keeps focus.
  *
- * Visible while the keyboard is open, while a dictation is busy (loading,
- * recording, processing: so it stays after the keyboard closes), or in Diagnostics test mode.
- * Hidden on password fields.
+ * Visible while the keyboard is open, or while a dictation is busy (so it stays
+ * after the keyboard closes). Hidden on password fields.
+ *
+ * The speech model stays loaded while the bubble is shown, so a tap starts
+ * recording at once. The idle timer starts when the bubble hides.
  */
 class BubbleController(private val service: BenevisAccessibilityService) {
 
@@ -93,15 +95,12 @@ class BubbleController(private val service: BenevisAccessibilityService) {
     private var currentMessage: String? = null
     private var keyboardVisible = false
     private var passwordField = false
-    private var testMode = false
-    private var pendingTestSentence: String? = null
-    private val hideTestRunnable = Runnable { leaveTestMode() }
     private val clearMessageRunnable = Runnable { setState(currentState) }
 
     init {
         setupDrag()
-        tickButton.setOnClickListener { haptic(it); onTick() }
-        cancelButton.setOnClickListener { haptic(it); onCancel() }
+        tickButton.setOnClickListener { haptic(it); dictation.tick() }
+        cancelButton.setOnClickListener { haptic(it); dictation.cancel() }
         setState(State.IDLE)
     }
 
@@ -110,11 +109,6 @@ class BubbleController(private val service: BenevisAccessibilityService) {
         passwordField = password
         if (password) dictation.onPasswordFocus()
         refreshVisibility()
-    }
-
-    fun onInterrupted() {
-        // The system interrupted feedback; an active dictation keeps going.
-        EventLog.add("service: interrupted")
     }
 
     /** Keeps the bubble inside the screen after rotation or a size change. */
@@ -127,23 +121,6 @@ class BubbleController(private val service: BenevisAccessibilityService) {
         if (shown) wm.updateViewLayout(root, params)
         settings.bubbleX = params.x
         settings.bubbleY = params.y
-        EventLog.add("bubble: position saved inside the screen")
-    }
-
-    fun showTestMode() {
-        testMode = true
-        handler.removeCallbacks(hideTestRunnable)
-        handler.postDelayed(hideTestRunnable, TEST_MODE_MS)
-        setState(State.IDLE)
-        refreshVisibility()
-        EventLog.add("bubble: test mode on")
-    }
-
-    fun armTestSentence(sentence: String) {
-        pendingTestSentence = sentence
-        showTestMode()
-        setState(State.IDLE, null)
-        EventLog.add("test insert: armed; press tick in a text field")
     }
 
     fun destroy() {
@@ -152,53 +129,12 @@ class BubbleController(private val service: BenevisAccessibilityService) {
         removeView()
     }
 
-    private fun leaveTestMode() {
-        testMode = false
-        pendingTestSentence = null
-        if (!dictation.busy) setState(currentState, currentMessage)
-        refreshVisibility()
-        EventLog.add("bubble: test mode off")
-    }
-
     private fun onMicTapped() {
         if (dictation.busy) return
         haptic(micButton)
         val focused = service.focusedInput()
         dictation.start(focused)
         focused.releaseCompat()
-    }
-
-    private fun onTick() {
-        val sentence = pendingTestSentence
-        if (sentence != null && !dictation.busy) {
-            insertTestSentence(sentence)
-            return
-        }
-        dictation.tick()
-    }
-
-    private fun onCancel() {
-        EventLog.add("bubble: cancel")
-        leaveTestMode()
-        dictation.cancel()
-    }
-
-    private fun insertTestSentence(sentence: String) {
-        val target = service.focusedInput()
-        try {
-            if (TextInserter.isPassword(target)) {
-                setState(State.ERROR, service.getString(R.string.insert_failed))
-                return
-            }
-            when (TextInserter.insert(service, target, sentence)) {
-                TextInserter.Result.INSERTED -> setState(State.IDLE, service.getString(R.string.bubble_inserted))
-                TextInserter.Result.COPIED_TO_CLIPBOARD -> setState(State.ERROR, service.getString(R.string.bubble_copied))
-                TextInserter.Result.FAILED -> setState(State.ERROR, service.getString(R.string.insert_failed))
-            }
-        } finally {
-            target.releaseCompat()
-        }
-        leaveTestMode() // keeps the message, hides tick and cancel
     }
 
     private fun setState(newState: State, message: String? = null) {
@@ -214,10 +150,10 @@ class BubbleController(private val service: BenevisAccessibilityService) {
         show(levelInk, recording)
         show(timerText, recording)
         show(dots, processing)
-        show(tickButton, recording || (testMode && !processing))
-        show(cancelButton, recording || processing || testMode)
+        show(tickButton, recording)
+        show(cancelButton, recording || processing)
         // Idle is a single ink circle; everything else sits on a paper pill.
-        if (recording || processing || testMode) {
+        if (recording || processing) {
             pill.setBackgroundResource(R.drawable.bg_pill)
         } else {
             pill.background = null
@@ -255,18 +191,16 @@ class BubbleController(private val service: BenevisAccessibilityService) {
     }
 
     private fun refreshVisibility() {
-        val want = (keyboardVisible || testMode || dictation.busy) && !passwordField
-        if (want && !shown) {
-            addView()
-            Recognition.prepareInBackground(service)
-        }
+        val want = (keyboardVisible || dictation.busy) && !passwordField
+        if (want && !shown) addView()
         if (!want && shown) removeView()
     }
 
     private fun addView() {
         wm.addView(root, params)
         shown = true
-        EventLog.add("bubble: shown")
+        // Load the model now (in the background) and keep it while the bubble is up.
+        Recognition.keepLoaded(service, true)
     }
 
     private fun removeView() {
@@ -277,7 +211,7 @@ class BubbleController(private val service: BenevisAccessibilityService) {
             // already removed
         }
         shown = false
-        EventLog.add("bubble: hidden")
+        Recognition.keepLoaded(service, false)
     }
 
     private fun setupDrag() {
@@ -323,7 +257,6 @@ class BubbleController(private val service: BenevisAccessibilityService) {
     }
 
     companion object {
-        private const val TEST_MODE_MS = 60_000L
         private const val MESSAGE_MS = 4_000L
         private const val TOUCH_SLOP = 12f
     }
