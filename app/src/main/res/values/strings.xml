@@ -117,4 +117,7 @@
     <string name="general_about">درباره</string>
     <string name="general_service_on">سرویس دسترسی روشن است</string>
     <string name="general_service_off">سرویس دسترسی خاموش است. راهنمای راه‌اندازی را ببینید.</string>
+    <string name="theme_dark">حالت تاریک</string>
+    <string name="theme_light">حالت روشن</string>
+    <string name="theme_system">همگام با سیستم</string>
 </resources>

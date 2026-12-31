@@ -117,4 +117,7 @@
     <string name="general_about">About</string>
     <string name="general_service_on">Accessibility service is on</string>
     <string name="general_service_off">Accessibility service is off. Open the setup guide.</string>
+    <string name="theme_dark">Dark mode</string>
+    <string name="theme_light">Light mode</string>
+    <string name="theme_system">Follow system</string>
 </resources>

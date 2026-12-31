@@ -21,6 +21,13 @@
 
 Not changed: colours (already neutral with one accent), type (two weights), card radius (16 dp, hairline stroke, no shadow), button styles.
 
+## Pass 2 (dark mode and the theme switch)
+
+- The night palette already existed in `values-night/colors.xml` (ink on a deep teal-grey, accent lifted to `#7FC3CE`). Nothing was re-coloured.
+- Switch at the top of the main screen: moon = dark, sun = light, phone = follow system. The selected one gets the soft accent fill (`accent_soft`). Icons take the state colour list `segment_icon` (ink when selected, muted otherwise). Corner radii nest: segment 12 dp, item 10 dp, padding 2 dp.
+- The choice is stored in `Settings.themeMode` and applied in `BenevisApp.onCreate` (before any screen is drawn) and when the switch is tapped (`AppTheme.apply`, which recreates the activity).
+- Limitation: the bubble is drawn by the accessibility service, which follows the system setting, not the in-app choice. Changing the in-app mode does not change the bubble.
+
 ## Checks
 
 - All layout XML parses.
@@ -30,4 +37,4 @@ Not changed: colours (already neutral with one accent), type (two weights), card
 ## Open
 
 - Settings, About, Onboarding and History screens have not had a pass yet.
-- Dark theme is not designed (the app uses the light palette).
+- Dark mode colours are the existing night palette; they have not been checked on a phone.
