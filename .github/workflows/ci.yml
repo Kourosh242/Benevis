@@ -213,7 +213,7 @@ jobs:
           found=0
           while IFS= read -r m; do
             found=1
-            perms=$(grep -o 'android:name="android\.permission\.[A-Z_]*"' "$m" | sed 's/android:name="//; s/"$//' | sort -u)
+            perms=$(grep -o 'android:name="android\.permission\.[A-Z_]*"' "$m" | sed 's/android:name="//; s/"$//' | sort -u | tr '\n' ' ')
             for p in $perms; do
               case "$allowed" in
                 *" $p "*) ;;
@@ -226,7 +226,7 @@ jobs:
                 *) echo "::error::$need missing from merged manifest $m"; exit 1 ;;
               esac
             done
-            echo "Permissions in $m: $(echo $perms)"
+            echo "Permissions in $m: $perms"
           done < <(find app/build -path '*merged_manifest*' -name AndroidManifest.xml)
           if [ "$found" -eq 0 ]; then echo "::error::No merged manifest found"; exit 1; fi
 

@@ -140,7 +140,7 @@ object UpdateChecker {
 }
 
 /** A failure the user can understand. [code] selects the message; the cause is for the log only. */
-class UpdateException(val code: Code, cause: Throwable? = null) : Exception(code.name, cause) {
+class UpdateException(val code: UpdateException.Code, cause: Throwable? = null) : Exception(code.name, cause) {
     enum class Code {
         NETWORK,
         BAD_RESPONSE,
