@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+<LinearLayout style="@style/Column">
+<include layout="@layout/header" />
+<TextView style="@style/Text.Caption" android:id="@+id/progressText" />
+<LinearLayout style="@style/Card" android:id="@+id/card1">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<View android:id="@+id/step1Dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="12dp" android:background="@drawable/bg_dot_off" android:importantForAccessibility="no" />
+<TextView style="@style/Text.Heading" android:text="@string/onboarding_step1_title" android:layout_width="0dp" android:layout_weight="1" />
+<TextView style="@style/Text.Caption" android:id="@+id/step1Status" android:layout_width="wrap_content" android:layout_marginTop="0dp" />
+</LinearLayout>
+<TextView style="@style/Text.Body" android:text="@string/onboarding_step1_body" />
+<android.widget.Button style="@style/Button.Quiet" android:id="@+id/step1Button" android:text="@string/onboarding_step1_button" />
+</LinearLayout>
+<LinearLayout style="@style/Card" android:id="@+id/card2">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<View android:id="@+id/step2Dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="12dp" android:background="@drawable/bg_dot_off" android:importantForAccessibility="no" />
+<TextView style="@style/Text.Heading" android:text="@string/onboarding_step2_title" android:layout_width="0dp" android:layout_weight="1" />
+<TextView style="@style/Text.Caption" android:id="@+id/step2Status" android:layout_width="wrap_content" android:layout_marginTop="0dp" />
+</LinearLayout>
+<TextView style="@style/Text.Body" android:text="@string/onboarding_step2_body" />
+<android.widget.Button style="@style/Button.Quiet" android:id="@+id/step2Button" android:text="@string/onboarding_step2_button" />
+</LinearLayout>
+<LinearLayout style="@style/Card" android:id="@+id/card3">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<View android:id="@+id/step3Dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="12dp" android:background="@drawable/bg_dot_off" android:importantForAccessibility="no" />
+<TextView style="@style/Text.Heading" android:text="@string/onboarding_step3_title" android:layout_width="0dp" android:layout_weight="1" />
+<TextView style="@style/Text.Caption" android:text="@string/onboarding_optional" android:layout_width="wrap_content" android:layout_marginTop="0dp" />
+</LinearLayout>
+<TextView style="@style/Text.Body" android:text="@string/onboarding_step3_body" />
+<android.widget.Button style="@style/Button.Quiet" android:id="@+id/step3Button" android:text="@string/onboarding_step3_button" />
+</LinearLayout>
+<LinearLayout style="@style/Card" android:id="@+id/card4">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<View android:id="@+id/step4Dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="12dp" android:background="@drawable/bg_dot_off" android:importantForAccessibility="no" />
+<TextView style="@style/Text.Heading" android:text="@string/onboarding_step4_title" android:layout_width="0dp" android:layout_weight="1" />
+<TextView style="@style/Text.Caption" android:text="@string/onboarding_optional" android:layout_width="wrap_content" android:layout_marginTop="0dp" />
+</LinearLayout>
+<TextView style="@style/Text.Body" android:text="@string/onboarding_step4_body" />
+<android.widget.Button style="@style/Button.Quiet" android:id="@+id/step4Button" android:text="@string/onboarding_step4_button" />
+</LinearLayout>
+<android.widget.Button style="@style/Button.Primary" android:id="@+id/doneButton" android:text="@string/onboarding_done" />
+</LinearLayout>
+</ScrollView>

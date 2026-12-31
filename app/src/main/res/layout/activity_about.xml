@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+<LinearLayout style="@style/Column">
+<include layout="@layout/header" />
+<LinearLayout style="@style/Card">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView style="@style/Text.Display" android:text="@string/app_name" android:layout_width="wrap_content" />
+<ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="8dp" android:src="@drawable/ic_nib" android:importantForAccessibility="no" />
+</LinearLayout>
+<TextView style="@style/Text.Caption" android:id="@+id/versionText" />
+<TextView style="@style/Text.Body" android:text="@string/about_model_license" />
+<TextView style="@style/Text.Body" android:text="@string/about_network" android:layout_marginTop="8dp" />
+</LinearLayout>
+<LinearLayout style="@style/Card">
+<TextView style="@style/Text.Heading" android:text="@string/about_notice" />
+<TextView style="@style/Text.Caption" android:id="@+id/noticeText" android:layoutDirection="ltr" android:textDirection="ltr" android:textSize="13sp" />
+</LinearLayout>
+<LinearLayout style="@style/Card">
+<TextView style="@style/Text.Heading" android:text="@string/about_third_party" />
+<TextView style="@style/Text.Caption" android:id="@+id/thirdPartyText" android:layoutDirection="ltr" android:textDirection="ltr" android:textSize="13sp" />
+</LinearLayout>
+</LinearLayout>
+</ScrollView>

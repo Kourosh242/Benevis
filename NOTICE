@@ -1,0 +1,119 @@
+Benevis (بنویس)
+Copyright 2026 kourosh
+
+This product includes software developed by the parties listed below.
+Benevis itself (the source code in this repository) is licensed under the
+GNU General Public License, version 3 or later (GPL-3.0-or-later); see the file LICENSE.
+
+Each third-party component keeps its own license, listed below and in
+THIRD_PARTY_LICENSES. Section 1 explains the speech model's license and why the
+app is GPL-3.0-or-later.
+
+────────────────────────────────────────────────────────────
+1. SPEECH MODEL: Shenava Rizeh v1.6, GPL-3.0-or-later
+
+Model: Shenava-Rizeh-v1.6 (Zipformer2 transducer, int8), sherpa-onnx export
+Reza2kn/Shenava-Rizeh-v1.6-sherpa-onnx at revision e0041d673d4b2e240401e222fa74a4a2dabbe1d4.
+Files used, unmodified: encoder.int8.onnx, decoder.int8.onnx, joiner.int8.onnx, tokens.txt.
+Author: Reza2kn (رضا سیار), https://huggingface.co/Reza2kn/Shenava-Rizeh-v1.6
+Base model and engine: dkaraush/tinyasr (GPL-3.0-or-later).
+
+License stated by the sources:
+- The model card (Reza2kn/Shenava-Rizeh-v1.6): "GPL-3.0-or-later, like the tinyasr engine and
+  models it derives from."
+- The sherpa-onnx export ships the full GNU GPL version 3 text as its LICENSE file.
+- An earlier statement by the project owner said the model is Apache-2.0. The sources above do
+  not say that. Earlier sources for v1.0 said CC BY-NC 4.0 (see THIRD_PARTY_LICENSES A1-old).
+
+Decision: the project owner chose to license Benevis under GPL-3.0-or-later, so that the APK,
+which contains this model, is distributed under the same license. The model's license and
+Benevis's license therefore match. Benevis's own Apache-2.0 source (sherpa-onnx, Gradle wrapper,
+AndroidX, Material) combines into a GPL-3.0 work, which the Free Software Foundation allows
+(https://www.gnu.org/licenses/license-list).
+
+Obligations that follow: the Benevis source must stay available with each binary release, and
+the license text must ship with the APK (done: LICENSE, and the assets copy).
+
+Other sources of this model:
+- Training data: primarily YODAS v3 (CC BY 3.0), per the model card.
+- Poetry audio: Ganjoor recitations (license not stated in the model card; not yet checked).
+  Open item before a public release: see KNOWN_ISSUES.
+- Architecture: Zipformer2 from k2-fsa/icefall (Apache-2.0).
+
+────────────────────────────────────────────────────────────
+2. EARLIER MODEL (v1.0): BASE MODEL ATTRIBUTION
+────────────────────────────────────────────────────────────
+The v1.0 model is no longer shipped. Its base model was nvidia/stt_fa_fastconformer_hybrid_large
+(NVIDIA), licensed CC-BY-4.0. Training data: Mozilla Common Voice Persian 15.0, which Mozilla makes
+available under CC0 (Common Voice Legal Terms, section 2). Attribution is kept here because the
+v1.0 files were distributed in earlier preview builds.
+
+────────────────────────────────────────────────────────────
+3. VOICE ACTIVITY DETECTION MODEL
+────────────────────────────────────────────────────────────
+silero_vad.onnx — Silero VAD by the Silero Team, MIT License,
+Copyright (c) 2020-present Silero Team. https://github.com/snakers4/silero-vad
+
+────────────────────────────────────────────────────────────
+4. ENGINE AND RUNTIME
+────────────────────────────────────────────────────────────
+sherpa-onnx v2.0.4 (commit 4d40f91e0ddedf4bc7937aee5a2ca5862785a745),
+Apache License 2.0, by the k2-fsa / sherpa-onnx contributors.
+https://github.com/k2-fsa/sherpa-onnx
+The Kotlin API files in app/src/main/java/com/k2fsa/sherpa/onnx/ are copied from
+this project. Vad.kt keeps its original header: "Copyright (c) 2023 Xiaomi
+Corporation".
+
+ONNX Runtime 1.28.2, MIT License, Copyright (c) Microsoft Corporation.
+https://github.com/microsoft/onnxruntime
+Its full third-party notices are in licenses/onnxruntime/ThirdPartyNotices.txt.
+
+Native dependencies that sherpa-onnx's CMake build fetches (see
+THIRD_PARTY_LICENSES for each one and its license): Kaldi-derived libraries,
+OpenFst, utf8proc, kissfft, simple-sentencepiece, hclust-cpp, and nlohmann/json.
+
+────────────────────────────────────────────────────────────
+5. ANDROID AND JAVA LIBRARIES
+────────────────────────────────────────────────────────────
+AndroidX (core-ktx, appcompat), Google Material Components, Kotlin standard
+library: Apache License 2.0. JUnit 4 is used for tests only and is not included
+in the APK.
+
+────────────────────────────────────────────────────────────
+6. FILES TAKEN FROM OTHER PROJECTS
+────────────────────────────────────────────────────────────
+  - app/src/main/java/com/k2fsa/sherpa/onnx/*.kt  — sherpa-onnx v2.0.4 (Apache-2.0)
+  - app/src/main/res/font/vazirmatn_*.ttf — Vazirmatn v33.003 by Saber Rastikerdar
+    and contributors, SIL Open Font License 1.1 (licenses/vazirmatn/OFL.txt)
+  - gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar — Gradle 9.6.0
+    (Apache-2.0)
+  - licenses/onnxruntime/ThirdPartyNotices.txt — ONNX Runtime v1.28.2 (MIT and
+    the notices of its dependencies)
+  - app/src/main/res/layout/ , drawable/ , values/ , mipmap-anydpi-v26/ — written
+    for Benevis.
+  - Launcher icon (drawable-nodpi/ic_launcher_foreground.png, mipmap-*/) — made
+    for Benevis; source artwork in design/icon/.
+  - Android system icons (android.R.drawable.*) are provided by the Android
+    platform, not redistributed.
+
+7. NETWORK USE
+────────────────────────────────────────────────────────────
+Benevis works offline. The only network use is the update check: when the user
+taps "Check for updates" under General settings, the app asks the GitHub API for the list of
+releases of Kourosh242/Benevis, and, only if the user then taps "Download and
+install", downloads the release APK and its SHA-256 file from github.com. The
+downloads are checked (SHA-256, size, package name, version, signing certificate,
+ABI) before the system installer opens. Speech recognition, audio and text never
+leave the phone. The update check uses only the Android platform HTTP stack
+(HttpURLConnection) and org.json; no third-party network library is added.
+
+No code was copied from Lame-Marine/aoide or ampl0/goftar. goftar is GPL-3.0 and
+is not used.
+
+8. DESIGN RULES
+────────────────────────────────────────────────────────────
+The screen design follows the unslop design rules by Damir Sokolovsky (@heydamir),
+https://github.com/heydamir/unslop, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Benevis applies the rules: quiet
+chrome, one accent, no gradients or glows, no emoji labels, a 4 px spacing grid, and
+short copy. No unslop file, image or text is copied into this project.

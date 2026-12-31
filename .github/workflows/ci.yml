@@ -1,0 +1,462 @@
+# One workflow, jobs run in order: native -> build -> publish or release.
+# - native: builds sherpa-onnx and ONNX Runtime per ABI (cached).
+# - build: models, unit tests, lint, APKs, checks and the APK report.
+# - publish: only for a push to main with debug-signed APKs. Creates the pre-release preview-<sha>.
+# - release: only on main with signing secrets. Publishes v<versionName>, which the app's updater reads.
+# One run per push, so the native build is not repeated by a second workflow.
+
+name: CI and preview
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A run on main is never cut off, so a release is not left half uploaded.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_NDK_VERSION: "28.2.13676358"
+  ANDROID_BUILD_TOOLS: "36.0.0"
+  ANDROID_PLATFORM: "android-36"
+
+jobs:
+  # Builds sherpa-onnx (JNI) and ONNX Runtime for one ABI. Cached by tag, NDK, ABI and flags.
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [armeabi-v7a, arm64-v8a]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Make scripts executable
+        run: chmod +x gradlew scripts/*.sh
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${ANDROID_NDK_VERSION}"
+
+      - name: Cache native outputs
+        id: cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: native-out/${{ matrix.abi }}
+          key: sherpa-native-v2.0.4-ndk${{ env.ANDROID_NDK_VERSION }}-${{ matrix.abi }}-tts-off-${{ hashFiles('scripts/build-native.sh', 'native/versions.env') }}
+
+      - name: Build sherpa-onnx and ONNX Runtime
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          export ANDROID_NDK="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
+          scripts/build-native.sh "${{ matrix.abi }}"
+
+      - name: Check native libraries (espeak absence, 16 KB alignment)
+        run: scripts/check-native.sh "native-out/${{ matrix.abi }}" "${{ matrix.abi }}"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-${{ matrix.abi }}
+          path: native-out/${{ matrix.abi }}/*
+          retention-days: 3
+
+  build:
+    needs: native
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      mode: ${{ steps.signing.outputs.mode }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Make scripts executable
+        run: chmod +x gradlew scripts/*.sh
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK components
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;${ANDROID_PLATFORM}" \
+            "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "ndk;${ANDROID_NDK_VERSION}"
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+
+      - name: Download native libraries
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: native-*
+          path: native-download
+
+      - name: Place native libraries in jniLibs
+        run: |
+          set -e
+          for abi in armeabi-v7a arm64-v8a; do
+            mkdir -p "app/src/main/jniLibs/$abi"
+            cp "native-download/native-$abi/"*.so "app/src/main/jniLibs/$abi/"
+          done
+          find app/src/main/jniLibs -name '*.so' -exec ls -l {} +
+
+      - name: Restore model cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: build/model-cache
+          key: models-${{ hashFiles('native/versions.env') }}
+
+      - name: Fetch and verify models
+        run: scripts/fetch-models.sh
+
+      - name: Report the unpinned tokens.txt hash to the pull request
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # Only a public file hash. The file itself is not installed.
+          f=build/model-cache/rizeh-tokens.txt.unpinned
+          if [ -f "$f" ]; then
+            { echo "tokens.txt SHA-256 at the pinned Hugging Face revision (to pin in native/versions.env after checking):"; echo '```'; sha256sum "$f"; echo '```'; } > pin.md
+            gh pr comment "$PR_NUMBER" --body-file pin.md || true
+          fi
+
+      - name: Decide signing mode
+        id: signing
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          # Secret values are never printed. Pull requests are never signed, so code
+          # under review cannot reach the key.
+          if [ "$EVENT" != "pull_request" ] && [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ] && [ -n "$KS_KEY_PASS" ]; then
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "::warning::Not signing. Building a DEBUG-signed APK."
+          fi
+
+      - name: Unit tests and lint
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon testDebugUnitTest lint 2>&1 | tee build-unit-lint.log
+
+      - name: Post failure log tail to the pull request
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # Only build output (no secrets, no audio, no recognized text).
+          if [ -f build-unit-lint.log ]; then
+            { echo "CI failure tail (last 150 lines of unit tests + lint):"; echo '```'; tail -n 150 build-unit-lint.log; echo '```'; } > failure.md
+            gh pr comment "$PR_NUMBER" --body-file failure.md || true
+          fi
+
+      - name: Check license copies match their sources
+        run: |
+          set -e
+          diff -u NOTICE app/src/main/assets/NOTICE.txt
+          diff -u THIRD_PARTY_LICENSES app/src/main/assets/THIRD_PARTY_LICENSES.txt
+          diff -u LICENSE app/src/main/assets/LICENSE.txt
+          diff -u licenses/onnxruntime/ThirdPartyNotices.txt app/src/main/assets/licenses/onnxruntime-ThirdPartyNotices.txt
+          echo "OK: license copies match"
+
+      - name: Build release APK (signed when secrets exist)
+        if: steps.signing.outputs.mode == 'release'
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_FILE: ${{ runner.temp }}/release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$SIGNING_STORE_FILE"
+          trap 'rm -f "$SIGNING_STORE_FILE"' EXIT
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Build debug APK (labeled)
+        if: steps.signing.outputs.mode == 'debug'
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Check permissions and that network use stays in the update check
+        run: |
+          set -euo pipefail
+          # Every permission the merged manifest may request. INTERNET is only for the
+          # update check; the code check below keeps it there.
+          allowed=" android.permission.RECORD_AUDIO android.permission.FOREGROUND_SERVICE android.permission.FOREGROUND_SERVICE_MICROPHONE android.permission.POST_NOTIFICATIONS android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES "
+          found=0
+          while IFS= read -r m; do
+            found=1
+            perms=$(grep -o 'android:name="android\.permission\.[A-Z_]*"' "$m" | sed 's/android:name="//; s/"$//' | sort -u | tr '\n' ' ')
+            for p in $perms; do
+              case "$allowed" in
+                *" $p "*) ;;
+                *) echo "::error::unexpected permission $p in merged manifest $m"; exit 1 ;;
+              esac
+            done
+            for need in android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES; do
+              case " $perms " in
+                *" $need "*) ;;
+                *) echo "::error::$need missing from merged manifest $m"; exit 1 ;;
+              esac
+            done
+            echo "Permissions in $m: $perms"
+          done < <(find app/build -path '*merged_manifest*' -name AndroidManifest.xml)
+          if [ "$found" -eq 0 ]; then echo "::error::No merged manifest found"; exit 1; fi
+
+          # Network APIs may only be used inside the update package.
+          hits=$(grep -rEn 'java\.net\.|HttpURLConnection|HttpsURLConnection|openConnection\(|javax\.net|okhttp|WebView' app/src/main/java --include='*.kt' | grep -v '/update/' || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::network API used outside the update package"; exit 1
+          fi
+          echo "OK: permissions allowed; network code only in the update package"
+
+      - name: Collect APKs, SHA-256, and check each APK's contents
+        id: apk
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.signing.outputs.mode }}" = "release" ]; then
+            VARIANT=release; TAG=release
+          else
+            VARIANT=debug; TAG=DEBUG
+          fi
+          mkdir -p dist apk-check
+          count=0
+          for apk in app/build/outputs/apk/$VARIANT/*.apk; do
+            base="$(basename "$apk")"
+            case "$base" in
+              *-universal-*)   label=universal ;;
+              *-armeabi-v7a-*) label=armeabi-v7a ;;
+              *-arm64-v8a-*)   label=arm64-v8a ;;
+              *) echo "::error::unexpected APK name $base"; exit 1 ;;
+            esac
+            name="benevis-$TAG-$label.apk"
+            cp "$apk" "dist/$name"
+            (cd dist && sha256sum "$name" > "$name.sha256")
+            count=$((count + 1))
+
+            # Inspect the APK as packaged.
+            rm -rf "apk-check/$label" && mkdir -p "apk-check/$label"
+            unzip -q "dist/$name" 'lib/*' -d "apk-check/$label" || true
+            unzip -l "dist/$name" > "apk-check/$label.listing"
+            for entry in assets/models/rizeh/encoder.int8.onnx assets/models/rizeh/decoder.int8.onnx assets/models/rizeh/joiner.int8.onnx assets/models/rizeh/tokens.txt assets/models/silero_vad.onnx; do
+              if ! grep -q "$entry" "apk-check/$label.listing"; then
+                echo "::error::$entry missing from $name"; exit 1
+              fi
+            done
+            if [ "$label" = "universal" ]; then
+              expected="armeabi-v7a arm64-v8a"
+            else
+              expected="$label"
+            fi
+            for abi in $expected; do
+              if [ ! -d "apk-check/$label/lib/$abi" ]; then
+                echo "::error::$name has no lib/$abi"; exit 1
+              fi
+              scripts/check-native.sh "apk-check/$label/lib/$abi" "$abi"
+            done
+            # Per-ABI APKs must not carry the other ABI.
+            for d in apk-check/$label/lib/*; do
+              abi_dir="$(basename "$d")"
+              case " $expected " in
+                *" $abi_dir "*) ;;
+                *) echo "::error::$name carries unexpected lib/$abi_dir"; exit 1 ;;
+              esac
+            done
+            echo "OK: $name checked"
+          done
+          if [ "$count" -lt 3 ]; then
+            echo "::error::expected 3 APKs (universal, armeabi-v7a, arm64-v8a), found $count"; exit 1
+          fi
+          echo "$count APKs in dist/"
+          echo "mode=$VARIANT" >> "$GITHUB_OUTPUT"
+
+      - name: Build the APK report
+        run: |
+          set -euo pipefail
+          {
+            echo "## Benevis APK build report"
+            echo ""
+            echo "Mode: ${{ steps.signing.outputs.mode }} (debug = debug-signed, not for Play)"
+            echo ""
+            echo "| File | Size (bytes) | SHA-256 |"
+            echo "|---|---|---|"
+            for f in dist/*.apk; do
+              n="$(basename "$f")"
+              echo "| $n | $(stat -c %s "$f") | $(cut -d' ' -f1 "dist/$n.sha256") |"
+            done
+            echo ""
+            echo "Native libraries per APK:"
+            for label in universal armeabi-v7a arm64-v8a; do
+              echo "- $label:"
+              awk '$4 ~ "^lib/" {print "  - " $4 " (" $1 " bytes)"}' "apk-check/$label.listing"
+            done
+            echo ""
+            echo "Model files (same in every APK):"
+            awk '$4 ~ "^assets/models/" {print "- " $4 " (" $1 " bytes)"}' "apk-check/universal.listing"
+            echo ""
+            echo "Dependency families in the universal APK's symbol tables (stripped libraries show few):"
+            for abi in arm64-v8a armeabi-v7a; do
+              for lib in apk-check/universal/lib/$abi/*.so; do
+                fams=""
+                for fam in websocketpp asio utf8proc kiss_fft fst nlohmann sentencepiece hclust kaldi espeak; do
+                  n="$(readelf -sW "$lib" | grep -c -i "$fam" || true)"
+                  if [ "$n" -gt 0 ]; then fams="$fams $fam($n)"; fi
+                done
+                echo "- $abi/$(basename "$lib"):$fams"
+              done
+            done
+          } > apk-report.md
+          cat apk-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post APK report to the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR_NUMBER" --body-file apk-report.md || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: benevis-apk-${{ steps.signing.outputs.mode }}
+          path: dist/*
+          retention-days: 3
+
+  publish:
+    needs: build
+    # Only a push to main publishes. Pull requests and manual runs stop after the build.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.mode == 'debug'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download the debug APKs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: benevis-apk-${{ needs.build.outputs.mode }}
+          path: dist
+
+      - name: Publish the preview pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SHORT="${GITHUB_SHA:0:7}"
+          TAG="preview-$SHORT"
+          RUN_URL="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          {
+            echo "Debug-signed test build of Benevis, commit \`$SHORT\`."
+            echo ""
+            echo "- Built by workflow run: $RUN_URL"
+            echo "- Branch: \`$GITHUB_REF_NAME\`"
+            echo ""
+            echo "**Which file to install**"
+            echo ""
+            echo "- \`benevis-DEBUG-universal.apk\`: works on every supported phone. Use this if unsure."
+            echo "- \`benevis-DEBUG-arm64-v8a.apk\`: 64-bit phones only (smaller)."
+            echo "- \`benevis-DEBUG-armeabi-v7a.apk\`: 32-bit ARM only (smaller). The Galaxy A13 test phone (32-bit userspace) can use this one or the universal file."
+            echo ""
+            echo "**Checksums** (compare with \`sha256sum\`):"
+            echo ""
+            echo '```'
+            for f in dist/*.sha256; do cat "$f"; done
+            echo '```'
+            echo ""
+            echo "Not tested on a device by CI. The debug signature means Play Protect may warn; see the README."
+          } > notes.md
+          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$REPO" --notes-file notes.md
+            gh release upload "$TAG" dist/* --repo "$REPO" --clobber
+            echo "Updated existing $TAG"
+          else
+            gh release create "$TAG" dist/* --repo "$REPO" --target "$GITHUB_SHA" \
+              --prerelease --title "Benevis preview $SHORT (debug)" --notes-file notes.md
+            echo "Created $TAG"
+          fi
+
+      - name: Keep the five newest previews
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # gh lists releases newest first; delete preview releases after the first five.
+          gh release list --repo "$REPO" --limit 100 --json tagName \
+            --jq '.[] | select(.tagName | startswith("preview-")) | .tagName' \
+            | tail -n +6 \
+            | while read -r old; do
+                echo "Deleting old preview $old"
+                gh release delete "$old" --repo "$REPO" --yes --cleanup-tag
+              done
+
+  release:
+    needs: build
+    # Signed builds of main only. A normal (not pre-release) release is the only kind the updater reads.
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.build.outputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the signed APKs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: benevis-apk-release
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^[[:space:]]*versionName = "\(.*\)"[[:space:]]*$/\1/p' app/build.gradle.kts)
+          TAG="v$VERSION"
+          DRAFT=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft 2>/dev/null || true)
+          if [ "$DRAFT" = "false" ]; then
+            echo "::notice::$TAG is already released. Raise versionName and versionCode to release again."
+            exit 0
+          fi
+          # A draft is what an interrupted run leaves behind.
+          if [ "$DRAFT" = "true" ]; then gh release delete "$TAG" --repo "$REPO" --yes; fi
+          # Fails when versionCode was not raised: the app would refuse such an update.
+          bash scripts/check-release-version.sh "$TAG"
+          awk -v head="## $VERSION" '$0 == head { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          gh release create "$TAG" dist/* --repo "$REPO" --target "$GITHUB_SHA" \
+            --title "Benevis $VERSION" --notes-file notes.md --latest
