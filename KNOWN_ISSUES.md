@@ -11,7 +11,7 @@
 
 ## License
 - **The speech model (Shenava Rizeh v1.6) is GPL-3.0-or-later.** The model card and the export's LICENSE file say so. Resolved by the owner's decision: Benevis is GPL-3.0-or-later too (not Apache-2.0). The conflict is kept on record in NOTICE, section 1. Remaining: the model's Ganjoor audio source has no stated license (see NOTICE, section 1).
-- Shenava Rizeh v1.6 `tokens.txt` has no pinned SHA-256 yet (`RIZEH_TOKENS_SHA256` in native/versions.env is empty). `scripts/fetch-models.sh` fails until it is set. The file is not LFS, so its hash must be taken from a downloaded copy.
+- Shenava Rizeh v1.6 `tokens.txt` SHA-256 (`RIZEH_TOKENS_SHA256` in native/versions.env) was taken from a CI download of the pinned revision `e0041d6`, because the sandbox cannot reach huggingface.co. It is trust on first use, not checked against a second source. Check it against a second download before a release.
 - Persian KenLM (optional LM): not implemented. The sherpa-onnx Kotlin API in this project has no LM config, and the v1.6 KenLM fusion exists only in the tinyasr engine (GPL-3.0). See HANDOFF.
 - Text processing (PersianText): covered by unit tests only; not checked on a phone.
 - The linked list of native dependencies (THIRD_PARTY_LICENSES B3) is not confirmed: the
