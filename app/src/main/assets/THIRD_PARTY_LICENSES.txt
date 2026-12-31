@@ -102,6 +102,9 @@ E1. Launcher icon, layouts, strings — written for Benevis, GPL-3.0-or-later.
 E2. Android system drawables (ic_btn_speak_now, ic_menu_send, ic_menu_close_clear_cancel) — from the
     Android platform (AOSP), not redistributed.
 
+E3. Screen design rules — unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 —
+    github.com/heydamir/unslop. Rules applied, no files copied. See NOTICE section 8.
+
 F. CODE NOT USED
 -----------------
 Lame-Marine/aoide (Apache-2.0): not used. ampl0/goftar (GPL-3.0): not used; must not be used.

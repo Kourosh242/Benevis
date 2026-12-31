@@ -109,3 +109,11 @@ leave the phone. The update check uses only the Android platform HTTP stack
 
 No code was copied from Lame-Marine/aoide or ampl0/goftar. goftar is GPL-3.0 and
 is not used.
+
+8. DESIGN RULES
+────────────────────────────────────────────────────────────
+The screen design follows the unslop design rules by Damir Sokolovsky (@heydamir),
+https://github.com/heydamir/unslop, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Benevis applies the rules: quiet
+chrome, one accent, no gradients or glows, no emoji labels, a 4 px spacing grid, and
+short copy. No unslop file, image or text is copied into this project.

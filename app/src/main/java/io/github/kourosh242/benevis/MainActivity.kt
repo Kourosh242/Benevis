@@ -44,5 +44,8 @@ class MainActivity : BaseActivity() {
         findViewById<TextView>(R.id.serviceStatus).setText(
             if (enabled) R.string.general_service_on else R.string.general_service_off,
         )
+        findViewById<View>(R.id.serviceDot).setBackgroundResource(
+            if (enabled) R.drawable.bg_dot_on else R.drawable.bg_dot_off,
+        )
     }
 }
