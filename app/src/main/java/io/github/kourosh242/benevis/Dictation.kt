@@ -174,10 +174,11 @@ class DictationController(
     /** Mic tapped again, or tick pressed: stop capture and insert once everything is decoded. */
     fun tick() {
         if (!sm.tick()) return
-        stopCapture()
+        val sess = session
+        // Finish only after the microphone has stopped, so the last words are included.
+        stopCapture { sess?.finish() }
         listener.onState(BubbleController.State.PROCESSING, service.getString(R.string.bubble_processing))
         EventLog.add("dictation: tick")
-        session?.finish()
     }
 
     /** Cancel from the user, or the field disappeared. Discards everything, including late results. */
@@ -225,6 +226,14 @@ class DictationController(
     /** Inserts into the same field if focus has not moved; otherwise copies to the clipboard. */
     private fun deliver(text: String) {
         val now = service.focusedInput()
+        try {
+            deliverTo(now, text)
+        } finally {
+            now.releaseCompat()
+        }
+    }
+
+    private fun deliverTo(now: AccessibilityNodeInfo?, text: String) {
         val sameField = target != null && FieldId.of(now) == target && !TextInserter.isPassword(now)
         if (sameField) {
             when (TextInserter.insert(service, now, text)) {
@@ -242,11 +251,14 @@ class DictationController(
         }
     }
 
-    private fun stopCapture() {
-        recorder?.stop()
+    /** Stops the microphone; [onStopped] runs once no more audio can arrive. */
+    private fun stopCapture(onStopped: () -> Unit = {}) {
+        val rec = recorder
         recorder = null
-        if (usingPathB) {
-            MicForegroundService.attachSink(null)
+        when {
+            usingPathB -> MicForegroundService.attachSink(null, onStopped)
+            rec != null -> rec.stop(onStopped)
+            else -> onStopped()
         }
     }
 

@@ -163,7 +163,9 @@ class BubbleController(private val service: BenevisAccessibilityService) {
     private fun onMicTapped() {
         if (dictation.busy) return
         haptic(micButton)
-        dictation.start(service.focusedInput())
+        val focused = service.focusedInput()
+        dictation.start(focused)
+        focused.releaseCompat()
     }
 
     private fun onTick() {
@@ -183,14 +185,18 @@ class BubbleController(private val service: BenevisAccessibilityService) {
 
     private fun insertTestSentence(sentence: String) {
         val target = service.focusedInput()
-        if (TextInserter.isPassword(target)) {
-            setState(State.ERROR, service.getString(R.string.insert_failed))
-            return
-        }
-        when (TextInserter.insert(service, target, sentence)) {
-            TextInserter.Result.INSERTED -> setState(State.IDLE, service.getString(R.string.bubble_inserted))
-            TextInserter.Result.COPIED_TO_CLIPBOARD -> setState(State.ERROR, service.getString(R.string.bubble_copied))
-            TextInserter.Result.FAILED -> setState(State.ERROR, service.getString(R.string.insert_failed))
+        try {
+            if (TextInserter.isPassword(target)) {
+                setState(State.ERROR, service.getString(R.string.insert_failed))
+                return
+            }
+            when (TextInserter.insert(service, target, sentence)) {
+                TextInserter.Result.INSERTED -> setState(State.IDLE, service.getString(R.string.bubble_inserted))
+                TextInserter.Result.COPIED_TO_CLIPBOARD -> setState(State.ERROR, service.getString(R.string.bubble_copied))
+                TextInserter.Result.FAILED -> setState(State.ERROR, service.getString(R.string.insert_failed))
+            }
+        } finally {
+            target.releaseCompat()
         }
         leaveTestMode() // keeps the message, hides tick and cancel
     }

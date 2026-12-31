@@ -107,11 +107,27 @@ class AudioRecorder {
         EventLog.add("audio: capture stopped")
     }
 
-    fun stop() {
+    /**
+     * Ends capture. The capture thread finishes its last buffer first, so no tail audio is lost.
+     * The wait runs on a helper thread, never on the caller's (main) thread, and [onStopped]
+     * runs after the capture thread has ended. Without [onStopped] the call blocks instead.
+     */
+    fun stop(onStopped: (() -> Unit)? = null) {
         running.set(false)
-        thread?.join(2000)
+        val t = thread
         thread = null
         record = null
+        if (onStopped == null) {
+            t?.join(2000)
+            return
+        }
+        Thread({
+            t?.join(2000)
+            onStopped()
+        }, "benevis-audio-stop").apply {
+            isDaemon = true
+            start()
+        }
     }
 
     companion object {

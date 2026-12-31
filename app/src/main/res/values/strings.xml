@@ -107,7 +107,7 @@
     <string name="settings_threads_note">بیشتر، سریع‌تر و پرمصرف‌تر</string>
     <string name="settings_idle_note">بعد از این مدت بی‌کاری، مدل از حافظه آزاد می‌شود</string>
     <string name="diagnostics_insert_hint">بعد از زدن دکمه، کادر متنی یک برنامه را باز کنید و تیک حباب را بزنید</string>
-    <string name="about_model_license">مدل گفتار این نسخه فقط برای استفادهٔ غیرتجاری است (CC BY-NC 4.0)</string>
+    <string name="about_model_license">مدل گفتار (شنوا ریزه نسخهٔ ۱٫۶) با مجوز GPL-3.0-or-later است. بنویس هم با همین مجوز منتشر می‌شود (NOTICE بخش ۱)</string>
     <string name="history_title">تاریخچه</string>
     <string name="history_empty">هنوز چیزی نگفته‌اید</string>
     <string name="history_all">دیدن همه و مدیریت</string>

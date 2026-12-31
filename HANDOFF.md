@@ -40,7 +40,8 @@ The CI run numbers in the table below refer to earlier code.
 - Activities: `MainActivity`, `OnboardingActivity`, `SettingsActivity`, `DiagnosticsActivity`, `HistoryActivity`, `AboutActivity`.
 - `app/src/main/java/com/k2fsa/sherpa/onnx/` — sherpa-onnx Kotlin API copied from v2.0.4 (package kept; JNI names depend on it).
 - `speech/SpeechEngine.kt` — engine and segmenter interfaces (engine is swappable).
-- `speech/SherpaRizehEngine.kt` — Shenava Rizeh (NeMo CTC int8) recognizer and Silero VAD (maxSpeechDuration 12 s), read from APK assets.
+- `speech/SherpaRizehEngine.kt` — Shenava Rizeh v1.6 (Zipformer2 transducer int8, modified beam search 4) recognizer and Silero VAD (maxSpeechDuration 12 s), read from APK assets. Output passes through `PersianText`.
+- `PersianText.kt` — text processing for Persian: letter forms, digits, ZWNJ, spacing around punctuation. Unit tests in `PersianTextTest.kt`.
 - `Dictation.kt` — `DictationController`: one dictation from mic tap to insert/cancel. Phases IDLE → LOADING → RECORDING → PROCESSING. Tick inserts only if the focused field is the same one (window, view id, class, node); otherwise copies to the clipboard. Cancel and abort discard everything.
 - `Recognition.kt` — process-wide engine holder, load/decode timings for Diagnostics, background loading.
 - `TextSplice.kt` — pure splice of dictated text into existing text (selection, cursor, spacing), JVM-tested.
@@ -63,8 +64,7 @@ The CI run numbers in the table below refer to earlier code.
 2. Test-insert from Diagnostics arms the bubble and inserts on tick in another app, because the Diagnostics screen itself holds focus.
 3. `isEnabled()` checks `ENABLED_ACCESSIBILITY_SERVICES` rather than a runtime flag.
 4. Sherpa Kotlin files copied as-is for now; trim later if needed.
-5. Speech engine: Shenava Rizeh v1.0 int8 (owner's decision). The model card in the pinned archive
-   states CC BY-NC 4.0, so APKs are non-commercial (NOTICE section 1). Koochik is not shipped.
+5. Speech engine: Shenava Rizeh v1.6 (owner's choice). The v1.6 model card and the export's LICENSE say GPL-3.0-or-later. The owner decided: Benevis is licensed GPL-3.0-or-later (replacing the earlier Apache-2.0), so the model and the app match. The conflict record stays in NOTICE section 1 and KNOWN_ISSUES. Koochik is not shipped. Do not send any permission request to the model author.
 6. Gradle wrapper jar taken from the official v9.6.0 tag.
 8. Because CI logs cannot be downloaded from the development sandbox, a failing PR run posts the last 150 lines of the unit-test and lint output as a PR comment (`failure()` step). Build output only: no secrets, audio or recognized text.
 7. CI also runs on `pull_request` into `main` (in addition to push to `main` and manual dispatch). Without it a feature branch gets no build before merge. Costs Linux minutes; remove if the minute budget is tight.
@@ -88,7 +88,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 10 | Copy only needed Kotlin API files, package kept | DV — copied files compile in CI run 52553050216 (behaviour not run) |
 | 11 | 16 KB LOAD alignment check (readelf) on arm64 | DV — check passed for every arm64 library, native outputs and inside the APK (run 52570976287) |
 | 12 | Native build cache keyed by tag/NDK/ABI/flags | DV — cache keyed as specified; a later run restored it and skipped the sherpa build (run 52569506327) |
-| 13 | Model download + SHA-256 verify (CI) | DV — archive and VAD checksums verified; `model.int8.onnx`, `tokens.txt`, `silero_vad.onnx` present in the APK (run 52570976287) |
+| 13 | Model download + SHA-256 verify (CI) | DV for v1.0 (run 52570976287). For v1.6: encoder/decoder/joiner pinned; tokens.txt NOT pinned, so fetch-models fails until set. WNV |
 | 14 | Offline recognizer `OfflineNemoEncDecCtcModelConfig`, no per-feature normalization | Compiles in CI (run 52570976287); recognition NOT run (no decode executed anywhere) |
 | 15 | Engine behind interface (for Koochik later) | Compiles in CI; the interface has one implementation |
 | 16 | AccessibilityService as main component | WNV |
@@ -125,7 +125,7 @@ DV rows cite the CI run that proved them. Behaviour on a phone is never DV here.
 | 47 | APK + SHA-256 uploaded | DV — APK + SHA-256 uploaded as artifact benevis-apk-debug (3-day retention) in CI run 52553050216 |
 | 48 | APK size reported (<100 MB target) | DV — universal debug APK 93,085,017 bytes (run 52570976287; target <100 MB met, with little margin). Reported in the PR comment |
 | 49 | LICENSE, NOTICE, THIRD_PARTY_LICENSES, About screen | WNV — NOTICE and THIRD_PARTY_LICENSES rewritten with every file and origin; CI diff-checks the asset copies; ONNX Runtime full notices shipped in assets |
-| 50 | Speech model license stated in NOTICE | DV — CC BY-NC 4.0, read from the model card inside the pinned archive |
+| 50 | Speech model license stated in NOTICE | DV — v1.6 says GPL-3.0-or-later (model card and LICENSE file in the pinned export). Owner decided Benevis is GPL-3.0-or-later; conflict resolved, record kept in NOTICE section 1 |
 | 51 | Unit tests: text splicing, state machine, segment joining, cancel | DV — the JVM test classes listed in Stage 4 compile and pass in CI (see the run that adds them) |
 | 52 | README Persian + English (Play Protect, restricted settings, Auto Blocker) | DV — README rewritten (no CI check of text); install section points to preview releases |
 | 53 | Phone acceptance (bubble, mic, insert in apps, 10-min speech, 3 s target, airplane mode/lock/call/rotation) | ND — owner verifies on phone (not verified) |

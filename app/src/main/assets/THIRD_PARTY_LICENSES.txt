@@ -6,22 +6,33 @@ libraries. "Test" = not shipped.
 
 A. SPEECH MODELS (shipped as assets)
 -------------------------------------
-A1. sherpa-onnx-nemo-ctc-fa-shenava-rizeh-v1.0-non-streaming-int8-2026-06-26
-    Files used: model.int8.onnx, tokens.txt (other archive files are not used)
-    Author: Reza2kn. SHA-256 of the archive: 649184fb68e12cfba7146d3ce98d14225771bcbaa54c25df20b23f22c93b3391
-    License: CC BY-NC 4.0 (stated by the model card inside the archive). Non-commercial
-    use only; see NOTICE section 1.
-    Source: https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
-    Use: APK (app/src/main/assets/models/rizeh/, copied from the archive by scripts/fetch-models.sh)
+A1. Shenava-Rizeh-v1.6 (sherpa-onnx export, Reza2kn/Shenava-Rizeh-v1.6-sherpa-onnx)
+    Revision: e0041d673d4b2e240401e222fa74a4a2dabbe1d4
+    Files used: encoder.int8.onnx, decoder.int8.onnx, joiner.int8.onnx, tokens.txt
+    SHA-256: encoder 0d2e36475b49528b0e3244d0895e9db96bc7b6b7bb116beb828fb30a430d0b5c;
+             decoder b3f387465eb5ee9ba4439154e18b7e9b791c80a27f4045b9d2f2fffa7ebca8a4;
+             joiner b5d9666767861168751c69bce154f4f345f221bc8b34d80100ff0d10ade2ad8b;
+             tokens.txt: NOT PINNED (fetch-models.sh refuses to run until it is).
+    Author: Reza2kn (رضا سیار). Base model and engine: dkaraush/tinyasr.
+    License: GPL-3.0-or-later (model card and the LICENSE file in the export). Benevis is
+             GPL-3.0-or-later too; see NOTICE section 1.
+    Source: https://huggingface.co/Reza2kn/Shenava-Rizeh-v1.6-sherpa-onnx
+    Use: APK (app/src/main/assets/models/rizeh/, downloaded by scripts/fetch-models.sh)
+
+A1-old. Shenava Rizeh v1.0 (sherpa-onnx archive asr-models release): no longer shipped.
+    Its license statement (CC BY-NC 4.0 on the model card) is kept in NOTICE for the record.
 
 A2. silero_vad.onnx
     SHA-256: 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6 (643,854 bytes)
     Author: Silero Team. License: MIT (checked, LICENSE in the repo). Source: https://github.com/snakers4/silero-vad
     Use: APK (app/src/main/assets/models/silero_vad.onnx, copied by scripts/fetch-models.sh)
 
-A3. Base model of A1: nvidia/stt_fa_fastconformer_hybrid_large
-    License: CC-BY-4.0 (NVIDIA). Source: https://huggingface.co/nvidia/stt_fa_fastconformer_hybrid_large
-    Use: indirect (A1 is fine-tuned from it). Attribution only; the model file is not shipped.
+A3. Sources of A1 (attribution; the files below are not shipped)
+    YODAS v3 (espnet/yodas3): CC BY 3.0, per the model card. Used for training.
+    Ganjoor recitations: license not stated in the model card. Unchecked; a blocker for release.
+    Zipformer2 architecture: k2-fsa/icefall, Apache-2.0.
+    Earlier base model (v1.0 only): nvidia/stt_fa_fastconformer_hybrid_large, CC-BY-4.0.
+    Use: indirect. Attribution only.
 
 B. NATIVE ENGINE AND RUNTIME
 -----------------------------
@@ -84,7 +95,7 @@ D3. GitHub Actions used by CI (actions/checkout, setup-java, upload-artifact, gr
 
 E. PROJECT ASSETS
 ------------------
-E1. Launcher icon vector, layouts, strings — written for Benevis, Apache-2.0.
+E1. Launcher icon, layouts, strings — written for Benevis, GPL-3.0-or-later.
 E2. Android system drawables (ic_btn_speak_now, ic_menu_send, ic_menu_close_clear_cancel) — from the
     Android platform (AOSP), not redistributed.
 
