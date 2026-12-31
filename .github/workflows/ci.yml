@@ -130,6 +130,19 @@ jobs:
       - name: Fetch and verify models
         run: scripts/fetch-models.sh
 
+      - name: Report the unpinned tokens.txt hash to the pull request
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # Only a public file hash. The file itself is not installed.
+          f=build/model-cache/rizeh-tokens.txt.unpinned
+          if [ -f "$f" ]; then
+            { echo "tokens.txt SHA-256 at the pinned Hugging Face revision (to pin in native/versions.env after checking):"; echo '```'; sha256sum "$f"; echo '```'; } > pin.md
+            gh pr comment "$PR_NUMBER" --body-file pin.md || true
+          fi
+
       - name: Decide signing mode
         id: signing
         env:

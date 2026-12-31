@@ -11,6 +11,15 @@ CACHE="$ROOT/build/model-cache"
 DEST="$ROOT/app/src/main/assets/models"
 mkdir -p "$CACHE" "$DEST/rizeh"
 
+if [ -z "${RIZEH_TOKENS_SHA256:-}" ]; then
+  # tokens.txt has no pinned hash yet. Download it from the pinned revision only so its SHA-256
+  # can be reported; it is NOT installed. The hash must be checked and pinned in versions.env.
+  curl -fL --retry 3 -o "$CACHE/rizeh-tokens.txt.unpinned" "$RIZEH_BASE_URL/tokens.txt"
+  echo "tokens.txt at revision $RIZEH_REVISION has SHA-256: $(sha256sum "$CACHE/rizeh-tokens.txt.unpinned" | cut -d' ' -f1)"
+  echo "::error::RIZEH_TOKENS_SHA256 is not pinned in native/versions.env; refusing to use tokens.txt."
+  exit 1
+fi
+
 fetch() {
   local url="$1" out="$2" sha="$3"
   if [ -z "$sha" ]; then
