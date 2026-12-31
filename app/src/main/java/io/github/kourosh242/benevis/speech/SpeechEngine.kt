@@ -6,7 +6,7 @@ package io.github.kourosh242.benevis.speech
  * touching the bubble, recording, or insertion code.
  */
 interface SpeechEngine {
-    /** Short human-readable identifier, shown in Diagnostics. */
+    /** Short human-readable identifier, for logs and tests. */
     val name: String
 
     /** Decodes one speech segment of 16 kHz mono float samples in [-1, 1]. Runs on the ASR thread. */

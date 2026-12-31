@@ -22,7 +22,7 @@
 
 تشخیص گفتار کاملاً روی خود گوشی انجام می‌شود و بنویس در حالت عادی به اینترنت وصل نمی‌شود. صدا جایی ذخیره یا فرستاده نمی‌شود.
 
-**تنها استثنا: بررسی به‌روزرسانی.** فقط وقتی شما در تنظیمات دکمهٔ «بررسی به‌روزرسانی» را بزنید، برنامه فهرست انتشارهای GitHub را می‌خواند و، اگر خودتان تأیید کنید، فایل نسخهٔ تازه را دانلود می‌کند. هیچ داده‌ای از متن یا صدای شما فرستاده نمی‌شود.
+**تنها استثنا: بررسی به‌روزرسانی.** فقط وقتی شما در «تنظیمات کلی» گزینهٔ «بررسی برای به‌روزرسانی» را بزنید، برنامه فهرست انتشارهای GitHub را می‌خواند و، اگر خودتان تأیید کنید، فایل نسخهٔ تازه را دانلود می‌کند. هیچ داده‌ای از متن یا صدای شما فرستاده نمی‌شود.
 
 > 🧪 این نسخه آزمایشی است و هنوز روی همهٔ گوشی‌ها امتحان نشده. اگر مشکلی دیدید، آن را گزارش کنید.
 
@@ -58,7 +58,7 @@
 
 ### 🔄 به‌روزرسانی
 
-1. در بنویس، **تنظیمات ← به‌روزرسانی ← بررسی به‌روزرسانی** را بزنید.
+1. در بنویس، **تنظیمات کلی ← بررسی برای به‌روزرسانی** را بزنید.
 2. اگر نسخهٔ تازه‌ای موجود باشد، **دانلود و نصب** را بزنید. فایل با SHA-256 بررسی می‌شود و سپس نصب‌کنندهٔ اندروید باز می‌شود.
 3. اگر لازم بود، اجازهٔ «نصب برنامه‌های ناشناس» را برای بنویس بدهید و به برنامه برگردید.
 
@@ -83,7 +83,7 @@
 
 Speech recognition runs entirely on your phone. Benevis works offline. Your voice is never stored or sent anywhere.
 
-**The only exception is the update check.** Only when you tap "Check for updates" in Settings does the app read the list of GitHub releases and, if you confirm, download the new version. No text or voice data is sent.
+**The only exception is the update check.** Only when you tap "Check for updates" under General settings does the app read the list of GitHub releases and, if you confirm, download the new version. No text or voice data is sent.
 
 > 🧪 This is a test version. It has not been tried on every phone yet. If something breaks, please report it.
 
@@ -119,7 +119,7 @@ Speech recognition runs entirely on your phone. Benevis works offline. Your voic
 
 ### 🔄 Updates
 
-1. In Benevis, go to **Settings → Updates → Check for updates**.
+1. In Benevis, go to **General settings → Check for updates**.
 2. If a newer version exists, tap **Download and install**. The file is checked with SHA-256, then Android's installer opens.
 3. If asked, allow installing apps for Benevis, then return to the app.
 

@@ -1,33 +1,26 @@
 package io.github.kourosh242.benevis
 
 import android.content.Context
-import android.os.SystemClock
 import io.github.kourosh242.benevis.speech.EngineHolder
 import io.github.kourosh242.benevis.speech.SherpaRizehEngine
 import java.util.concurrent.Executors
 
 /**
- * Process-wide speech runtime: one engine holder, lazy loading, and the timing
- * numbers shown in Diagnostics. Loading and decoding never run on the main thread.
+ * Process-wide speech runtime: one engine holder and lazy loading.
+ * Loading and decoding never run on the main thread.
  */
 object Recognition {
 
     @Volatile
     private var holder: EngineHolder? = null
 
+    /** One thread for loads, pins and dictation work, so their order is kept. */
     private val loader = Executors.newSingleThreadExecutor { r ->
         Thread(r, "benevis-load").apply { isDaemon = true }
     }
 
-    /** Milliseconds the last model load took, or -1 if no load has finished. */
-    @Volatile
-    var lastLoadMs: Long = -1L
-        private set
-
-    /** Milliseconds the last segment decode took, or -1 if none. */
-    @Volatile
-    var lastDecodeMs: Long = -1L
-        private set
+    /** Only touched on the loader thread. True while the bubble keeps the model loaded. */
+    private var pinned = false
 
     @Synchronized
     fun init(context: Context): EngineHolder {
@@ -35,11 +28,7 @@ object Recognition {
         val app = context.applicationContext
         val created = EngineHolder(
             factory = {
-                val start = SystemClock.elapsedRealtime()
-                val engine = SherpaRizehEngine.load(app.assets, Settings(app).threadCount)
-                lastLoadMs = SystemClock.elapsedRealtime() - start
-                EventLog.add("model loaded in $lastLoadMs ms")
-                engine
+                SherpaRizehEngine.load(app.assets, Settings(app).threadCount)
             },
             idleTimeoutMs = { Settings(app).idleTimeoutSeconds * 1000L },
         )
@@ -52,21 +41,26 @@ object Recognition {
         loader.execute(block)
     }
 
-    /** Loads the model in the background so the first dictation starts quickly. */
-    fun prepareInBackground(context: Context) {
+    /**
+     * Keeps the model loaded while the bubble is shown, so a tap starts recording at once.
+     * Turning it off lets the idle timer release the model. Calls are applied in order.
+     */
+    fun keepLoaded(context: Context, on: Boolean) {
         val h = init(context)
         background {
             try {
-                h.acquire()
-                h.giveBack()
+                if (on && !pinned) {
+                    pinned = true
+                    h.acquire() // holds one reference until released below
+                } else if (!on && pinned) {
+                    pinned = false
+                    h.giveBack()
+                }
             } catch (t: Throwable) {
-                EventLog.add("model preload failed: ${t.javaClass.simpleName}")
+                // The model did not load. The next dictation reports it.
+                pinned = false
             }
         }
-    }
-
-    fun recordDecodeMs(ms: Long) {
-        lastDecodeMs = ms
     }
 
     /** Releases the model if no dictation holds it. Called on memory pressure. */

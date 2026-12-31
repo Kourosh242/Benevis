@@ -14,7 +14,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 /**
  * Main component. Draws the bubble as TYPE_ACCESSIBILITY_OVERLAY (no
  * SYSTEM_ALERT_WINDOW) and shows it only while the keyboard (input-method
- * window) is open, or while a Diagnostics test is armed.
+ * window) is open, or while a dictation is busy.
  */
 class BenevisAccessibilityService : AccessibilityService() {
 
@@ -27,7 +27,6 @@ class BenevisAccessibilityService : AccessibilityService() {
         instance = this
         Recognition.init(this)
         bubble = BubbleController(this)
-        EventLog.add("service: connected")
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -79,7 +78,7 @@ class BenevisAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
-        bubble?.onInterrupted()
+        // The system interrupted feedback. An active dictation keeps going.
     }
 
     override fun onDestroy() {
@@ -88,7 +87,6 @@ class BenevisAccessibilityService : AccessibilityService() {
         bubble = null
         Recognition.releaseIfIdle()
         if (instance === this) instance = null
-        EventLog.add("service: destroyed")
         super.onDestroy()
     }
 
@@ -116,8 +114,6 @@ class BenevisAccessibilityService : AccessibilityService() {
         }
     }
 
-    internal fun bubbleController(): BubbleController? = bubble
-
     companion object {
         private const val CONTENT_DEBOUNCE_MS = 150L
 
@@ -134,31 +130,6 @@ class BenevisAccessibilityService : AccessibilityService() {
             val target = ComponentName(context, BenevisAccessibilityService::class.java)
                 .flattenToString()
             return enabled.split(':').any { it.equals(target, ignoreCase = true) }
-        }
-
-        /** Shows the bubble in test mode (for the Diagnostics screen). */
-        fun requestBubbleTest(context: Context): Boolean {
-            val s = instance
-            if (s == null) {
-                EventLog.add("bubble test: service not running")
-                return false
-            }
-            s.bubbleController()?.showTestMode()
-            return true
-        }
-
-        /**
-         * Arms the fixed test sentence. The bubble's tick button then inserts it
-         * into whatever field is focused in the app in front of the user.
-         */
-        fun armTestInsert(context: Context, sentence: String): Boolean {
-            val s = instance
-            if (s == null) {
-                EventLog.add("test insert: service not running")
-                return false
-            }
-            s.bubbleController()?.armTestSentence(sentence)
-            return true
         }
     }
 }

@@ -7,12 +7,6 @@
     <!-- Main screen -->
     <string name="main_title">بنویس</string>
     <string name="main_subtitle">تایپ صوتی فارسی، کاملاً آفلاین</string>
-    <string name="main_onboarding">شروع راه‌اندازی</string>
-    <string name="main_settings">تنظیمات</string>
-    <string name="main_diagnostics">عیب‌یابی</string>
-    <string name="main_about">درباره</string>
-    <string name="main_status_off">سرویس بنویس خاموش است</string>
-    <string name="main_status_on">بنویس آمادهٔ نوشتن است</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">راه‌اندازی بنویس</string>
@@ -39,22 +33,6 @@
     <string name="settings_idle_timeout">مهلت آزاد شدن مدل (ثانیه)</string>
 
     <!-- Diagnostics -->
-    <string name="diagnostics_title">عیب‌یابی</string>
-    <string name="diagnostics_device">دستگاه</string>
-    <string name="diagnostics_abi">معماری (ABI)</string>
-    <string name="diagnostics_ram">حافظهٔ RAM</string>
-    <string name="diagnostics_model_load">زمان بارگذاری مدل</string>
-    <string name="diagnostics_decode">زمان رمزگشایی</string>
-    <string name="diagnostics_test_bubble">آزمایش حباب</string>
-    <string name="diagnostics_mic_level">سطح میکروفون</string>
-    <string name="diagnostics_path_a">مسیر الف</string>
-    <string name="diagnostics_path_b">مسیر ب</string>
-    <string name="diagnostics_insert_test">درج جملهٔ آزمایشی با تیک</string>
-    <string name="diagnostics_log">گزارش رویدادها</string>
-    <string name="diagnostics_copy_log">کپی گزارش</string>
-    <string name="diagnostics_log_copied">گزارش کپی شد</string>
-    <string name="diagnostics_not_loaded">بارگذاری نشده</string>
-    <string name="diagnostics_test_sentence">این یک جملهٔ آزمایشی از بنویس است.</string>
 
     <!-- About -->
     <string name="about_title">دربارهٔ بنویس</string>
@@ -94,19 +72,13 @@
     <string name="onboarding_step3_button">باز کردن تنظیمات برنامه</string>
     <string name="onboarding_step4_button">باز کردن تنظیمات باتری</string>
     <string name="settings_path_b_permission">برای مسیر ب اجازهٔ میکروفون لازم است. پس از اعطا، مسیر ب را دوباره انتخاب کنید.</string>
-    <string name="diagnostics_ms">%1$d میلی‌ثانیه</string>
     <string name="back">بازگشت</string>
-    <string name="main_hero_caption">بگویید؛ همان‌جا که هستید نوشته می‌شود</string>
-    <string name="main_practice">دفتر تمرین</string>
-    <string name="main_practice_hint">اینجا بزنید، بعد دکمهٔ میکروفون کنار کیبورد را امتحان کنید</string>
-    <string name="main_setup_row">راهنمای راه‌اندازی</string>
     <string name="onboarding_optional">در صورت نیاز</string>
     <string name="onboarding_progress">%1$s از %2$s گام اصلی انجام شده</string>
     <string name="settings_path_a_note">پیشنهادی؛ میکروفون فقط هنگام دیکته باز می‌شود</string>
     <string name="settings_path_b_note">اگر مسیر الف صدا نمی‌گیرد؛ یک اعلان ثابت دارد</string>
     <string name="settings_threads_note">بیشتر، سریع‌تر و پرمصرف‌تر</string>
     <string name="settings_idle_note">بعد از این مدت بی‌کاری، مدل از حافظه آزاد می‌شود</string>
-    <string name="diagnostics_insert_hint">بعد از زدن دکمه، کادر متنی یک برنامه را باز کنید و تیک حباب را بزنید</string>
     <string name="about_model_license">مدل گفتار (شنوا ریزه نسخهٔ ۱٫۶) با مجوز GPL-3.0-or-later است. بنویس هم با همین مجوز منتشر می‌شود (NOTICE بخش ۱)</string>
     <string name="history_title">تاریخچه</string>
     <string name="history_empty">هنوز چیزی نگفته‌اید</string>
@@ -118,7 +90,6 @@
     <string name="history_clear_confirm">همهٔ تاریخچه پاک شود؟</string>
     <string name="history_save">ذخیرهٔ متن‌های دیکته‌شده</string>
     <string name="history_privacy">فقط روی همین گوشی می‌ماند، پشتیبان‌گیری ابری نمی‌شود و حداکثر ۱۰۰ مورد آخر نگه داشته می‌شود</string>
-    <string name="settings_update_title">به‌روزرسانی</string>
     <string name="settings_update_note">فقط این بخش به اینترنت دسترسی دارد: فهرست انتشارهای GitHub را می‌خواند و فایل را فقط وقتی شما بخواهید دانلود می‌کند. بقیهٔ برنامه کاملاً آفلاین است.</string>
     <string name="update_check">بررسی به‌روزرسانی</string>
     <string name="update_install">دانلود و نصب</string>
@@ -139,5 +110,12 @@
     <string name="update_err_signature">امضای فایل با نسخهٔ نصب‌شده یکی نیست؛ نصب انجام نشد.</string>
     <string name="update_err_variant">فایل دانلودی با نوع این برنامه (معماری پردازنده) یکی نیست.</string>
     <string name="update_err_generic">به‌روزرسانی انجام نشد.</string>
-    <string name="about_network">بنویس در حالت عادی به اینترنت وصل نمی‌شود. تنها استثنا «بررسی به‌روزرسانی» در تنظیمات است که فقط با زدن دکمه انجام می‌شود.</string>
+    <string name="about_network">بنویس در حالت عادی به اینترنت وصل نمی‌شود. تنها استثنا «بررسی برای به‌روزرسانی» در تنظیمات کلی است که فقط با زدن دکمه انجام می‌شود.</string>
+    <string name="general_title">تنظیمات کلی</string>
+    <string name="general_setup">راهنمای راه‌اندازی</string>
+    <string name="general_settings">تنظیمات</string>
+    <string name="general_update">بررسی برای به‌روزرسانی</string>
+    <string name="general_about">درباره</string>
+    <string name="general_service_on">سرویس دسترسی روشن است</string>
+    <string name="general_service_off">سرویس دسترسی خاموش است. راهنمای راه‌اندازی را ببینید.</string>
 </resources>

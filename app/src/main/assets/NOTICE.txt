@@ -99,7 +99,7 @@ in the APK.
 7. NETWORK USE
 ────────────────────────────────────────────────────────────
 Benevis works offline. The only network use is the update check: when the user
-taps "Check for updates" in Settings, the app asks the GitHub API for the list of
+taps "Check for updates" under General settings, the app asks the GitHub API for the list of
 releases of Kourosh242/Benevis, and, only if the user then taps "Download and
 install", downloads the release APK and its SHA-256 file from github.com. The
 downloads are checked (SHA-256, size, package name, version, signing certificate,

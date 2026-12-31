@@ -20,20 +20,33 @@ class EngineHolder(
     private var holders = 0
     private var idleTask: ScheduledFuture<*>? = null
 
-    /** Returns the engine and marks it in use. Pair every call with [giveBack]. Slow on first use. */
-    @Synchronized
+    /**
+     * Returns the engine and marks it in use. Pair every call with [giveBack].
+     * The first call loads the model. The load runs outside the lock, so [giveBack]
+     * and [releaseIfIdle] never wait for it.
+     */
     fun acquire(): SpeechEngine {
-        cancelIdleLocked()
-        holders++
-        engine?.let { return it }
+        synchronized(this) {
+            cancelIdleLocked()
+            holders++
+            engine?.let { return it }
+        }
         val created = try {
             factory()
         } catch (t: Throwable) {
-            holders--
+            synchronized(this) { if (holders > 0) holders-- }
             throw t
         }
-        engine = created
-        return created
+        synchronized(this) {
+            val existing = engine
+            if (existing != null) {
+                // Another caller loaded it first; keep one engine.
+                created.release()
+                return existing
+            }
+            engine = created
+            return created
+        }
     }
 
     @Synchronized
