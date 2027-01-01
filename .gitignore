@@ -12,7 +12,6 @@ local.properties
 *.aab
 *.keystore
 *.jks
-signing.properties
 *.p12
 *.pfx
 *.pem

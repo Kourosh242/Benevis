@@ -2,8 +2,9 @@
 # Release gate for the in-app updater. Run before tagging a release:
 #   scripts/check-release-version.sh v0.0.2
 # It checks that the tag matches versionName, and that versionCode is higher than the
-# versionCode of the newest earlier vX.Y.Z tag. The updater cannot see versionCode before it
-# downloads the APK, so a release without a bump would be refused only after the download.
+# versionCode of the newest earlier vX.Y.Z tag. The updater only compares versionName
+# before opening the release page, so without a versionCode bump the manually
+# downloaded APK could not be installed over the previous version.
 set -euo pipefail
 
 tag="${1:?usage: check-release-version.sh <tag, e.g. v0.0.2>}"

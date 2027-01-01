@@ -19,6 +19,6 @@ Report vulnerabilities **privately** via **Security → Report a vulnerability**
 | Internet | Only the manual update check. CI and a unit test keep network code inside the `update/` package. |
 | Storage | Settings and history in app-private storage. History is not encrypted and is not backed up to the cloud. |
 
-## Signing
+## Debug signature
 
-Release signing uses four GitHub Actions secrets. Pull requests are never signed. Never commit keystores, passwords or their Base64 form.
+Benevis ships debug-signed builds only: the debug build type keeps the `.debug` applicationId suffix, and there is no release key and no key secret in CI. The published files are the three `benevis-DEBUG-*.apk` files on a normal GitHub release. The in-app update check never downloads or installs an APK — it only opens that release page — so install only the files from the official release page in `Kourosh242/Benevis` and check the matching `.sha256` file before installing. Never commit keystores, passwords or their Base64 form.

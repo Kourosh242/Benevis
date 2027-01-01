@@ -53,9 +53,11 @@
 
 | فایل | مناسب برای |
 |---|---|
-| `benevis-release-universal.apk` | همهٔ گوشی‌ها (اگر مطمئن نیستید) |
-| `benevis-release-arm64-v8a.apk` | گوشی‌های ۶۴ بیتی، حجم کمتر |
-| `benevis-release-armeabi-v7a.apk` | گوشی‌های ۳۲ بیتی، حجم کمتر |
+| `benevis-DEBUG-universal.apk` | همهٔ گوشی‌ها (اگر مطمئن نیستید) |
+| `benevis-DEBUG-arm64-v8a.apk` | گوشی‌های ۶۴ بیتی، حجم کمتر |
+| `benevis-DEBUG-armeabi-v7a.apk` | گوشی‌های ۳۲ بیتی، حجم کمتر |
+
+همهٔ فایل‌ها نسخهٔ DEBUG با پسوند `.debug` هستند و برای هر فایل یک فایل `.sha256` هم منتشر می‌شود. برنامه خودش چیزی دانلود یا نصب نمی‌کند؛ فایل را خودتان دانلود و نصب کنید.
 
 ۲. فایل APK را باز و نصب را تأیید کنید.
 
@@ -93,7 +95,7 @@
 
 **تنظیمات کلی ← بررسی برای به‌روزرسانی.** اگر نسخهٔ تازه‌ای باشد، صفحهٔ انتشار آن در مرورگر باز می‌شود. برنامه خودش چیزی دانلود یا نصب نمی‌کند.
 
-اگر قبلاً نسخهٔ آزمایشی (DEBUG) نصب کرده‌اید، اول آن را حذف کنید. متن‌های لازم در تاریخچه را پیش از حذف کپی کنید.
+نسخهٔ تازه را خودتان از صفحهٔ انتشار دانلود و نصب کنید؛ برنامه چیزی دانلود یا نصب نمی‌کند. همهٔ انتشارها DEBUG و با پسوند `.debug` هستند، پس معمولاً روی نسخهٔ قبلی نصب می‌شوند. اگر اندروید نصب را رد کرد، اول متن‌های لازم در تاریخچه را کپی کنید، نسخهٔ قبلی را حذف کنید و بعد فایل تازه را نصب کنید.
 
 ## گزارش مشکل
 
@@ -136,9 +138,11 @@ Speech recognition runs **on your phone**. Your voice is never stored or sent, a
 
 | File | For |
 |---|---|
-| `benevis-release-universal.apk` | Any phone (if unsure) |
-| `benevis-release-arm64-v8a.apk` | 64-bit phones, smaller |
-| `benevis-release-armeabi-v7a.apk` | 32-bit phones, smaller |
+| `benevis-DEBUG-universal.apk` | Any phone (if unsure) |
+| `benevis-DEBUG-arm64-v8a.apk` | 64-bit phones, smaller |
+| `benevis-DEBUG-armeabi-v7a.apk` | 32-bit phones, smaller |
+
+All files are DEBUG builds with the `.debug` suffix, and each one has a matching `.sha256` file. The app downloads and installs nothing by itself; download the file and install it yourself.
 
 2. Open the APK and confirm the installation.
 3. Open Benevis, go to **General settings → Setup guide**, allow the microphone and turn on the accessibility service.
@@ -173,7 +177,7 @@ If you switch fields while dictating, the text is copied to the clipboard instea
 
 **General settings → Check for updates.** If there is a newer version, its release page opens in your browser. The app downloads and installs nothing by itself.
 
-If you have a test (DEBUG) build, uninstall it first. Copy anything you need from History before you do.
+Download the latest version from its release page and install it yourself; the app downloads and installs nothing. Every release is a DEBUG build with the `.debug` suffix, so it normally installs over the previous one. If Android refuses the install, copy anything you need from History, uninstall the older build, then install the new file.
 
 ## Feedback
 
@@ -181,7 +185,7 @@ Open an [Issue](https://github.com/Kourosh242/Benevis/issues) with your phone mo
 
 ## For developers
 
-- [Development: architecture, build, signing](docs/DEVELOPMENT.md)
+- [Development: architecture, build and releases](docs/DEVELOPMENT.md)
 - [Testing](TESTING.md) · [Release checklist](RELEASE.md) · [Changelog](CHANGELOG.md)
 
 ## License
