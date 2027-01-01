@@ -75,7 +75,7 @@
 
 | مشکل | راه حل |
 |---|---|
-| Play Protect هشدار می‌دهد | برنامه از Google Play نیست. اگر فایل را از همین مخزن گرفته‌اید، «نصب در هر صورت» را بزنید. |
+| Play Protect نصب را مسدود می‌کند («برای محافظت از دستگاهتان») | در بعضی کشورها Google هر برنامهٔ دارای سرویس دسترسی را که از مرورگر، پیام‌رسان یا مدیر فایل نصب شود مسدود می‌کند. [راهنمای رسمی Google](https://developers.google.com/android/play-protect/warning-dev-guidance) |
 | سرویس دسترسی خاکستری است (اندروید ۱۳+) | تنظیمات ← برنامه‌ها ← بنویس ← ⋮ ← «اجازهٔ تنظیمات محدود» |
 | سامسونگ نصب را مسدود می‌کند | Auto Blocker را موقتاً خاموش و بعد از نصب دوباره روشن کنید. |
 | برنامه در پس‌زمینه بسته می‌شود (سامسونگ) | تنظیمات ← باتری ← محدودیت‌های پس‌زمینه ← برنامه‌های همیشه فعال ← بنویس |
@@ -91,7 +91,7 @@
 
 ## به‌روزرسانی
 
-**تنظیمات کلی ← بررسی برای به‌روزرسانی.** فایل با SHA-256 و امضای برنامه بررسی می‌شود و نصب همیشه با تأیید خودتان است.
+**تنظیمات کلی ← بررسی برای به‌روزرسانی.** اگر نسخهٔ تازه‌ای باشد، صفحهٔ انتشار آن در مرورگر باز می‌شود. برنامه خودش چیزی دانلود یا نصب نمی‌کند.
 
 اگر قبلاً نسخهٔ آزمایشی (DEBUG) نصب کرده‌اید، اول آن را حذف کنید. متن‌های لازم در تاریخچه را پیش از حذف کپی کنید.
 
@@ -155,7 +155,7 @@ If you switch fields while dictating, the text is copied to the clipboard instea
 
 | Problem | Solution |
 |---|---|
-| Play Protect warns you | The app is not from Google Play. If you downloaded it from this repository, choose "Install anyway". |
+| Play Protect blocks the install ("App blocked to protect your device") | In some countries Google blocks any app with an accessibility service that is installed from a browser, messaging app or file manager. See [Google's guidance](https://developers.google.com/android/play-protect/warning-dev-guidance). |
 | Accessibility service is greyed out (Android 13+) | Settings → Apps → Benevis → ⋮ → *Allow restricted settings* |
 | Samsung blocks the installation | Turn Auto Blocker off, install, then turn it back on. |
 | Stopped in the background (Samsung) | Settings → Battery → Background usage limits → Never sleeping apps → Benevis |
@@ -171,7 +171,7 @@ If you switch fields while dictating, the text is copied to the clipboard instea
 
 ## Updating
 
-**General settings → Check for updates.** The file is verified with SHA-256 and the app's signature, and you always confirm the installation.
+**General settings → Check for updates.** If there is a newer version, its release page opens in your browser. The app downloads and installs nothing by itself.
 
 If you have a test (DEBUG) build, uninstall it first. Copy anything you need from History before you do.
 

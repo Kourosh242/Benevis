@@ -66,9 +66,15 @@ class MainActivity : BaseActivity() {
     }
 
     private fun updateServiceStatus() {
-        val enabled = BenevisAccessibilityService.isEnabled(this)
+        val serviceOn = BenevisAccessibilityService.isEnabled(this)
+        val consent = AccessibilityConsent.isGiven(this)
+        val enabled = serviceOn && consent
         findViewById<TextView>(R.id.serviceStatus).setText(
-            if (enabled) R.string.general_service_on else R.string.general_service_off,
+            when {
+                enabled -> R.string.general_service_on
+                serviceOn -> R.string.general_consent_needed
+                else -> R.string.general_service_off
+            },
         )
         findViewById<View>(R.id.serviceDot).setBackgroundResource(
             if (enabled) R.drawable.bg_dot_on else R.drawable.bg_dot_off,

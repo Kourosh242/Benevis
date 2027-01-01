@@ -8,7 +8,8 @@
 - درج متن در جای نشانگر و کپی در کلیپ‌بورد وقتی درج ممکن نباشد
 - تاریخچهٔ ۱۰۰ متن آخر، فقط روی گوشی
 - تم روشن و تیره، رابط فارسی و انگلیسی
-- بررسی و نصب به‌روزرسانی از داخل برنامه، فقط با درخواست شما
+- بررسی به‌روزرسانی فقط با درخواست شما؛ دانلود از صفحهٔ انتشار در مرورگر
+- نمایش توضیح و گرفتن رضایت پیش از فعال‌سازی سرویس دسترسی
 
 First public release of Benevis.
 
@@ -16,4 +17,5 @@ First public release of Benevis.
 - Inserts at the cursor, with a clipboard fallback
 - History of the last 100 texts, kept on the phone only
 - Light and dark themes, Persian and English interface
-- In-app update check and install, only when you ask
+- Update check only when you ask; downloads happen from the release page in your browser
+- Disclosure and consent before the accessibility service is used

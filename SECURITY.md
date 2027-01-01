@@ -17,7 +17,6 @@ Report vulnerabilities **privately** via **Security → Report a vulnerability**
 | Accessibility service | Can read window content of every app. Used only to find the focused text field, hide on password fields and insert text. |
 | Microphone | Only while dictating. |
 | Internet | Only the manual update check. CI and a unit test keep network code inside the `update/` package. |
-| `REQUEST_INSTALL_PACKAGES` | Hands a verified update APK to the system installer, which asks you to confirm. |
 | Storage | Settings and history in app-private storage. History is not encrypted and is not backed up to the cloud. |
 
 ## Signing

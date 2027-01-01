@@ -15,10 +15,6 @@
          in Benevis opens a network connection. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Update install only: lets the verified update APK be handed to the system
-         installer. The user must still allow it and confirm the install. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
     <application
         android:name=".BenevisApp"
         android:allowBackup="true"
@@ -76,17 +72,6 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
-
-        <!-- Shares only the downloaded update APK (see res/xml/update_paths.xml). -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.updates"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/update_paths" />
-        </provider>
 
         <!-- Path B fallback: foreground microphone service (started from a
              visible activity; Android 14+ forbids starting it from background). -->

@@ -8,7 +8,7 @@
 |---|---|
 | JVM unit tests (`app/src/test`) | state machine, segment pipeline, engine lifetime, text splicing, Persian text, password types, update and security rules |
 | `ProjectGuardTest` | service config, network only in `update/`, string parity, license copies, pinned actions |
-| Manual, on a phone | service, bubble, microphone, insertion, update install |
+| Manual, on a phone | service, bubble, microphone, insertion, update check |
 
 Not automated: `DictationController`, `BubbleController`, `TextInserter` insertion, `AudioRecorder`, `MicForegroundService`, activities, native engine, and the Android glue of the updater.
 
@@ -25,10 +25,13 @@ Not automated: `DictationController`, `BubbleController`, `TextInserter` inserti
 - [ ] تماس ورودی وسط دیکته: متن قبلی حفظ شود
 - [ ] چرخش صفحه، تم روشن و تیره، ری‌استارت گوشی
 
-## Update flow (release-signed build)
+## Update check (release-signed build)
 
-1. Install an older release, then check for updates: the newer version is offered.
-2. Download and install: the system asks for confirmation.
-3. Without network: a network error, no crash.
-4. With a wrong checksum file on a test release: the install is refused.
-5. After updating, dictation works in airplane mode.
+1. With a newer release published: it is offered and its page opens in the browser.
+2. Without network: a network error, no crash.
+
+## Accessibility consent
+
+1. Fresh install: step 2 shows the disclosure before any settings page.
+2. "I do not agree": no settings page, no bubble, also if the service is enabled from system settings.
+3. "I agree", then enable the service: the bubble appears with the keyboard.

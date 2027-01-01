@@ -29,7 +29,14 @@ class OnboardingActivity : BaseActivity() {
             )
         }
         findViewById<Button>(R.id.step2Button).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            if (AccessibilityConsent.isGiven(this)) {
+                openAccessibilitySettings()
+            } else {
+                AccessibilityConsent.ask(this) {
+                    updateStatuses()
+                    if (!BenevisAccessibilityService.isEnabled(this)) openAccessibilitySettings()
+                }
+            }
         }
         findViewById<Button>(R.id.step3Button).setOnClickListener {
             // Restricted settings are only reachable from the app's own details page.
@@ -79,11 +86,15 @@ class OnboardingActivity : BaseActivity() {
         }
     }
 
+    private fun openAccessibilitySettings() {
+        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    }
+
     private fun updateStatuses() {
         val micGranted = ContextCompat.checkSelfPermission(
             this, Manifest.permission.RECORD_AUDIO
         ) == PackageManager.PERMISSION_GRANTED
-        val a11yEnabled = BenevisAccessibilityService.isEnabled(this)
+        val a11yEnabled = BenevisAccessibilityService.isEnabled(this) && AccessibilityConsent.isGiven(this)
         showStep(R.id.step1Status, R.id.step1Dot, micGranted)
         showStep(R.id.step2Status, R.id.step2Dot, a11yEnabled)
 

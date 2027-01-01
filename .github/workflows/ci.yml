@@ -2,7 +2,7 @@
 # - native: builds sherpa-onnx and ONNX Runtime per ABI (cached).
 # - build: models, unit tests, lint, APKs, checks and the APK report.
 # - publish: only for a push to main with debug-signed APKs. Creates the pre-release preview-<sha>.
-# - release: only on main with signing secrets. Publishes v<versionName>, which the app's updater reads.
+# - release: only on main with signing secrets. Publishes v<versionName>, which the app's update check reads.
 # One run per push, so the native build is not repeated by a second workflow.
 
 name: CI and preview
@@ -211,7 +211,7 @@ jobs:
           set -euo pipefail
           # Every permission the merged manifest may request. INTERNET is only for the
           # update check; the code check below keeps it there.
-          allowed=" android.permission.RECORD_AUDIO android.permission.FOREGROUND_SERVICE android.permission.FOREGROUND_SERVICE_MICROPHONE android.permission.POST_NOTIFICATIONS android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES "
+          allowed=" android.permission.RECORD_AUDIO android.permission.FOREGROUND_SERVICE android.permission.FOREGROUND_SERVICE_MICROPHONE android.permission.POST_NOTIFICATIONS android.permission.INTERNET "
           found=0
           while IFS= read -r m; do
             found=1
@@ -222,7 +222,7 @@ jobs:
                 *) echo "::error::unexpected permission $p in merged manifest $m"; exit 1 ;;
               esac
             done
-            for need in android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES; do
+            for need in android.permission.INTERNET; do
               case " $perms " in
                 *" $need "*) ;;
                 *) echo "::error::$need missing from merged manifest $m"; exit 1 ;;

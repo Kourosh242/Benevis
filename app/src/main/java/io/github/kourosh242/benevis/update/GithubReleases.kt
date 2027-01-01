@@ -12,21 +12,11 @@ object GithubReleases {
             val release = array.optJSONObject(i) ?: continue
             val tag = release.optString("tag_name", "")
             if (tag.isEmpty()) continue
-            val assetsJson = release.optJSONArray("assets") ?: JSONArray()
-            val assets = ArrayList<UpdatePolicy.RemoteAsset>(assetsJson.length())
-            for (j in 0 until assetsJson.length()) {
-                val asset = assetsJson.optJSONObject(j) ?: continue
-                val name = asset.optString("name", "")
-                val url = asset.optString("browser_download_url", "")
-                if (name.isEmpty() || url.isEmpty()) continue
-                assets.add(UpdatePolicy.RemoteAsset(name, url, asset.optLong("size", 0L)))
-            }
             out.add(
                 UpdatePolicy.RemoteRelease(
                     tag = tag,
                     draft = release.optBoolean("draft", false),
                     prerelease = release.optBoolean("prerelease", false),
-                    assets = assets,
                 ),
             )
         }

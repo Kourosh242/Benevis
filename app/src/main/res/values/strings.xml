@@ -90,27 +90,14 @@
     <string name="history_clear_confirm">همهٔ تاریخچه پاک شود؟</string>
     <string name="history_save">ذخیرهٔ متن‌های دیکته‌شده</string>
     <string name="history_privacy">فقط روی همین گوشی می‌ماند، پشتیبان‌گیری ابری نمی‌شود و حداکثر ۱۰۰ مورد آخر نگه داشته می‌شود</string>
-    <string name="settings_update_note">فقط این بخش به اینترنت دسترسی دارد: فهرست انتشارهای GitHub را می‌خواند و فایل را فقط وقتی شما بخواهید دانلود می‌کند. بقیهٔ برنامه کاملاً آفلاین است.</string>
+    <string name="settings_update_note">فقط این بخش به اینترنت دسترسی دارد و فهرست انتشارهای GitHub را می‌خواند. برنامه خودش چیزی دانلود یا نصب نمی‌کند. بقیهٔ برنامه کاملاً آفلاین است.</string>
     <string name="update_check">بررسی به‌روزرسانی</string>
-    <string name="update_install">دانلود و نصب</string>
-    <string name="update_allow_install">باز کردن اجازهٔ نصب</string>
     <string name="update_checking">در حال بررسی…</string>
     <string name="update_status_idle">نسخهٔ نصب‌شده: %1$s</string>
     <string name="update_status_uptodate">نسخهٔ شما به‌روز است (%1$s).</string>
-    <string name="update_status_available">نسخهٔ %1$s موجود است. برای دانلود و نصب، دکمه را بزنید.</string>
-    <string name="update_status_downloading">در حال دانلود و بررسی فایل…</string>
-    <string name="update_status_installer">نصب‌کنندهٔ سیستم باز شد. برای تأیید، آن را دنبال کنید.</string>
-    <string name="update_status_permission">برای نصب، اجازهٔ نصب برنامه از «بنویس» لازم است. اجازه را بدهید و به اینجا برگردید.</string>
+    <string name="update_status_available">نسخهٔ %1$s موجود است. برای دیدن آن، صفحهٔ انتشار را باز کنید.</string>
     <string name="update_err_network">اتصال به اینترنت برقرار نشد یا GitHub در دسترس نبود.</string>
-    <string name="update_err_no_release">انتشار رسمی مناسب این نوع برنامه پیدا نشد.</string>
-    <string name="update_err_checksum">بررسی SHA-256 فایل ناموفق بود؛ فایل حذف شد.</string>
-    <string name="update_err_size">اندازهٔ فایل با اطلاعات انتشار یکی نیست؛ فایل حذف شد.</string>
-    <string name="update_err_not_this_app">فایل دانلودی متعلق به بنویس نیست.</string>
-    <string name="update_err_version">شمارهٔ ساخت این فایل از نسخهٔ نصب‌شده بالاتر نیست. انتشار باید شمارهٔ ساخت (versionCode) بالاتری داشته باشد.</string>
-    <string name="update_err_signature">امضای فایل با نسخهٔ نصب‌شده یکی نیست؛ نصب انجام نشد.</string>
-    <string name="update_err_variant">فایل دانلودی با نوع این برنامه (معماری پردازنده) یکی نیست.</string>
-    <string name="update_err_generic">به‌روزرسانی انجام نشد.</string>
-    <string name="update_err_debug_build">این نسخه آزمایشی است و از داخل برنامه به‌روز نمی‌شود. تاریخچه را در صورت نیاز کپی کنید، برنامه را حذف کنید و نسخهٔ رسمی را نصب کنید.</string>
+    <string name="update_err_no_release">هنوز انتشار رسمی پیدا نشد.</string>
     <string name="about_network">بنویس در حالت عادی به اینترنت وصل نمی‌شود. تنها استثنا «بررسی برای به‌روزرسانی» در تنظیمات کلی است که فقط با زدن دکمه انجام می‌شود.</string>
     <string name="general_title">تنظیمات کلی</string>
     <string name="general_setup">راهنمای راه‌اندازی</string>
@@ -122,4 +109,12 @@
     <string name="theme_dark">حالت تاریک</string>
     <string name="theme_light">حالت روشن</string>
     <string name="theme_system">همگام با سیستم</string>
+    <!-- Accessibility consent and update page -->
+    <string name="update_open_page">باز کردن صفحهٔ انتشار</string>
+    <string name="update_err_no_browser">مرورگری برای باز کردن صفحه پیدا نشد.</string>
+    <string name="general_consent_needed">برای نمایش حباب، رضایت شما لازم است. راهنمای راه‌اندازی را ببینید.</string>
+    <string name="consent_title">استفاده از سرویس دسترسی</string>
+    <string name="consent_body">بنویس برای تایپ صوتی در برنامه‌های دیگر از AccessibilityService API استفاده می‌کند.\n\nبه چه چیزی دسترسی دارد: باز بودن صفحه‌کلید، کادر متنی انتخاب‌شده (متن داخل آن و جای نشانگر) و تشخیص فیلد رمز. این سرویس از نظر فنی می‌تواند محتوای صفحه را ببیند.\n\nبرای چه کاری: نمایش حباب کنار صفحه‌کلید و نوشتن متنی که گفته‌اید در همان کادر.\n\nاشتراک‌گذاری: متن و محتوای صفحه از گوشی خارج نمی‌شود و به کسی فرستاده نمی‌شود. متن‌های دیکته‌شده در تاریخچهٔ روی گوشی ذخیره می‌شوند و می‌توانید آن را خاموش کنید.</string>
+    <string name="consent_accept">موافقم</string>
+    <string name="consent_decline">موافق نیستم</string>
 </resources>

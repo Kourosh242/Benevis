@@ -76,6 +76,8 @@ class BenevisAccessibilityService : AccessibilityService() {
     private fun refreshVisibility() {
         rebuildBubbleIfThemeChanged()
         val controller = bubble ?: return
+        // Without the in-app consent, no screen content is read and no bubble is shown.
+        if (!AccessibilityConsent.isGiven(this)) return
         val focused = focusedInput()
         val isPassword = TextInserter.isPassword(focused)
         focused.releaseCompat()

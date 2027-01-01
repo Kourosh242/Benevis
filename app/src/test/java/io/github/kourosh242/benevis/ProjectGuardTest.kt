@@ -40,7 +40,7 @@ class ProjectGuardTest {
         // see networkCodeStaysInTheUpdatePackage.
         val manifest = read("src/main/AndroidManifest.xml")
         assertTrue(manifest.contains("android.permission.INTERNET"))
-        assertTrue(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        assertFalse(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
         assertFalse(manifest.contains("usesCleartextTraffic"))
     }
 
@@ -58,13 +58,6 @@ class ProjectGuardTest {
             .map { it.name }
             .toList()
         assertEquals(emptyList<String>(), offenders)
-    }
-
-    @Test
-    fun updateFileProviderSharesOnlyTheUpdateFolder() {
-        val paths = read("src/main/res/xml/update_paths.xml")
-        assertTrue(paths.contains("cache-path"))
-        assertFalse(paths.contains("root-path") || paths.contains("external-path") || paths.contains("files-path"))
     }
 
     @Test

@@ -21,8 +21,6 @@ class GithubReleasesTest {
         assertEquals("v0.0.2", r.tag)
         assertFalse(r.draft)
         assertFalse(r.prerelease)
-        assertEquals(2, r.assets.size)
-        assertEquals(115_000_000L, r.assets[0].size)
     }
 
     @Test
@@ -37,13 +35,11 @@ class GithubReleasesTest {
         val releases = GithubReleases.parse(json)
         assertEquals(1, releases.size)
         assertTrue(releases[0].prerelease)
-        assertTrue(releases[0].assets.isEmpty())
     }
 
     @Test
     fun missingAssetsArrayIsEmptyNotFatal() {
         val releases = GithubReleases.parse("""[{"tag_name":"v0.0.4"}]""")
         assertEquals(1, releases.size)
-        assertTrue(releases[0].assets.isEmpty())
     }
 }

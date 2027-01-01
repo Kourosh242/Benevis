@@ -18,14 +18,13 @@ internal object SafeHttp {
     private const val USER_AGENT = "Benevis-update-check"
 
     /**
-     * Opens a GET to [url]. [firstHopAllowed] decides whether the original URL may be requested;
-     * later hops must pass [UpdatePolicy.isAllowedRedirect]. The caller must disconnect the result.
+     * Opens a GET to [url]. Every hop, including redirects, must be the GitHub API. The caller
+     * must disconnect the result.
      */
-    fun get(url: String, accept: String, firstHopAllowed: (String) -> Boolean): HttpURLConnection {
+    fun get(url: String, accept: String): HttpURLConnection {
         var current = url
         for (hop in 0..MAX_REDIRECTS) {
-            val allowed = if (hop == 0) firstHopAllowed(current) else UpdatePolicy.isAllowedRedirect(current)
-            if (!allowed) throw IOException("refusing untrusted URL on hop $hop")
+            if (!UpdatePolicy.isAllowedApiUrl(current)) throw IOException("refusing untrusted URL on hop $hop")
 
             val conn = URL(current).openConnection() as HttpURLConnection
             conn.instanceFollowRedirects = false
