@@ -11,8 +11,8 @@ class GithubReleasesTest {
     fun readsTagFlagsAndAssets() {
         val json = """
             [{"tag_name":"v0.0.2","draft":false,"prerelease":false,"assets":[
-              {"name":"benevis-release-universal.apk","browser_download_url":"https://github.com/Kourosh242/Benevis/releases/download/v0.0.2/benevis-release-universal.apk","size":115000000,"extra":1},
-              {"name":"benevis-release-universal.apk.sha256","browser_download_url":"https://github.com/Kourosh242/Benevis/releases/download/v0.0.2/benevis-release-universal.apk.sha256","size":90}
+              {"name":"benevis-DEBUG-universal.apk","browser_download_url":"https://github.com/Kourosh242/Benevis/releases/download/v0.0.2/benevis-DEBUG-universal.apk","size":115000000,"extra":1},
+              {"name":"benevis-DEBUG-universal.apk.sha256","browser_download_url":"https://github.com/Kourosh242/Benevis/releases/download/v0.0.2/benevis-DEBUG-universal.apk.sha256","size":90}
             ]}]
         """.trimIndent()
         val releases = GithubReleases.parse(json)

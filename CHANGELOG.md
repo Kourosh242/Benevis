@@ -10,6 +10,7 @@
 - تم روشن و تیره، رابط فارسی و انگلیسی
 - بررسی به‌روزرسانی فقط با درخواست شما؛ دانلود از صفحهٔ انتشار در مرورگر
 - نمایش توضیح و گرفتن رضایت پیش از فعال‌سازی سرویس دسترسی
+- انتشار به‌صورت انتشار عادی GitHub با برچسب v1.0.0 و فایل‌های benevis-DEBUG-*.apk با امضای DEBUG؛ برنامه چیزی دانلود یا نصب نمی‌کند و آخرین نسخه را خودتان دانلود و نصب می‌کنید
 
 First public release of Benevis.
 
@@ -19,3 +20,4 @@ First public release of Benevis.
 - Light and dark themes, Persian and English interface
 - Update check only when you ask; downloads happen from the release page in your browser
 - Disclosure and consent before the accessibility service is used
+- Published as a normal GitHub release tagged v1.0.0 with debug-signed benevis-DEBUG-*.apk files; the app downloads and installs nothing — you download the latest version and install it yourself

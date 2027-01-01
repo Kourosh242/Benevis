@@ -100,8 +100,12 @@ in the APK.
 ────────────────────────────────────────────────────────────
 Benevis works offline. The only network use is the update check: when the user
 taps "Check for updates" under General settings, the app asks the GitHub API for the list of
-releases of Kourosh242/Benevis. A newer release is only opened as a web page in the
-user's browser; the app downloads and installs nothing. Speech recognition, audio and text never
+releases of Kourosh242/Benevis. A newer normal release is only opened as a web page in the
+user's browser, and the user is told to download the latest version and install it
+themselves; the app downloads and installs nothing and requests no install permission.
+Releases are published as a normal GitHub release tagged vX.Y.Z with three
+debug-signed benevis-DEBUG-*.apk files and their .sha256 files; pre-releases and
+preview tags are ignored by the update check. Speech recognition, audio and text never
 leave the phone. The update check uses only the Android platform HTTP stack
 (HttpURLConnection) and org.json; no third-party network library is added.
 

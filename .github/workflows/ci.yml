@@ -1,11 +1,15 @@
-# One workflow, jobs run in order: native -> build -> publish or release.
+# One workflow, jobs run in order: native -> build -> publish.
 # - native: builds sherpa-onnx and ONNX Runtime per ABI (cached).
-# - build: models, unit tests, lint, APKs, checks and the APK report.
-# - publish: only for a push to main with debug-signed APKs. Creates the pre-release preview-<sha>.
-# - release: only on main with signing secrets. Publishes v<versionName>, which the app's update check reads.
+# - build: models, unit tests, lint, debug APKs, checks and the APK report.
+# - publish: only for a push to main. Publishes a normal (not pre-) GitHub
+#   release tagged v<versionName> with the three benevis-DEBUG-*.apk files
+#   and their .sha256 files. That is the only kind of release the app's
+#   update check reads; it ignores pre-releases and preview tags.
+# Benevis ships debug builds only: there is no release key and CI needs
+# no key secrets.
 # One run per push, so the native build is not repeated by a second workflow.
 
-name: CI and preview
+name: CI and release
 
 on:
   push:
@@ -83,8 +87,6 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    outputs:
-      mode: ${{ steps.signing.outputs.mode }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -145,24 +147,6 @@ jobs:
             gh pr comment "$PR_NUMBER" --body-file pin.md || true
           fi
 
-      - name: Decide signing mode
-        id: signing
-        env:
-          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          KS_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          KS_KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          # Secret values are never printed. Pull requests are never signed, so code
-          # under review cannot reach the key.
-          if [ "$EVENT" != "pull_request" ] && [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ] && [ -n "$KS_KEY_PASS" ]; then
-            echo "mode=release" >> "$GITHUB_OUTPUT"
-          else
-            echo "mode=debug" >> "$GITHUB_OUTPUT"
-            echo "::warning::Not signing. Building a DEBUG-signed APK."
-          fi
-
       - name: Unit tests and lint
         run: |
           set -o pipefail
@@ -189,21 +173,7 @@ jobs:
           diff -u licenses/onnxruntime/ThirdPartyNotices.txt app/src/main/assets/licenses/onnxruntime-ThirdPartyNotices.txt
           echo "OK: license copies match"
 
-      - name: Build release APK (signed when secrets exist)
-        if: steps.signing.outputs.mode == 'release'
-        env:
-          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-          SIGNING_STORE_FILE: ${{ runner.temp }}/release.jks
-          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: |
-          echo "$KS_B64" | base64 -d > "$SIGNING_STORE_FILE"
-          trap 'rm -f "$SIGNING_STORE_FILE"' EXIT
-          ./gradlew --no-daemon assembleRelease
-
-      - name: Build debug APK (labeled)
-        if: steps.signing.outputs.mode == 'debug'
+      - name: Build debug APKs
         run: ./gradlew --no-daemon assembleDebug
 
       - name: Check permissions and that network use stays in the update check
@@ -241,14 +211,9 @@ jobs:
           echo "OK: permissions allowed; network code only in the update package"
 
       - name: Collect APKs, SHA-256, and check each APK's contents
-        id: apk
         run: |
           set -euo pipefail
-          if [ "${{ steps.signing.outputs.mode }}" = "release" ]; then
-            VARIANT=release; TAG=release
-          else
-            VARIANT=debug; TAG=DEBUG
-          fi
+          VARIANT=debug; TAG=DEBUG
           mkdir -p dist apk-check
           count=0
           for apk in app/build/outputs/apk/$VARIANT/*.apk; do
@@ -298,7 +263,6 @@ jobs:
             echo "::error::expected 3 APKs (universal, armeabi-v7a, arm64-v8a), found $count"; exit 1
           fi
           echo "$count APKs in dist/"
-          echo "mode=$VARIANT" >> "$GITHUB_OUTPUT"
 
       - name: Build the APK report
         run: |
@@ -306,7 +270,7 @@ jobs:
           {
             echo "## Benevis APK build report"
             echo ""
-            echo "Mode: ${{ steps.signing.outputs.mode }} (debug = debug-signed, not for Play)"
+            echo "Mode: debug-signed only (applicationId suffix .debug, not for Play)"
             echo ""
             echo "| File | Size (bytes) | SHA-256 |"
             echo "|---|---|---|"
@@ -347,83 +311,15 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: benevis-apk-${{ steps.signing.outputs.mode }}
+          name: benevis-apk-debug
           path: dist/*
           retention-days: 3
 
   publish:
     needs: build
-    # Only a push to main publishes. Pull requests and manual runs stop after the build.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.mode == 'debug'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - name: Download the debug APKs
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: benevis-apk-${{ needs.build.outputs.mode }}
-          path: dist
-
-      - name: Publish the preview pre-release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          SHORT="${GITHUB_SHA:0:7}"
-          TAG="preview-$SHORT"
-          RUN_URL="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
-          {
-            echo "Debug-signed test build of Benevis, commit \`$SHORT\`."
-            echo ""
-            echo "- Built by workflow run: $RUN_URL"
-            echo "- Branch: \`$GITHUB_REF_NAME\`"
-            echo ""
-            echo "**Which file to install**"
-            echo ""
-            echo "- \`benevis-DEBUG-universal.apk\`: works on every supported phone. Use this if unsure."
-            echo "- \`benevis-DEBUG-arm64-v8a.apk\`: 64-bit phones only (smaller)."
-            echo "- \`benevis-DEBUG-armeabi-v7a.apk\`: 32-bit ARM only (smaller). The Galaxy A13 test phone (32-bit userspace) can use this one or the universal file."
-            echo ""
-            echo "**Checksums** (compare with \`sha256sum\`):"
-            echo ""
-            echo '```'
-            for f in dist/*.sha256; do cat "$f"; done
-            echo '```'
-            echo ""
-            echo "Not tested on a device by CI. The debug signature means Play Protect may warn; see the README."
-          } > notes.md
-          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
-            gh release edit "$TAG" --repo "$REPO" --notes-file notes.md
-            gh release upload "$TAG" dist/* --repo "$REPO" --clobber
-            echo "Updated existing $TAG"
-          else
-            gh release create "$TAG" dist/* --repo "$REPO" --target "$GITHUB_SHA" \
-              --prerelease --title "Benevis preview $SHORT (debug)" --notes-file notes.md
-            echo "Created $TAG"
-          fi
-
-      - name: Keep the five newest previews
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          # gh lists releases newest first; delete preview releases after the first five.
-          gh release list --repo "$REPO" --limit 100 --json tagName \
-            --jq '.[] | select(.tagName | startswith("preview-")) | .tagName' \
-            | tail -n +6 \
-            | while read -r old; do
-                echo "Deleting old preview $old"
-                gh release delete "$old" --repo "$REPO" --yes --cleanup-tag
-              done
-
-  release:
-    needs: build
-    # Signed builds of main only. A normal (not pre-release) release is the only kind the updater reads.
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.build.outputs.mode == 'release'
+    # Only a push to main publishes a normal release. Pull requests and manual
+    # runs stop after the build, so a version is never published twice.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -434,13 +330,13 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Download the signed APKs
+      - name: Download the debug APKs
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: benevis-apk-release
+          name: benevis-apk-debug
           path: dist
 
-      - name: Publish the release
+      - name: Publish the normal release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -453,10 +349,25 @@ jobs:
             echo "::notice::$TAG is already released. Raise versionName and versionCode to release again."
             exit 0
           fi
-          # A draft is what an interrupted run leaves behind.
+          # A draft is what an interrupted run of this job leaves behind; only
+          # that unpublished draft is removed so it can be recreated below.
+          # A published release is never deleted or overwritten here.
           if [ "$DRAFT" = "true" ]; then gh release delete "$TAG" --repo "$REPO" --yes; fi
-          # Fails when versionCode was not raised: the app would refuse such an update.
+          # Fails when versionCode was not raised over the previous vX.Y.Z tag.
           bash scripts/check-release-version.sh "$TAG"
           awk -v head="## $VERSION" '$0 == head { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          {
+            echo ""
+            echo "**Installing this release**"
+            echo ""
+            echo "These are debug-signed APKs (benevis-DEBUG-*.apk, each with a .sha256 file)."
+            echo "Download one file from this page and install it yourself; the app downloads and installs nothing by itself. If Android refuses the install over an older build, copy anything you need from History, uninstall the older build, then install this one."
+            echo ""
+            echo "- \`benevis-DEBUG-universal.apk\`: works on every supported phone. Use this if unsure."
+            echo "- \`benevis-DEBUG-arm64-v8a.apk\`: 64-bit phones only (smaller)."
+            echo "- \`benevis-DEBUG-armeabi-v7a.apk\`: 32-bit ARM only (smaller). The Galaxy A13 test phone (32-bit userspace) can use this one or the universal file."
+          } >> notes.md
+          # Normal release: no pre-release flag and no draft flag, so the in-app
+          # update check (which ignores pre-releases and preview tags) sees it.
           gh release create "$TAG" dist/* --repo "$REPO" --target "$GITHUB_SHA" \
             --title "Benevis $VERSION" --notes-file notes.md --latest

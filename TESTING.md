@@ -25,10 +25,11 @@ Not automated: `DictationController`, `BubbleController`, `TextInserter` inserti
 - [ ] تماس ورودی وسط دیکته: متن قبلی حفظ شود
 - [ ] چرخش صفحه، تم روشن و تیره، ری‌استارت گوشی
 
-## Update check (release-signed build)
+## Update check (debug build)
 
-1. With a newer release published: it is offered and its page opens in the browser.
-2. Without network: a network error, no crash.
+1. With a newer normal release published: it is offered, its page opens in the browser, and the message tells the user to download the latest version and install it themselves. The app downloads and installs nothing.
+2. Pre-releases and `preview-*` tags alone are not offered.
+3. Without network: a network error, no crash.
 
 ## Accessibility consent
 

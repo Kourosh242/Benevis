@@ -95,7 +95,7 @@
     <string name="update_checking">در حال بررسی…</string>
     <string name="update_status_idle">نسخهٔ نصب‌شده: %1$s</string>
     <string name="update_status_uptodate">نسخهٔ شما به‌روز است (%1$s).</string>
-    <string name="update_status_available">نسخهٔ %1$s موجود است. برای دیدن آن، صفحهٔ انتشار را باز کنید.</string>
+    <string name="update_status_available">نسخهٔ %1$s موجود است. صفحهٔ انتشار باز می‌شود؛ آخرین نسخه را دانلود و خودتان نصب کنید. برنامه خودش چیزی دانلود یا نصب نمی‌کند.</string>
     <string name="update_err_network">اتصال به اینترنت برقرار نشد یا GitHub در دسترس نبود.</string>
     <string name="update_err_no_release">هنوز انتشار رسمی پیدا نشد.</string>
     <string name="about_network">بنویس در حالت عادی به اینترنت وصل نمی‌شود. تنها استثنا «بررسی برای به‌روزرسانی» در تنظیمات کلی است که فقط با زدن دکمه انجام می‌شود.</string>

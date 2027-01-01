@@ -1,17 +1,10 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
 }
 
-val signingProps = Properties().apply {
-    val f = file("signing.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
-}
-
-fun envOrProp(name: String): String? =
-    System.getenv(name) ?: signingProps.getProperty(name)
-
+// Benevis ships debug builds only: there is no release build type and no
+// release key configuration. CI builds the debug variant, which keeps
+// the ".debug" applicationId suffix below and uses the standard debug key.
 android {
     namespace = "io.github.kourosh242.benevis"
     compileSdk = 36
@@ -27,31 +20,6 @@ android {
     }
 
     buildTypes {
-        release {
-            isMinifyEnabled = false
-            isShrinkResources = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
-
-            val storeFilePath = envOrProp("SIGNING_STORE_FILE")
-            val storePassword = envOrProp("SIGNING_STORE_PASSWORD")
-            val keyAlias = envOrProp("SIGNING_KEY_ALIAS")
-            val keyPassword = envOrProp("SIGNING_KEY_PASSWORD")
-            if (!storeFilePath.isNullOrBlank() && !storePassword.isNullOrBlank() &&
-                !keyAlias.isNullOrBlank() && !keyPassword.isNullOrBlank()
-            ) {
-                signingConfig = signingConfigs.create("release") {
-                    storeFile = file(storeFilePath)
-                    this.storePassword = storePassword
-                    this.keyAlias = keyAlias
-                    this.keyPassword = keyPassword
-                }
-            }
-            // Without the signing secrets the release APK is unsigned. CI then
-            // builds the debug variant instead and labels it.
-        }
         debug {
             applicationIdSuffix = ".debug"
         }
@@ -84,7 +52,6 @@ android {
 
     lint {
         abortOnError = true
-        checkReleaseBuilds = true
     }
 }
 

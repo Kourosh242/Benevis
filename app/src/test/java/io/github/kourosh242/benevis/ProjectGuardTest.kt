@@ -90,6 +90,48 @@ class ProjectGuardTest {
     }
 
     @Test
+    fun debugOnlyBuildHasNoReleaseSigning() {
+        // Benevis ships debug builds only: no release build type, no signing
+        // configuration and no SIGNING_* inputs. The debug variant keeps the
+        // .debug applicationId suffix, and CI's version extraction still
+        // finds plain versionName/versionCode lines.
+        val gradle = read("build.gradle.kts")
+        assertTrue(gradle.contains("applicationIdSuffix = \".debug\""))
+        assertFalse(gradle.contains("SIGNING_"))
+        assertFalse(gradle.contains("signing.properties"))
+        assertFalse(gradle.contains("signingConfig"))
+        assertFalse(gradle.contains("assembleRelease"))
+        assertFalse(gradle.contains("release {"))
+        assertTrue(Regex("versionName = \"[0-9]+\\.[0-9]+\\.[0-9]+\"").containsMatchIn(gradle))
+        assertTrue(Regex("versionCode = [0-9]+").containsMatchIn(gradle))
+    }
+
+    @Test
+    fun workflowPublishesDebugApksAsNormalReleaseOnMain() {
+        // A push to main publishes a normal v<versionName> release with the
+        // debug APKs; pull requests only build and test. No signing secrets,
+        // no release build, no pre-release and no preview publishing.
+        val workflow = read("../.github/workflows/ci.yml")
+        assertFalse(workflow.contains("SIGNING_"))
+        assertFalse(workflow.contains("signing.properties"))
+        assertFalse(workflow.contains("assembleRelease"))
+        assertFalse(workflow.contains("--prerelease"))
+        assertFalse(workflow.contains("preview-"))
+        assertFalse(workflow.contains("steps.signing"))
+        assertTrue(workflow.contains("testDebugUnitTest lint"))
+        assertTrue(workflow.contains("assembleDebug"))
+        assertTrue(workflow.contains("TAG=DEBUG"))
+        assertTrue(workflow.contains("benevis-DEBUG-universal.apk"))
+        assertTrue(workflow.contains("benevis-apk-debug"))
+        assertTrue(workflow.contains("gh release create"))
+        assertTrue(workflow.contains("scripts/check-release-version.sh"))
+        assertTrue(
+            workflow.contains("github.event_name == 'push' && github.ref == 'refs/heads/main'"),
+        )
+        assertFalse(read("../README.md").contains("benevis-release-"))
+    }
+
+    @Test
     fun gradleDownloadIsChecksummed() {
         assertTrue(read("../gradle/wrapper/gradle-wrapper.properties").contains("distributionSha256Sum="))
     }
